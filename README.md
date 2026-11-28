@@ -106,3 +106,22 @@ cd frontend; npm run build                         # type-check + production bui
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/health` | API, database, Ollama runtime and model availability with actionable fixes |
+| GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
+| GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
+| GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
+
+Errors always use `{"error": {"code", "message", "details"}}`.
+
+## Persistence model
+
+- **SQLite** holds metadata: runs, stages, events, documents, agents and
+  immutable agent versions, evaluation cases, append-only results, and
+  optimization iterations. The max of three iterations and the `[0,1]` score
+  ranges are enforced by database constraints.
+- **Run artifacts** live in `backend/app/artifacts/runs/{run_id}/`
+  (`input/`, `requirements/`, `groundability/`, `agent/`, `evaluations/`,
+  `optimization/`, `reports/`, `logs/execution.jsonl`). Writes are atomic,
+  and paths are validated so they can't escape the run directory.
+- **`RunStateManager`** (`app/orchestration/state_manager.py`) is the only
+  component that changes run/stage status. It enforces stage order and logs
+  every transition.

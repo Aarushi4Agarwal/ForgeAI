@@ -14,7 +14,7 @@ from app.core.config import get_settings
 
 
 class Base(DeclarativeBase):
-    """Base class for all ORM models (added in Milestone 02)."""
+    """Base class for all ORM models (see app/models)."""
 
 
 def build_engine(database_url: str) -> Engine:
@@ -51,7 +51,13 @@ def get_db() -> Iterator[Session]:
 
 
 def init_database() -> None:
-    """Create tables for all imported models (idempotent)."""
+    """Create tables for all models (idempotent).
+
+    Schema is created with ``create_all`` rather than migrations: the project
+    has no deployed databases to migrate yet. Alembic would be the next step.
+    """
+    import app.models  # noqa: F401  (registers models on Base.metadata)
+
     Base.metadata.create_all(bind=engine)
 
 

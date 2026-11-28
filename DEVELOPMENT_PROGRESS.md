@@ -3,7 +3,7 @@
 | # | Milestone | Status |
 |---|---|---|
 | 01 | Project initialization | ✅ Complete |
-| 02 | Backend foundation and database | Pending |
+| 02 | Backend foundation and database | ✅ Complete |
 | 03 | Document ingestion | Pending |
 | 04 | Semantic retrieval and vector indexing | Pending |
 | 05 | Intake interviewer and requirements generation | Pending |
@@ -39,3 +39,27 @@
 **Known limitations**
 - Ollama is not yet installed on the development machine, so LLM health is `degraded`.
 - No ORM models yet (Milestone 02). Embedding model availability is not checked yet (Milestone 04).
+
+---
+
+## Milestone 02 — Backend foundation and database
+
+**Implemented**
+- ORM models (`app/models`): `FactoryRun`, `RunStage`, `RunEvent`, `Document`, `Agent`, `AgentVersion`, `EvaluationCase`, `EvaluationResult`, `OptimizationIteration`, plus shared enums.
+- Database-level guarantees: max **three** optimization iterations (check + unique constraint), scores constrained to `[0, 1]`, result iteration in `0..3`, unique stage per run, unique agent version, cascading deletes.
+- `UTCDateTime` column type: rejects naive datetimes and always returns timezone-aware UTC (SQLite drops timezones).
+- Immutable `AgentVersion` rows (the basis for prompt versioning) and append-only `EvaluationResult` rows (regressions can't be overwritten).
+- Repository layer (`app/repositories`): `RunRepository`, `DocumentRepository`.
+- `ArtifactManager`: per-run directory layout, strict run-ID validation, path-traversal protection, atomic JSON/text writes, JSONL append.
+- `RunStateManager`: the run/stage state machine. Stages run strictly in order; a stage must be started before it can complete; a failed stage fails the run; terminal runs are frozen; skips need a logged reason; tracks LLM usage.
+- `EventLogger`: every event goes to both SQLite (`run_events`) and `logs/execution.jsonl`.
+- Endpoints: `GET /api/factory/runs`, `GET /api/factory/{run_id}/status`, `GET /api/factory/{run_id}/events?after_id=` (incremental polling).
+
+**Tests**
+- `pytest`: **50 passed** (models/constraints 12, state machine 14, artifact manager 11, API incl. health 13).
+- Live smoke test on a fresh database: all 9 tables created; created a run through the state manager and completed stage 01; `/status` and `/events` returned the real state; `execution.jsonl` written; 404/422 error bodies verified.
+
+**Known limitations**
+- No endpoint creates runs yet: `POST /api/factory/start` arrives with the interviewer (Milestone 05). Runs are created through `RunStateManager` in tests.
+- Schema is created with `create_all`; there are no Alembic migrations yet.
+- No frontend changes in this milestone.

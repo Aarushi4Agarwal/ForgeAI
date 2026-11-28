@@ -1,13 +1,14 @@
 """Shared pytest fixtures.
 
 Tests are deterministic and never need a running LLM: the Ollama client is
-replaced through FastAPI dependency overrides, and every test session uses an
-isolated temporary database and artifacts directory.
+replaced through FastAPI dependency overrides. Every test gets a freshly
+created schema in an isolated temporary database, and a private artifacts
+directory.
 """
 
 import os
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 # Must run before `app` is imported: the engine and settings read these.
@@ -17,10 +18,15 @@ os.environ["FORGE_ARTIFACTS_DIR"] = str(_TEST_DIR / "artifacts")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
 
+import app.models  # noqa: E402,F401  (register models)
 from app.api.dependencies import get_ollama_client  # noqa: E402
+from app.core.database import Base, SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.orchestration.state_manager import RunStateManager  # noqa: E402
 from app.services.llm.ollama_client import OllamaHealth  # noqa: E402
+from app.services.reporting.artifact_manager import ArtifactManager  # noqa: E402
 
 
 class FakeOllamaClient:
@@ -33,12 +39,39 @@ class FakeOllamaClient:
         return self._health
 
 
+@pytest.fixture(autouse=True)
+def reset_database() -> Iterator[None]:
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
 @pytest.fixture
-def make_client() -> Iterator:
+def db_session() -> Iterator[Session]:
+    session = SessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
+
+
+@pytest.fixture
+def artifacts(tmp_path: Path) -> ArtifactManager:
+    return ArtifactManager(tmp_path / "runs")
+
+
+@pytest.fixture
+def state_manager(db_session: Session, artifacts: ArtifactManager) -> RunStateManager:
+    return RunStateManager(db_session, artifacts)
+
+
+@pytest.fixture
+def make_client() -> Iterator[Callable[..., TestClient]]:
     """Factory: build a TestClient whose Ollama probe returns `health`."""
 
-    def _make(health: OllamaHealth) -> TestClient:
-        app.dependency_overrides[get_ollama_client] = lambda: FakeOllamaClient(health)
+    def _make(health: OllamaHealth | None = None) -> TestClient:
+        probe = health or OllamaHealth(reachable=True, available_models=["qwen2.5:3b"])
+        app.dependency_overrides[get_ollama_client] = lambda: FakeOllamaClient(probe)
         return TestClient(app)
 
     yield _make

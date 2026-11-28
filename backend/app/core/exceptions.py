@@ -40,6 +40,13 @@ class ValidationFailedError(ForgeError):
     code = "validation_failed"
 
 
+class InvalidStateTransitionError(ForgeError):
+    """An operation is not legal in the run's/stage's current state."""
+
+    status_code = 409
+    code = "invalid_state_transition"
+
+
 class PayloadTooLargeError(ForgeError):
     status_code = 413
     code = "payload_too_large"
