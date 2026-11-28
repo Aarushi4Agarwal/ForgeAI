@@ -36,12 +36,14 @@ function extractionSummary(doc: DocumentRead): string {
 interface DocumentTableProps {
   documents: DocumentRead[];
   pending: PendingUpload[];
+  selected: Set<string>;
+  onToggle: (id: string) => void;
   onInspect: (doc: DocumentRead) => void;
   onDelete: (doc: DocumentRead) => void;
   onDismissPending: (key: string) => void;
 }
 
-export function DocumentTable({ documents, pending, onInspect, onDelete, onDismissPending }: DocumentTableProps) {
+export function DocumentTable({ documents, pending, selected, onToggle, onInspect, onDelete, onDismissPending }: DocumentTableProps) {
   const totalChunks = documents.reduce((sum, d) => sum + (d.chunk_count ?? 0), 0);
   const totalBytes = documents.reduce((sum, d) => sum + d.size_bytes, 0);
 
@@ -50,6 +52,7 @@ export function DocumentTable({ documents, pending, onInspect, onDelete, onDismi
       <table className="w-full min-w-[640px] border-collapse text-left">
         <thead>
           <tr className="border-b border-ink font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
+            <th className="w-8 py-2.5 font-normal"><span className="sr-only">Use in run</span></th>
             <th className="py-2.5 pr-4 font-normal">Document</th>
             <th className="py-2.5 pr-4 font-normal">Size</th>
             <th className="py-2.5 pr-4 font-normal">Structure</th>
@@ -61,6 +64,16 @@ export function DocumentTable({ documents, pending, onInspect, onDelete, onDismi
         <tbody>
           {documents.map((doc) => (
             <tr key={doc.id} className="group border-b border-line align-top">
+              <td className="py-4">
+                <input
+                  type="checkbox"
+                  aria-label={`Use ${doc.filename} in the factory run`}
+                  className="accent-harbor"
+                  disabled={doc.status !== "processed"}
+                  checked={selected.has(doc.id)}
+                  onChange={() => onToggle(doc.id)}
+                />
+              </td>
               <td className="py-3.5 pr-4">
                 <button onClick={() => onInspect(doc)} className="text-left">
                   <span className="block text-sm font-medium text-ink group-hover:underline group-hover:decoration-brass group-hover:underline-offset-4">
@@ -80,7 +93,13 @@ export function DocumentTable({ documents, pending, onInspect, onDelete, onDismi
                 <button aria-label={`Inspect ${doc.filename}`} onClick={() => onInspect(doc)} className="p-1.5 text-muted hover:text-ink">
                   <Eye className="size-4" strokeWidth={1.75} />
                 </button>
-                <button aria-label={`Delete ${doc.filename}`} onClick={() => onDelete(doc)} className="p-1.5 text-muted hover:text-coral">
+                <button
+                  aria-label={`Delete ${doc.filename}`}
+                  title={doc.run_ids.length ? `Used by ${doc.run_ids.length} run(s); kept for reproducibility` : undefined}
+                  disabled={doc.run_ids.length > 0}
+                  onClick={() => onDelete(doc)}
+                  className="p-1.5 text-muted hover:text-coral disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:text-muted"
+                >
                   <Trash2 className="size-4" strokeWidth={1.75} />
                 </button>
               </td>
@@ -88,6 +107,7 @@ export function DocumentTable({ documents, pending, onInspect, onDelete, onDismi
           ))}
           {pending.map((item) => (
             <tr key={item.key} className="border-b border-line align-top">
+              <td />
               <td className="py-3.5 pr-4">
                 <span className="block text-sm font-medium text-ink">{item.filename}</span>
                 {item.error && <p className="mt-1 max-w-md text-[12px] text-coral">{item.error}</p>}
@@ -109,6 +129,7 @@ export function DocumentTable({ documents, pending, onInspect, onDelete, onDismi
         {documents.length > 0 && (
           <tfoot>
             <tr className="font-mono text-[11px] text-muted">
+              <td />
               <td className="pt-3 pr-4">{documents.length} document{documents.length === 1 ? "" : "s"}</td>
               <td className="pt-3 pr-4">{formatBytes(totalBytes)}</td>
               <td />

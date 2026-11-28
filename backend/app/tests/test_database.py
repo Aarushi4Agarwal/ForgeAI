@@ -7,7 +7,6 @@ from sqlalchemy import inspect
 from sqlalchemy.exc import IntegrityError, StatementError
 
 from app.core.database import engine
-from app.core.exceptions import ValidationFailedError
 from app.models import (
     Agent,
     AgentVersion,
@@ -115,23 +114,31 @@ def test_agent_versions_are_unique_per_agent(db_session):
         db_session.commit()
 
 
-def _document(doc_id: str, run_id: str | None = None) -> Document:
-    return Document(id=doc_id, run_id=run_id, filename="a.txt", file_type=DocumentType.TXT,
+def _document(doc_id: str) -> Document:
+    return Document(id=doc_id, filename="a.txt", file_type=DocumentType.TXT,
                     size_bytes=1, sha256="0" * 64, storage_path="x")
 
 
-def test_documents_attach_to_a_run(db_session):
-    run = _run(db_session)
-    repo = DocumentRepository(db_session)
-    repo.add(_document("doc_1"))
-    repo.attach_to_run(["doc_1"], run.id)
-    assert [d.id for d in repo.list_for_run(run.id)] == ["doc_1"]
-
-
-def test_documents_owned_by_another_run_cannot_be_attached(db_session):
+def test_documents_can_be_referenced_by_several_runs(db_session):
     first = _run(db_session, "run_20260101_000000_aaaaaa")
     second = _run(db_session, "run_20260101_000000_cccccc")
     repo = DocumentRepository(db_session)
-    repo.add(_document("doc_1", run_id=first.id))
-    with pytest.raises(ValidationFailedError):
-        repo.attach_to_run(["doc_1"], second.id)
+    repo.add(_document("doc_1"))
+    repo.attach_to_run(["doc_1"], first)
+    repo.attach_to_run(["doc_1", "doc_1"], second)  # duplicates ignored
+    db_session.commit()
+
+    assert [d.id for d in repo.list_for_run(first.id)] == ["doc_1"]
+    assert [d.id for d in repo.list_for_run(second.id)] == ["doc_1"]
+    assert {r.id for r in repo.get("doc_1").runs} == {first.id, second.id}
+
+
+def test_deleting_a_run_keeps_its_documents(db_session):
+    run = _run(db_session)
+    repo = DocumentRepository(db_session)
+    repo.add(_document("doc_1"))
+    repo.attach_to_run(["doc_1"], run)
+    db_session.commit()
+    db_session.delete(run)
+    db_session.commit()
+    assert repo.get("doc_1") is not None and repo.get("doc_1").runs == []

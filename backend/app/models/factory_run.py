@@ -28,6 +28,10 @@ class FactoryRun(Base):
     )
     current_stage: Mapped[StageKey | None] = mapped_column(enum_column(StageKey), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Name of the background job currently working on this run (None = idle).
+    active_job: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # Knowledge base built from the run's documents in stage 01.
+    knowledge_base_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     # Scores are written only from real evaluation results (Milestone 08/09).
     initial_score: Mapped[float | None] = mapped_column(nullable=True)
@@ -48,7 +52,9 @@ class FactoryRun(Base):
     events: Mapped[list[RunEvent]] = relationship(
         back_populates="run", order_by="RunEvent.id", cascade="all, delete-orphan"
     )
-    documents: Mapped[list[Document]] = relationship(back_populates="run")
+    documents: Mapped[list[Document]] = relationship(
+        secondary="run_documents", back_populates="runs", order_by="Document.created_at"
+    )
     agent: Mapped[Agent | None] = relationship(
         back_populates="run", uselist=False, cascade="all, delete-orphan"
     )

@@ -85,7 +85,7 @@ def test_client_supplied_paths_are_reduced_to_a_base_name(client):
     assert body["filename"] == "policy.txt"
 
 
-def test_list_returns_unattached_uploads_and_delete_removes_them(client):
+def test_library_lists_uploads_and_delete_removes_them(client):
     doc = _upload(client, "notes.txt", b"Some policy text.").json()
     assert [d["id"] for d in client.get("/api/documents").json()["items"]] == [doc["id"]]
 
@@ -94,18 +94,20 @@ def test_list_returns_unattached_uploads_and_delete_removes_them(client):
     assert not (client.settings.uploads_dir / doc["id"]).exists()
 
 
-def test_documents_attached_to_a_run_cannot_be_deleted(client, db_session):
-    doc = _upload(client, "notes.txt", b"Some policy text.").json()
-    db_session.add(FactoryRun(id="run_20260101_000000_aaaaaa", title="t", brief="b"))
-    db_session.commit()
+def test_documents_used_by_a_run_cannot_be_deleted(client, db_session):
     from app.repositories.document_repository import DocumentRepository
 
-    DocumentRepository(db_session).attach_to_run([doc["id"]], "run_20260101_000000_aaaaaa")
+    doc = _upload(client, "notes.txt", b"Some policy text.").json()
+    run = FactoryRun(id="run_20260101_000000_aaaaaa", title="t", brief="b")
+    db_session.add(run)
+    DocumentRepository(db_session).attach_to_run([doc["id"]], run)
     db_session.commit()
 
     response = client.delete(f"/api/documents/{doc['id']}")
     assert response.status_code == 409
-    assert client.get("/api/documents", params={"run_id": "run_20260101_000000_aaaaaa"}).json()["items"][0]["id"] == doc["id"]
+    assert response.json()["error"]["details"]["run_ids"] == [run.id]
+    listed = client.get("/api/documents", params={"run_id": run.id}).json()["items"]
+    assert listed[0]["id"] == doc["id"] and listed[0]["run_ids"] == [run.id]
 
 
 def test_unknown_or_malformed_document_ids_return_404(client):

@@ -1,6 +1,8 @@
-import { FileStack } from "lucide-react";
-import { useCallback, useState } from "react";
+import { FileStack, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
+import { Button } from "@/components/Button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DocumentInspector } from "@/components/documents/DocumentInspector";
 import { DocumentTable } from "@/components/documents/DocumentTable";
@@ -10,7 +12,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { useDocuments } from "@/hooks/useDocuments";
 import { useHealth } from "@/hooks/useHealth";
-import { ApiError } from "@/services/api";
+import { api, ApiError } from "@/services/api";
 import type { DocumentRead } from "@/types/documents";
 
 function EmptyState() {
@@ -60,6 +62,41 @@ export function NewAgentPage() {
 
   const closeInspector = useCallback(() => setInspecting(null), []);
 
+  // --- Step 2: brief + start -------------------------------------------------
+  const navigate = useNavigate();
+  const [brief, setBrief] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [touched, setTouched] = useState(false);
+  // Default selection: every processed document, until the user changes it.
+  useEffect(() => {
+    if (!touched) setSelected(new Set(documents.filter((d) => d.status === "processed").map((d) => d.id)));
+  }, [documents, touched]);
+  const toggle = (id: string) => {
+    setTouched(true);
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  const llmReady = health?.components.find((c) => c.name === "llm_model")?.status === "ok";
+  const briefOk = brief.trim().length >= 20;
+  const canStart = briefOk && selected.size > 0 && !starting;
+
+  const startFactory = async () => {
+    setStarting(true);
+    try {
+      const run = await api.factory.start({ brief: brief.trim(), document_ids: [...selected] });
+      notify("success", "Factory run started", run.id);
+      navigate(`/runs/${run.id}`);
+    } catch (e) {
+      notify("error", "Could not start the factory", e instanceof ApiError ? e.message : String(e));
+      setStarting(false);
+    }
+  };
+
   return (
     <div>
       <PageHeader
@@ -87,6 +124,8 @@ export function NewAgentPage() {
             <DocumentTable
               documents={documents}
               pending={pending}
+              selected={selected}
+              onToggle={toggle}
               onInspect={setInspecting}
               onDelete={setDeleting}
               onDismissPending={dismissPending}
@@ -109,6 +148,42 @@ export function NewAgentPage() {
           </div>
         </section>
       )}
+
+      <section className="mt-14 grid gap-10 border-t border-line pt-10 lg:grid-cols-[18rem_1fr]">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Step 2</p>
+          <h2 className="mt-2 text-lg font-semibold tracking-tight">Agent brief</h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-muted">
+            Describe the agent in a paragraph: who uses it, what it must answer and what it must never do. The interviewer will ask about
+            anything missing (at most five questions).
+          </p>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="brief" className="sr-only">Agent brief</label>
+          <textarea
+            id="brief"
+            rows={7}
+            value={brief}
+            onChange={(e) => setBrief(e.target.value)}
+            placeholder="Build an assistant that answers HR policy questions for shore staff…"
+            className="w-full resize-y border border-line bg-ivory px-4 py-3 text-[15px] leading-relaxed text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+          />
+          <div className="mt-2 flex justify-between font-mono text-[11px] text-muted">
+            <span>{briefOk ? "ready" : "at least 20 characters"}</span>
+            <span>{brief.trim().length} / 5000</span>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Button variant="primary" disabled={!canStart} onClick={() => void startFactory()}>
+              {starting && <Loader2 className="size-3.5 animate-spin" />}
+              Start factory
+            </Button>
+            <p className="text-[12px] text-muted">
+              {selected.size} document{selected.size === 1 ? "" : "s"} selected
+              {health && !llmReady && <span className="text-coral"> · LLM not ready. See System Status.</span>}
+            </p>
+          </div>
+        </div>
+      </section>
 
       <DocumentInspector document={inspecting} onClose={closeInspector} />
       <ConfirmDialog

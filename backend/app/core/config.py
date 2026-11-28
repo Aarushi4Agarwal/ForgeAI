@@ -37,14 +37,27 @@ class Settings(BaseSettings):
 
     # --- LLM runtime -------------------------------------------------------
     llm_provider: str = "ollama"
-    ollama_base_url: str = "http://localhost:11434"
+    # 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 ::1 first and
+    # Ollama listens on IPv4 only, adding ~2 s to every request.
+    ollama_base_url: str = "http://127.0.0.1:11434"
     llm_model: str = "qwen2.5:3b"
     # A separate judge model reduces self-preference bias. It defaults to the
     # same model; the judge compensates by hiding agent identity and
     # randomising comparison order (see services/evaluation/judge.py).
     judge_model: str = "qwen2.5:3b"
-    llm_timeout_seconds: float = 180.0
+    llm_timeout_seconds: float = 300.0
     llm_health_timeout_seconds: float = 3.0
+    # Low temperature + fixed seed make factory runs reproducible.
+    llm_temperature: float = 0.2
+    llm_seed: int = 42
+    llm_num_ctx: int = 8192  # Ollama defaults to a small context; prompts include document digests
+    llm_max_retries: int = 2  # extra attempts after an invalid structured output
+
+    # --- Execution budget ----------------------------------------------------
+    max_llm_calls_per_run: int = 400
+    max_interview_questions: int = 5
+    digest_chars_per_document: int = 700
+    digest_max_chars: int = 6000
 
     # --- Embeddings --------------------------------------------------------
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"

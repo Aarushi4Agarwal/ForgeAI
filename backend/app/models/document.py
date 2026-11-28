@@ -1,11 +1,17 @@
-"""Uploaded knowledge document metadata. Extracted text lives on disk."""
+"""Uploaded knowledge document metadata. Extracted text lives on disk.
+
+Documents form a reusable library: a run *references* the documents it used
+(many-to-many via ``run_documents``) and also snapshots their bytes into its
+own artifact directory. A failed run therefore never locks documents, and the
+same documents can feed several runs (re-runs, regression mode).
+"""
 
 from __future__ import annotations
 
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Column, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -16,14 +22,18 @@ if TYPE_CHECKING:
     from app.models.factory_run import FactoryRun
 
 
+run_documents = Table(
+    "run_documents",
+    Base.metadata,
+    Column("run_id", ForeignKey("factory_runs.id", ondelete="CASCADE"), primary_key=True),
+    Column("document_id", ForeignKey("documents.id", ondelete="RESTRICT"), primary_key=True),
+)
+
+
 class Document(Base):
     __tablename__ = "documents"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
-    # Documents are uploaded before a run starts, then attached to it.
-    run_id: Mapped[str | None] = mapped_column(
-        ForeignKey("factory_runs.id", ondelete="CASCADE"), nullable=True, index=True
-    )
     filename: Mapped[str] = mapped_column(String(255))
     file_type: Mapped[DocumentType] = mapped_column(enum_column(DocumentType))
     content_type: Mapped[str | None] = mapped_column(String(128), nullable=True)
@@ -41,4 +51,4 @@ class Document(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     processed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
-    run: Mapped[FactoryRun | None] = relationship(back_populates="documents")
+    runs: Mapped[list[FactoryRun]] = relationship(secondary=run_documents, back_populates="documents")

@@ -14,14 +14,14 @@ async def upload_document(service: DocumentServiceDep, file: UploadFile = File(.
     data = await file.read(service.max_upload_bytes + 1)
     # Parsing is CPU-bound; keep it off the event loop.
     document = await run_in_threadpool(service.upload, file.filename or "", file.content_type, data)
-    return DocumentRead.model_validate(document)
+    return DocumentRead.from_model(document)
 
 
 @router.get("", response_model=DocumentList)
 def list_documents(service: DocumentServiceDep, run_id: str | None = None) -> DocumentList:
-    """Documents of a run, or (without run_id) uploads not yet attached to a run."""
-    documents = service.list_for_run(run_id) if run_id else service.list_unattached()
-    return DocumentList(items=[DocumentRead.model_validate(d) for d in documents])
+    """The document library, or (with run_id) the documents a run used."""
+    documents = service.list_for_run(run_id) if run_id else service.list_all()
+    return DocumentList(items=[DocumentRead.from_model(d) for d in documents])
 
 
 @router.get("/{document_id}", response_model=DocumentDetail)
@@ -29,7 +29,7 @@ def get_document(document_id: str, service: DocumentServiceDep) -> DocumentDetai
     document = service.get(document_id)
     preview, truncated = service.preview(document)
     return DocumentDetail(
-        **DocumentRead.model_validate(document).model_dump(), preview=preview, preview_truncated=truncated
+        **DocumentRead.from_model(document).model_dump(), preview=preview, preview_truncated=truncated
     )
 
 

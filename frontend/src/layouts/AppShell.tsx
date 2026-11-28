@@ -1,7 +1,8 @@
-import { Activity, FilePlus2, Menu, X } from "lucide-react";
+import { Activity, Factory, FilePlus2, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { StatusDot } from "@/components/StatusBadge";
 import { useHealth } from "@/hooks/useHealth";
 import { cn } from "@/utils/cn";
@@ -10,6 +11,7 @@ import { cn } from "@/utils/cn";
 // milestone ships a working, backend-connected screen.
 const NAV_ITEMS = [
   { to: "/new", label: "New Agent", icon: FilePlus2, crumb: "New agent" },
+  { to: "/runs", label: "Factory Runs", icon: Factory, crumb: "Factory runs" },
   { to: "/", label: "System Status", icon: Activity, crumb: "System status" },
 ];
 
@@ -46,7 +48,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <NavLink
           key={to}
           to={to}
-          end
+          end={to === "/"}
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
@@ -66,7 +68,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
-  const crumb = NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found";
+  const runMatch = pathname.match(/^\/runs\/([^/]+)$/);
+  const crumb = runMatch ? `runs / ${runMatch[1]}` : (NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found");
 
   return (
     <div className="flex min-h-full">
@@ -112,7 +115,9 @@ export function AppShell() {
           </nav>
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 md:px-10">
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
     </div>

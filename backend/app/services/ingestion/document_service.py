@@ -118,8 +118,8 @@ class DocumentService:
     def get(self, document_id: str) -> Document:
         return self.repository.get_or_raise(document_id)
 
-    def list_unattached(self) -> list[Document]:
-        return self.repository.list_unattached()
+    def list_all(self) -> list[Document]:
+        return self.repository.list_all()
 
     def list_for_run(self, run_id: str) -> list[Document]:
         return self.repository.list_for_run(run_id)
@@ -146,10 +146,11 @@ class DocumentService:
 
     def delete(self, document_id: str) -> None:
         document = self.get(document_id)
-        if document.run_id is not None:
+        if document.runs:
+            # Runs must stay reproducible, so referenced documents are kept.
             raise ConflictError(
-                "This document belongs to a factory run and cannot be deleted.",
-                details={"document_id": document_id, "run_id": document.run_id},
+                "This document is used by a factory run and cannot be deleted.",
+                details={"document_id": document_id, "run_ids": [r.id for r in document.runs]},
             )
         self.session.delete(document)
         self.session.commit()

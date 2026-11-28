@@ -33,7 +33,7 @@ export function useDocuments(maxUploadMb: number | undefined) {
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      setDocuments(await api.documents.listUnattached());
+      setDocuments(await api.documents.list());
       setLoadError(null);
     } catch (e) {
       setLoadError(e instanceof ApiError ? e.message : String(e));

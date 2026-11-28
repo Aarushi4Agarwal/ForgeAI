@@ -3,17 +3,16 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, computed_field
 
+from app.models.document import Document
 from app.models.enums import DocumentStatus, DocumentType
 from app.schemas.ingestion import Chunk, ChunkingConfig, SegmentKind
 
 
 class DocumentRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
     id: str
-    run_id: str | None
+    run_ids: list[str]  # factory runs that used this document
     filename: str
     file_type: DocumentType
     content_type: str | None
@@ -26,6 +25,16 @@ class DocumentRead(BaseModel):
     error_message: str | None
     created_at: datetime
     processed_at: datetime | None
+
+    @classmethod
+    def from_model(cls, document: Document) -> DocumentRead:
+        return cls.model_validate({**{c: getattr(document, c) for c in _COLUMNS}, "run_ids": [r.id for r in document.runs]})
+
+
+_COLUMNS = (
+    "id", "filename", "file_type", "content_type", "size_bytes", "sha256", "status", "char_count",
+    "chunk_count", "extraction_meta", "error_message", "created_at", "processed_at",
+)
 
 
 class DocumentDetail(DocumentRead):

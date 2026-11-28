@@ -12,7 +12,9 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.core.database import get_db
+from app.core.database import SessionLocal, get_db
+from app.orchestration.factory import FactoryDeps, FactoryService
+from app.orchestration.jobs import JobRunner, ThreadJobRunner
 from app.orchestration.state_manager import RunStateManager
 from app.repositories.run_repository import RunRepository
 from app.schemas.ingestion import ChunkingConfig
@@ -107,3 +109,28 @@ def get_state_manager(session: DbSession, artifacts: ArtifactManagerDep) -> RunS
 
 SearchServiceDep = Annotated[SearchService, Depends(get_search_service)]
 StateManagerDep = Annotated[RunStateManager, Depends(get_state_manager)]
+
+
+# --- factory orchestration --------------------------------------------------
+
+_job_runner = ThreadJobRunner(max_workers=2)
+
+
+def get_job_runner() -> JobRunner:
+    """Process-wide background runner (overridden with InlineJobRunner in tests)."""
+    return _job_runner
+
+
+def get_factory_deps(settings: SettingsDep, llm: OllamaClientDep, embedder: EmbedderDep) -> FactoryDeps:
+    return FactoryDeps(settings=settings, session_factory=SessionLocal, llm=llm, embedder=embedder)
+
+
+def get_factory_service(
+    session: DbSession,
+    deps: Annotated[FactoryDeps, Depends(get_factory_deps)],
+    runner: Annotated[JobRunner, Depends(get_job_runner)],
+) -> FactoryService:
+    return FactoryService(session, deps, runner)
+
+
+FactoryServiceDep = Annotated[FactoryService, Depends(get_factory_service)]

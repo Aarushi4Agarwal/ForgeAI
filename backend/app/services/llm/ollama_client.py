@@ -1,15 +1,27 @@
 """Thin HTTP client for the Ollama runtime.
 
-Milestone 01 only needs a health probe. Text generation (with JSON mode,
-retries and call accounting for the execution budget) is added in
-Milestone 05. We talk to Ollama's REST API directly with httpx instead of an
-SDK so every request the factory makes is transparent and easy to test with
+We talk to Ollama's REST API directly with httpx instead of an SDK, so every
+request the factory makes is transparent and testable with
 ``httpx.MockTransport``.
+
+``chat`` uses Ollama structured outputs: passing a JSON schema as ``format``
+constrains decoding to schema-shaped JSON. We still validate with Pydantic
+afterwards (see structured.py) because grammar-constrained output can be
+syntactically valid yet semantically wrong (e.g. empty strings).
 """
 
+from __future__ import annotations
+
+import time
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
 
 import httpx
+
+from app.core.exceptions import LLMUnavailableError
+
+if TYPE_CHECKING:
+    from app.services.llm.types import ChatMessage, LLMResponse
 
 
 @dataclass(frozen=True)
@@ -29,7 +41,7 @@ class OllamaClient:
         self,
         base_url: str,
         *,
-        timeout_seconds: float = 180.0,
+        timeout_seconds: float = 300.0,
         health_timeout_seconds: float = 3.0,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
@@ -53,3 +65,56 @@ class OllamaClient:
             return OllamaHealth(reachable=False, error=f"{type(exc).__name__}: {exc}")
         except (ValueError, KeyError, TypeError) as exc:
             return OllamaHealth(reachable=False, error=f"Unexpected response from Ollama: {exc}")
+
+    def chat(
+        self,
+        messages: list[ChatMessage],
+        *,
+        model: str,
+        json_schema: dict[str, Any] | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> LLMResponse:
+        from app.services.llm.types import LLMResponse
+
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": [m.model_dump() for m in messages],
+            "stream": False,
+            "options": options or {},
+        }
+        if json_schema is not None:
+            payload["format"] = json_schema
+
+        started = time.perf_counter()
+        try:
+            with self._client(self.timeout_seconds) as client:
+                response = client.post("/api/chat", json=payload)
+        except httpx.TimeoutException as exc:
+            raise LLMUnavailableError(
+                f"Ollama did not answer within {self.timeout_seconds:.0f}s (model '{model}').",
+                details={"action": "Increase FORGE_LLM_TIMEOUT_SECONDS or use a smaller model."},
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise LLMUnavailableError(
+                f"Cannot reach Ollama at {self.base_url}.",
+                details={"action": "Start Ollama (`ollama serve`) and retry."},
+            ) from exc
+
+        if response.status_code == 404:
+            raise LLMUnavailableError(
+                f"Model '{model}' is not available in Ollama.",
+                details={"action": f"Run `ollama pull {model}`."},
+            )
+        if response.status_code >= 400:
+            raise LLMUnavailableError(
+                f"Ollama returned HTTP {response.status_code}: {response.text[:300]}",
+            )
+
+        body = response.json()
+        return LLMResponse(
+            content=body.get("message", {}).get("content", ""),
+            model=body.get("model", model),
+            prompt_tokens=int(body.get("prompt_eval_count") or 0),
+            completion_tokens=int(body.get("eval_count") or 0),
+            duration_ms=int((time.perf_counter() - started) * 1000),
+        )

@@ -5,6 +5,8 @@ import { HealthProvider } from "@/hooks/useHealth";
 import { AppShell } from "@/layouts/AppShell";
 import { NewAgentPage } from "@/pages/NewAgentPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { RunPage } from "@/pages/RunPage";
+import { RunsPage } from "@/pages/RunsPage";
 import { SystemStatusPage } from "@/pages/SystemStatusPage";
 
 export default function App() {
@@ -16,6 +18,8 @@ export default function App() {
             <Route element={<AppShell />}>
               <Route index element={<SystemStatusPage />} />
               <Route path="new" element={<NewAgentPage />} />
+              <Route path="runs" element={<RunsPage />} />
+              <Route path="runs/:runId" element={<RunPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

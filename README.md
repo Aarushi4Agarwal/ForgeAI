@@ -87,7 +87,7 @@ All settings are `FORGE_*` environment variables (see
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `FORGE_OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama endpoint |
+| `FORGE_OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama endpoint (use 127.0.0.1: on Windows `localhost` adds ~2 s per call via IPv6 fallback) |
 | `FORGE_LLM_MODEL` | `qwen2.5:3b` | Model used to build and run agents |
 | `FORGE_JUDGE_MODEL` | `qwen2.5:3b` | Evaluation judge (set differently to reduce self-preference bias) |
 | `FORGE_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Retrieval embeddings |
@@ -107,14 +107,19 @@ cd frontend; npm run build                         # type-check + production bui
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/health` | API, database, Ollama runtime and model availability with actionable fixes |
+| POST | `/api/factory/start` | `{brief, document_ids}` → 202; runs stage 01 + interview in the background |
+| GET | `/api/factory/{run_id}/interview` | Interview questions (≤ 5) and answers |
+| POST | `/api/factory/{run_id}/answer` | Answers or explicit skips (essential questions can't be skipped) → 202 |
+| GET | `/api/factory/{run_id}/requirements` | Draft (with normalisation notes) / approved requirements + approval record |
+| POST | `/api/factory/{run_id}/approve` | Human checkpoint: approve the (optionally edited) requirements |
 | GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
 | GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
 | GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
 | POST | `/api/documents/upload` | Multipart upload (PDF/DOCX/TXT/CSV); validates, extracts and chunks |
-| GET | `/api/documents` | Uploads not yet attached to a run (or `?run_id=` for a run's documents) |
+| GET | `/api/documents` | The document library (or `?run_id=` for the documents a run used) |
 | GET | `/api/documents/{id}` | Metadata, extraction facts and a text preview |
 | GET | `/api/documents/{id}/chunks` | Chunks with citation locations and the chunking config used |
-| DELETE | `/api/documents/{id}` | Remove an unattached upload (409 if it belongs to a run) |
+| DELETE | `/api/documents/{id}` | Remove a library document (409 if any run used it) |
 | POST | `/api/retrieval/search` | Build-or-reuse a knowledge base for `document_ids` and retrieve with `top_k`, `min_score`, `max_per_document` |
 | GET | `/api/retrieval/knowledge-bases/{kb_id}` | Knowledge-base manifest (documents, chunking, model, chunk count) |
 
@@ -144,6 +149,45 @@ Invalid uploads (wrong type, renamed binary, empty, too large) are rejected
 with 4xx and nothing is stored. Files that pass those checks but can't be
 extracted (encrypted, corrupt, or scanned PDFs with no text) are kept with
 status `failed` and a reason. OCR is not supported.
+
+## Intake: interview, requirements, approval (stages 01–02)
+
+```
+POST /start ─► create run, reference documents ─► 202 ─┐ background job "intake"
+                 01 Document Inspection: snapshot docs into the run, build knowledge base
+                 02 Requirements Analysis: document digest ─► LLM ─► ≤ 5 questions
+POST /answer ─► validate ─► 202 ─┐ background job "requirements"
+                 LLM ─► RequirementsDocument ─► deterministic normalisation ─► draft
+POST /approve ─► (edited) requirements.json + approval.json ─► stage 02 complete
+```
+
+**Every LLM call** goes through `StructuredGenerator` (`app/services/llm/structured.py`):
+1. The execution budget is checked (`FORGE_MAX_LLM_CALLS_PER_RUN`).
+2. The Pydantic schema is sent as Ollama's `format`, with **every property forced
+   to `required`**, at a fixed temperature and seed.
+3. The output is validated with Pydantic, then with deterministic **semantic
+   checks** (`app/services/llm/output_checks.py`).
+4. Any problem is fed back to the model verbatim for a retry (max 2), then the
+   run fails visibly. There are no silent defaults.
+5. Every attempt (prompt, raw response, tokens, timing, prompt version) is
+   appended to `logs/llm_calls.jsonl`.
+
+Prompts live in `app/prompts/*.txt`. Each call records the prompt's SHA-256
+prefix as its version.
+
+Lessons from running the real `qwen2.5:3b` (each now has a regression test):
+
+| Observed | Fix |
+|---|---|
+| Question text drifted into Arabic script and leaked `Why? (essential)` | Semantic checks: foreign-script detection relative to the input, annotation leakage |
+| `must_refuse_topics` came back empty although the brief said "must not …" | Check: requester prohibition phrases ⇒ refusals required (quoted back to the model) |
+| The model **omitted** fields that have defaults, so the check above could never pass | Every schema property is forced `required` for constrained decoding |
+| ~2 s extra per call | Default `FORGE_OLLAMA_BASE_URL` is `127.0.0.1` (Windows `localhost` tries IPv6 first) |
+
+Long-running work runs in background jobs (`app/orchestration/jobs.py`).
+`run.active_job` shows the UI real progress and prevents concurrent jobs on a run.
+Documents form a reusable **library** (many-to-many with runs). A failed run never
+locks documents, and documents used by a run cannot be deleted.
 
 ## Semantic retrieval
 

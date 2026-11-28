@@ -56,6 +56,8 @@ class RunSummary(BaseModel):
     title: str
     status: RunStatus
     current_stage: StageKey | None
+    active_job: str | None
+    knowledge_base_id: str | None
     initial_score: float | None
     final_score: float | None
     error_message: str | None

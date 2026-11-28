@@ -6,7 +6,7 @@ export type SegmentKind = "page" | "section" | "row" | "text";
 
 export interface DocumentRead {
   id: string;
-  run_id: string | null;
+  run_ids: string[]; // factory runs that used this document
   filename: string;
   file_type: DocumentType;
   content_type: string | null;

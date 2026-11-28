@@ -1,5 +1,14 @@
 import type { ApiErrorBody, HealthResponse } from "@/types/api";
 import type { DocumentChunks, DocumentDetail, DocumentRead } from "@/types/documents";
+import type {
+  InterviewAnswer,
+  InterviewState,
+  RequirementsDocument,
+  RequirementsState,
+  RunEvent,
+  RunStatusResponse,
+  RunSummary,
+} from "@/types/factory";
 import type { SearchRequest, SearchResponse } from "@/types/retrieval";
 
 /** Error raised for any failed API call, carrying the backend's error code. */
@@ -41,12 +50,16 @@ function isHealthPayload(body: unknown): boolean {
   return typeof body === "object" && body !== null && "components" in body;
 }
 
+function post<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
 export const api = {
   health: () => request<HealthResponse>("/health"),
 
   documents: {
-    /** Uploads not yet attached to a factory run. */
-    listUnattached: () => request<{ items: DocumentRead[] }>("/documents").then((r) => r.items),
+    /** The document library (reusable across runs). */
+    list: () => request<{ items: DocumentRead[] }>("/documents").then((r) => r.items),
     get: (id: string) => request<DocumentDetail>(`/documents/${encodeURIComponent(id)}`),
     chunks: (id: string) => request<DocumentChunks>(`/documents/${encodeURIComponent(id)}/chunks`),
     upload: (file: File) => {
@@ -57,12 +70,20 @@ export const api = {
     remove: (id: string) => request<null>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
   },
 
+  factory: {
+    start: (body: { brief: string; document_ids: string[]; title?: string }) => post<RunStatusResponse>("/factory/start", body),
+    runs: () => request<{ items: RunSummary[]; total: number }>("/factory/runs?limit=100"),
+    status: (runId: string) => request<RunStatusResponse>(`/factory/${runId}/status`),
+    events: (runId: string, afterId: number) =>
+      request<{ items: RunEvent[]; next_after_id: number }>(`/factory/${runId}/events?after_id=${afterId}`),
+    interview: (runId: string) => request<InterviewState>(`/factory/${runId}/interview`),
+    answer: (runId: string, answers: InterviewAnswer[]) => post<RunStatusResponse>(`/factory/${runId}/answer`, { answers }),
+    requirements: (runId: string) => request<RequirementsState>(`/factory/${runId}/requirements`),
+    approve: (runId: string, requirements: RequirementsDocument) =>
+      post<RunStatusResponse>(`/factory/${runId}/approve`, { requirements }),
+  },
+
   retrieval: {
-    search: (body: SearchRequest) =>
-      request<SearchResponse>("/retrieval/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }),
+    search: (body: SearchRequest) => post<SearchResponse>("/retrieval/search", body),
   },
 };

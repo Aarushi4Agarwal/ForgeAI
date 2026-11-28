@@ -78,6 +78,20 @@ class LLMUnavailableError(ForgeError):
     code = "llm_unavailable"
 
 
+class LLMOutputError(ForgeError):
+    """The model kept returning output that fails schema validation."""
+
+    status_code = 502
+    code = "llm_invalid_output"
+
+
+class BudgetExceededError(ForgeError):
+    """The run's execution budget (e.g. LLM calls) is exhausted."""
+
+    status_code = 409
+    code = "budget_exhausted"
+
+
 class ExecutionError(ForgeError):
     status_code = 500
     code = "execution_error"

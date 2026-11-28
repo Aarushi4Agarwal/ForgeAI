@@ -3,8 +3,9 @@ from collections.abc import Sequence
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import NotFoundError, ValidationFailedError
-from app.models.document import Document
+from app.core.exceptions import NotFoundError
+from app.models.document import Document, run_documents
+from app.models.factory_run import FactoryRun
 
 
 class DocumentRepository:
@@ -25,24 +26,24 @@ class DocumentRepository:
             raise NotFoundError(f"Document '{document_id}' was not found.", details={"document_id": document_id})
         return document
 
+    def list_all(self) -> list[Document]:
+        """The document library, oldest first."""
+        return list(self.session.scalars(select(Document).order_by(Document.created_at, Document.id)))
+
     def list_for_run(self, run_id: str) -> list[Document]:
-        query = select(Document).where(Document.run_id == run_id).order_by(Document.created_at, Document.id)
+        query = (
+            select(Document)
+            .join(run_documents, run_documents.c.document_id == Document.id)
+            .where(run_documents.c.run_id == run_id)
+            .order_by(Document.created_at, Document.id)
+        )
         return list(self.session.scalars(query))
 
-    def list_unattached(self) -> list[Document]:
-        """Uploads not yet claimed by a factory run (the intake 'staging area')."""
-        query = select(Document).where(Document.run_id.is_(None)).order_by(Document.created_at, Document.id)
-        return list(self.session.scalars(query))
-
-    def attach_to_run(self, document_ids: Sequence[str], run_id: str) -> list[Document]:
-        """Attach unattached uploads to a run. Fails if any ID is unknown or taken."""
-        documents = [self.get_or_raise(doc_id) for doc_id in document_ids]
-        claimed = [d.id for d in documents if d.run_id not in (None, run_id)]
-        if claimed:
-            raise ValidationFailedError(
-                "Some documents already belong to another run.", details={"document_ids": claimed}
-            )
+    def attach_to_run(self, document_ids: Sequence[str], run: FactoryRun) -> list[Document]:
+        """Reference documents from a run (idempotent)."""
+        documents = [self.get_or_raise(doc_id) for doc_id in dict.fromkeys(document_ids)]
         for document in documents:
-            document.run_id = run_id
+            if document not in run.documents:
+                run.documents.append(document)
         self.session.flush()
         return documents

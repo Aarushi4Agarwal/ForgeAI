@@ -28,6 +28,12 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         extra={"context": {"version": settings.app_version, "llm_model": settings.llm_model}},
     )
     yield
+    # Stop accepting background jobs; queued (not yet started) jobs are cancelled.
+    from app.api.dependencies import get_job_runner
+
+    runner = get_job_runner()
+    if hasattr(runner, "shutdown"):
+        runner.shutdown()
 
 
 def create_app() -> FastAPI:

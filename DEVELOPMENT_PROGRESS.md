@@ -6,7 +6,7 @@
 | 02 | Backend foundation and database | ✅ Complete |
 | 03 | Document ingestion | ✅ Complete |
 | 04 | Semantic retrieval and vector indexing | ✅ Complete |
-| 05 | Intake interviewer and requirements generation | Pending |
+| 05 | Intake interviewer and requirements generation | ✅ Complete |
 | 06 | Groundability validation | Pending |
 | 07 | Agent generation and tool registry | Pending |
 | 08 | Automated evaluation and judging | Pending |
@@ -112,3 +112,41 @@
 - MiniLM misses domain jargon (measured: "oil separator" did not retrieve the "purifier" row). Query reformulation in the optimizer (Milestone 09) targets this.
 - Indexes are rebuilt only on demand. Old `kb_*` directories are not garbage-collected (safe to delete).
 - The first search after a server start takes seconds while the model loads.
+
+---
+
+## Milestone 05 — Intake interviewer and requirements generation
+
+**Implemented**
+- LLM layer: `OllamaClient.chat` (structured outputs, token/timing capture, actionable errors), `LLMClient` protocol, `ensure_llm_ready` pre-flight check, version-hashed prompt registry (`app/prompts/intake_prompt.txt`, `requirements_prompt.txt`).
+- `StructuredGenerator`: schema-constrained generation (all properties forced `required`), Pydantic validation plus deterministic semantic checks, error-feedback retries, budget enforcement, and full per-attempt logging to `logs/llm_calls.jsonl`.
+- Interviewer (≤ 5 questions, dedupe, hard cap, essential flag) with a bounded document digest. Answer validation: every question is answered or explicitly skipped, and essential questions can't be skipped.
+- Requirements builder with transparent normalisation (dedupe, answer/refuse conflicts resolved as refuse, baseline grounding rule). Reviewer edits are normalised the same way, and changed fields are recorded.
+- Orchestration: `FactoryService` (request side) plus background jobs `intake` and `requirements` (`ThreadJobRunner`; `InlineJobRunner` in tests), `run.active_job`, failures that fail the stage and run with a readable reason, and `RunCallRecorder` (budget + logs + `llm_call` events).
+- Stage 01 snapshots documents into `input/documents/`, writes `manifest.json` and builds the knowledge base. Stage 02 runs from the interview to approval.
+- Endpoints: `POST /start`, `GET /interview`, `POST /answer`, `GET /requirements`, `POST /approve`.
+- **Refactor:** documents became a many-to-many library (`run_documents`), so failed runs don't lock documents and runs stay reproducible.
+- Frontend: New Agent step 2 (brief editor, document selection, Start), Factory Runs list, Run page (9-stage timeline, live event log, interview form, requirements editor and approval, failed and paused states, usage panel), app-level error boundary.
+
+**Real-model verification (qwen2.5:3b, isolated server)**
+
+| Run | Result | Finding → fix |
+|---|---|---|
+| 1 | Questions generated | Arabic script + "Why? (essential)" leaked into question text → semantic checks |
+| 2 | Requirements drafted | `must_refuse_topics` empty despite "must not …" in the brief → prohibition check |
+| 3 | Run **failed visibly** after 3 attempts | The model *omitted* fields with defaults under constrained decoding → force all properties `required` |
+| 4 | ✅ Full flow, first attempt each | intake 103 s (71 s LLM), requirements 52 s, 2 LLM calls, refusals populated |
+
+Also found: Windows `localhost` → IPv6 fallback added about 2 s per Ollama call (health went from 2.3 s to 0.25 s after switching to `127.0.0.1`). The default is now `127.0.0.1`.
+
+**Tests**
+- `pytest`: **174 passed** (+57): LLM client, prompts, structured generation (retry, feedback, budget, forced schema), semantic checks with the observed real failures as regression fixtures, interviewer/answers/digest/normalisation, and the end-to-end API intake flow (success, Ollama down → 503 with nothing created, invalid output → visible failure, budget exhaustion, zero questions, re-use after failure, reviewer edits).
+- `npm run build` passed.
+- Frontend bug found while verifying: `EventLog` returned `scrollIntoView()`'s value from `useEffect`. That value is a Promise in current Edge, which crashed React ("destroy is not a function"). Fixed, and the error boundary was added.
+
+**Known limitations**
+- On CPU, intake takes about 1.5–2 minutes and requirements about 1 minute.
+- The 3B model sometimes miscategorises a question (e.g. an escalation question tagged "refusal") and occasionally asks about something the brief already covers.
+- The pipeline deliberately **pauses after approval** (logged as `pipeline_paused`). Stage 03 arrives in Milestone 06.
+- The run page's interview, approval and approved states were verified through the API and the build, but not by visual click-through: headless Edge in the dev sandbox could not reach the Vite proxy.
+- Schema changed: delete `backend/forgeai.db` before running this milestone.
