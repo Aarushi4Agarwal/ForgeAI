@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+ * ForgeAI design tokens — industrial engineering meets editorial software.
+ * Every colour in the UI comes from this palette; do not introduce ad-hoc hex
+ * values in components.
+ */
+@theme {
+  --color-harbor: #14232b; /* primary background */
+  --color-steel: #213943; /* secondary dark surface */
+  --color-ivory: #f5f1e8; /* main workspace */
+  --color-ivory-2: #ece8de; /* secondary workspace */
+  --color-seaglass: #7c9a92; /* primary accent / healthy */
+  --color-coral: #d9785d; /* warning & failure */
+  --color-brass: #d6b36a; /* premium highlight */
+  --color-ink: #18262d; /* primary text */
+  --color-muted: #758187; /* muted text */
+  --color-line: #dddcd3; /* borders */
+
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ivory font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "tnum";
+  }
+  ::selection {
+    @apply bg-brass/40;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-seaglass;
+  }
+}

@@ -1,0 +1,63 @@
+"""Application configuration.
+
+All runtime configuration is read from environment variables (prefixed with
+``FORGE_``) or from ``backend/.env``. Nothing model- or provider-specific is
+hardcoded anywhere else in the codebase: services receive a ``Settings``
+instance through dependency injection.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/ directory (this file lives in backend/app/core/config.py)
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BACKEND_DIR / ".env",
+        env_file_encoding="utf-8",
+        env_prefix="FORGE_",
+        extra="ignore",
+    )
+
+    # --- Application -------------------------------------------------------
+    app_name: str = "ForgeAI"
+    app_version: str = "0.1.0"
+    environment: str = "development"
+    log_level: str = "INFO"
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+    # --- Persistence -------------------------------------------------------
+    database_url: str = f"sqlite:///{(BACKEND_DIR / 'forgeai.db').as_posix()}"
+    artifacts_dir: Path = BACKEND_DIR / "app" / "artifacts"
+
+    # --- LLM runtime -------------------------------------------------------
+    llm_provider: str = "ollama"
+    ollama_base_url: str = "http://localhost:11434"
+    llm_model: str = "qwen2.5:3b"
+    # A separate judge model reduces self-preference bias. It defaults to the
+    # same model; the judge compensates by hiding agent identity and
+    # randomising comparison order (see services/evaluation/judge.py).
+    judge_model: str = "qwen2.5:3b"
+    llm_timeout_seconds: float = 180.0
+    llm_health_timeout_seconds: float = 3.0
+
+    # --- Embeddings --------------------------------------------------------
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+
+    # --- Uploads -----------------------------------------------------------
+    max_upload_mb: int = 20
+
+    @property
+    def runs_dir(self) -> Path:
+        return self.artifacts_dir / "runs"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the process-wide settings (cached; override in tests via DI)."""
+    return Settings()

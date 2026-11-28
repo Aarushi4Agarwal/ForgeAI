@@ -1,0 +1,35 @@
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Runtime data ---
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+backend/app/artifacts/runs/*
+!backend/app/artifacts/runs/.gitkeep
+backend/uploads/
+backend/.cache/
+
+# --- Node ---
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
