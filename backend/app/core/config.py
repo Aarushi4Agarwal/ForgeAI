@@ -48,6 +48,12 @@ class Settings(BaseSettings):
 
     # --- Embeddings --------------------------------------------------------
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_device: str = "cpu"
+    embedding_batch_size: int = 32
+
+    # --- Default retrieval (agents may override; the optimizer may tune) ---
+    default_top_k: int = 5
+    default_min_score: float = 0.2
 
     # --- Uploads -----------------------------------------------------------
     max_upload_mb: int = 20
@@ -65,6 +71,11 @@ class Settings(BaseSettings):
     def uploads_dir(self) -> Path:
         """Documents uploaded before a run exists; copied into the run on start."""
         return self.artifacts_dir / "uploads"
+
+    @property
+    def indexes_dir(self) -> Path:
+        """Content-addressed FAISS knowledge bases (safe to delete; rebuilt on demand)."""
+        return self.artifacts_dir / "indexes"
 
     @property
     def max_upload_bytes(self) -> int:

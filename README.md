@@ -62,7 +62,8 @@ ollama serve          # skip if the Ollama desktop app is already running
 cd backend
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt     # includes PyTorch CPU (~200 MB download)
+python -m app.scripts.download_models   # caches all-MiniLM-L6-v2 (~90 MB) once
 copy .env.example .env          # optional: defaults work out of the box
 uvicorn app.main:app --reload --port 8000
 ```
@@ -114,6 +115,8 @@ cd frontend; npm run build                         # type-check + production bui
 | GET | `/api/documents/{id}` | Metadata, extraction facts and a text preview |
 | GET | `/api/documents/{id}/chunks` | Chunks with citation locations and the chunking config used |
 | DELETE | `/api/documents/{id}` | Remove an unattached upload (409 if it belongs to a run) |
+| POST | `/api/retrieval/search` | Build-or-reuse a knowledge base for `document_ids` and retrieve with `top_k`, `min_score`, `max_per_document` |
+| GET | `/api/retrieval/knowledge-bases/{kb_id}` | Knowledge-base manifest (documents, chunking, model, chunk count) |
 
 Errors always use `{"error": {"code", "message", "details"}}`.
 
@@ -141,6 +144,29 @@ Invalid uploads (wrong type, renamed binary, empty, too large) are rejected
 with 4xx and nothing is stored. Files that pass those checks but can't be
 extracted (encrypted, corrupt, or scanned PDFs with no text) are kept with
 status `failed` and a reason. OCR is not supported.
+
+## Semantic retrieval
+
+```
+documents + ChunkingConfig + embedding model ──► kb_id = sha256(...)  (content-addressed)
+  re-chunk segments → embed "filename | location
+ text" → FAISS IndexFlatIP (cosine)
+  → artifacts/indexes/{kb_id}/ index.faiss · chunks.json · manifest.json
+
+query → embed → exact cosine search → drop < min_score → cap per document → top_k
+```
+
+- **Content-addressed knowledge bases:** identical inputs reuse the index; any
+  change (a document, the chunking config, the embedding model) yields a new
+  `kb_id`, so an index can never silently be stale. The manifest is verified on load.
+- **Exact search** (`IndexFlatIP` over normalised vectors): corpora are hundreds
+  of chunks, so approximate indexes would only add recall loss.
+- **`RetrievalConfig`** (`top_k`, `min_score`, `max_per_document`) is part of
+  each agent's definition and is what the optimizer tunes for retrieval misses.
+- Embeddings are `sentence-transformers/all-MiniLM-L6-v2` (384-d, CPU). Once
+  cached, the model loads with `local_files_only` and needs no network.
+- **Known limitation:** MiniLM handles everyday paraphrase ("vacation days" →
+  "annual leave") but not specialist jargon ("oil separator" ≠ "purifier").
 
 > **Schema note:** tables are created with `create_all`, which does not alter
 > existing tables. After pulling a milestone that changes models, delete

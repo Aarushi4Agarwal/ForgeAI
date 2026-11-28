@@ -2,11 +2,13 @@
 
 Overall status rules:
   * ``down``     – the database is unusable (nothing can be persisted).
-  * ``degraded`` – the API works but the LLM runtime or a model is missing,
-                   so model-dependent factory stages cannot start.
+  * ``degraded`` – the API works but the LLM runtime, an LLM model or the
+                   embedding model is missing, so model-dependent factory
+                   stages cannot start (or would first need a download).
   * ``ok``       – everything required for a factory run is available.
 """
 
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -65,6 +67,20 @@ def _model_status(component: str, model: str, health: OllamaHealth) -> Component
     )
 
 
+def _embedding_status(settings: Settings, is_available: Callable[[str], bool]) -> ComponentStatus:
+    model = settings.embedding_model
+    if is_available(model):
+        return ComponentStatus(
+            name="embedding_model", status="ok", detail=f"'{model}' is cached locally; it loads on first use."
+        )
+    return ComponentStatus(
+        name="embedding_model",
+        status="degraded",
+        detail=f"'{model}' is not in the local cache; the first index build would download it (~90 MB).",
+        action="Run `python -m app.scripts.download_models` from backend/.",
+    )
+
+
 def _overall(components: list[ComponentStatus]) -> HealthState:
     states = {c.status for c in components}
     if "down" in states:
@@ -74,7 +90,9 @@ def _overall(components: list[ComponentStatus]) -> HealthState:
     return "ok"
 
 
-def build_health_report(settings: Settings, ollama: OllamaClient) -> HealthResponse:
+def build_health_report(
+    settings: Settings, ollama: OllamaClient, embedding_available: Callable[[str], bool]
+) -> HealthResponse:
     llm_health = ollama.health()
     components = [
         ComponentStatus(name="api", status="ok", detail="FastAPI is serving requests."),
@@ -84,6 +102,7 @@ def build_health_report(settings: Settings, ollama: OllamaClient) -> HealthRespo
     ]
     if settings.judge_model != settings.llm_model:
         components.append(_model_status("judge_model", settings.judge_model, llm_health))
+    components.append(_embedding_status(settings, embedding_available))
 
     return HealthResponse(
         status=_overall(components),

@@ -1,10 +1,11 @@
 """FastAPI dependency providers.
 
-Routes ask for collaborators (settings, DB session, LLM client, managers)
-through these functions, so tests can swap any of them with
+Routes ask for collaborators (settings, DB session, LLM client, embedder,
+services) through these functions, so tests can swap any of them with
 ``app.dependency_overrides``.
 """
 
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends
@@ -19,9 +20,15 @@ from app.services.ingestion.document_service import DocumentService
 from app.services.ingestion.document_storage import DocumentStorage
 from app.services.llm.ollama_client import OllamaClient
 from app.services.reporting.artifact_manager import ArtifactManager
+from app.services.retrieval.embeddings import Embedder, get_sentence_transformer, is_model_cached
+from app.services.retrieval.knowledge_base import KnowledgeBaseService
+from app.services.retrieval.search_service import SearchService
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DbSession = Annotated[Session, Depends(get_db)]
+
+
+# --- infrastructure -------------------------------------------------------
 
 
 def get_ollama_client(settings: SettingsDep) -> OllamaClient:
@@ -32,37 +39,71 @@ def get_ollama_client(settings: SettingsDep) -> OllamaClient:
     )
 
 
+def get_embedder(settings: SettingsDep) -> Embedder:
+    return get_sentence_transformer(settings.embedding_model, settings.embedding_device, settings.embedding_batch_size)
+
+
+def get_embedding_probe() -> Callable[[str], bool]:
+    """Checks whether an embedding model is available locally (no download)."""
+    return is_model_cached
+
+
 def get_artifact_manager(settings: SettingsDep) -> ArtifactManager:
     return ArtifactManager(settings.runs_dir)
+
+
+def get_document_storage(settings: SettingsDep) -> DocumentStorage:
+    return DocumentStorage(settings.uploads_dir)
+
+
+def default_chunking(settings: Settings) -> ChunkingConfig:
+    return ChunkingConfig(
+        chunk_size=settings.default_chunk_size,
+        chunk_overlap=settings.default_chunk_overlap,
+        csv_rows_per_chunk=settings.default_csv_rows_per_chunk,
+    )
+
+
+OllamaClientDep = Annotated[OllamaClient, Depends(get_ollama_client)]
+EmbedderDep = Annotated[Embedder, Depends(get_embedder)]
+EmbeddingProbeDep = Annotated[Callable[[str], bool], Depends(get_embedding_probe)]
+ArtifactManagerDep = Annotated[ArtifactManager, Depends(get_artifact_manager)]
+DocumentStorageDep = Annotated[DocumentStorage, Depends(get_document_storage)]
+
+
+# --- repositories & services ----------------------------------------------
 
 
 def get_run_repository(session: DbSession) -> RunRepository:
     return RunRepository(session)
 
 
-OllamaClientDep = Annotated[OllamaClient, Depends(get_ollama_client)]
-ArtifactManagerDep = Annotated[ArtifactManager, Depends(get_artifact_manager)]
-RunRepositoryDep = Annotated[RunRepository, Depends(get_run_repository)]
-
-
-def get_document_service(session: DbSession, settings: SettingsDep) -> DocumentService:
+def get_document_service(session: DbSession, settings: SettingsDep, storage: DocumentStorageDep) -> DocumentService:
     return DocumentService(
-        session,
-        DocumentStorage(settings.uploads_dir),
-        max_upload_bytes=settings.max_upload_bytes,
-        chunking=ChunkingConfig(
-            chunk_size=settings.default_chunk_size,
-            chunk_overlap=settings.default_chunk_overlap,
-            csv_rows_per_chunk=settings.default_csv_rows_per_chunk,
-        ),
+        session, storage, max_upload_bytes=settings.max_upload_bytes, chunking=default_chunking(settings)
     )
 
 
+def get_knowledge_base_service(
+    settings: SettingsDep, storage: DocumentStorageDep, embedder: EmbedderDep
+) -> KnowledgeBaseService:
+    return KnowledgeBaseService(storage, settings.indexes_dir, embedder)
+
+
+RunRepositoryDep = Annotated[RunRepository, Depends(get_run_repository)]
 DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
+KnowledgeBaseServiceDep = Annotated[KnowledgeBaseService, Depends(get_knowledge_base_service)]
+
+
+def get_search_service(
+    session: DbSession, settings: SettingsDep, knowledge_bases: KnowledgeBaseServiceDep
+) -> SearchService:
+    return SearchService(session, knowledge_bases, default_chunking(settings))
 
 
 def get_state_manager(session: DbSession, artifacts: ArtifactManagerDep) -> RunStateManager:
     return RunStateManager(session, artifacts)
 
 
+SearchServiceDep = Annotated[SearchService, Depends(get_search_service)]
 StateManagerDep = Annotated[RunStateManager, Depends(get_state_manager)]

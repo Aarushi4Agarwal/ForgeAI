@@ -5,7 +5,7 @@
 | 01 | Project initialization | ✅ Complete |
 | 02 | Backend foundation and database | ✅ Complete |
 | 03 | Document ingestion | ✅ Complete |
-| 04 | Semantic retrieval and vector indexing | Pending |
+| 04 | Semantic retrieval and vector indexing | ✅ Complete |
 | 05 | Intake interviewer and requirements generation | Pending |
 | 06 | Groundability validation | Pending |
 | 07 | Agent generation and tool registry | Pending |
@@ -87,3 +87,28 @@
 - Duplicate uploads (same SHA-256) are allowed; the hash is stored for later de-duplication.
 - The inspector panel was verified through the API and the type-check, not by a visual click-through (headless screenshots can't open it).
 - The brief editor and Start Factory button arrive with the interviewer (Milestone 05).
+
+---
+
+## Milestone 04 — Semantic retrieval and vector indexing
+
+**Implemented**
+- `Embedder` protocol + `SentenceTransformerEmbedder` (lazy, thread-safe, process-wide cache, normalised float32 vectors, offline when cached).
+- Contextual embedding text (`filename | section/location` header + chunk).
+- `FaissVectorStore`: exact cosine search (`IndexFlatIP`), Unicode-path-safe persistence via `serialize_index`, manifest written last.
+- `KnowledgeBaseService`: content-addressed `kb_id` (document hashes + chunking + model), build-or-reuse, atomic directory build, model-mismatch rejection.
+- `Retriever` with `RetrievalConfig` (`top_k`, `min_score` cut-off, `max_per_document` diversity with over-fetch).
+- `SearchService` + `POST /api/retrieval/search`, `GET /api/retrieval/knowledge-bases/{kb_id}`.
+- Health check now reports whether the embedding model is cached, with the download command if not.
+- `python -m app.scripts.download_models` setup script.
+- Frontend: **Test retrieval** panel on New Agent (query, top-k, min score, one-per-document; ranked results with score bars, citation locations, index built/reused and latency; explicit "no evidence" state).
+
+**Tests**
+- `pytest`: **117 passed** (+26). Deterministic hashing-embedder tests cover the store, persistence round trip, KB-id sensitivity, build-once/reuse (no re-embedding), re-chunking, model-mismatch rejection, min-score, diversity, the API and health. **Real-model tests** (offline) cover 384-d unit vectors, determinism, and paraphrase retrieval ("vacation days" → `§ Annual Leave`, "ill, who do I tell" → `§ Sick Leave`, "replacement nozzle for the engine fuel system" → catalogue `row 1`); an unrelated question scores < 0.25.
+- Live (real model, running app): first search built the index in ~19.6 s (includes model load), later searches took 19–209 ms; "How many vacation days" → leave_policy.pdf p.1 (0.594); "capital of Mongolia" → no evidence above 0.20.
+- `npm run build` passed. Headless screenshot verified the retrieval panel.
+
+**Known limitations**
+- MiniLM misses domain jargon (measured: "oil separator" did not retrieve the "purifier" row). Query reformulation in the optimizer (Milestone 09) targets this.
+- Indexes are rebuilt only on demand. Old `kb_*` directories are not garbage-collected (safe to delete).
+- The first search after a server start takes seconds while the model loads.

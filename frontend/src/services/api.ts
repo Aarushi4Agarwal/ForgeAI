@@ -1,5 +1,6 @@
 import type { ApiErrorBody, HealthResponse } from "@/types/api";
 import type { DocumentChunks, DocumentDetail, DocumentRead } from "@/types/documents";
+import type { SearchRequest, SearchResponse } from "@/types/retrieval";
 
 /** Error raised for any failed API call, carrying the backend's error code. */
 export class ApiError extends Error {
@@ -54,5 +55,14 @@ export const api = {
       return request<DocumentRead>("/documents/upload", { method: "POST", body: form });
     },
     remove: (id: string) => request<null>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  },
+
+  retrieval: {
+    search: (body: SearchRequest) =>
+      request<SearchResponse>("/retrieval/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }),
   },
 };

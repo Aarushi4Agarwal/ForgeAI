@@ -35,3 +35,4 @@ Thumbs.db
 .idea/
 
 backend/app/artifacts/uploads/
+backend/app/artifacts/indexes/

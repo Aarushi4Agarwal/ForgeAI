@@ -5,6 +5,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DocumentInspector } from "@/components/documents/DocumentInspector";
 import { DocumentTable } from "@/components/documents/DocumentTable";
 import { DropZone } from "@/components/documents/DropZone";
+import { RetrievalProbe } from "@/components/documents/RetrievalProbe";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { useDocuments } from "@/hooks/useDocuments";
@@ -93,6 +94,21 @@ export function NewAgentPage() {
           )}
         </div>
       </section>
+
+      {documents.some((d) => d.status === "processed") && (
+        <section className="mt-14 grid gap-10 border-t border-line pt-10 lg:grid-cols-[18rem_1fr]">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Check</p>
+            <h2 className="mt-2 text-lg font-semibold tracking-tight">Test retrieval</h2>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">
+              Query the real embedding index over these documents. If the right passage doesn't come back here, the agent won't find it either.
+            </p>
+          </div>
+          <div className="min-w-0">
+            <RetrievalProbe documents={documents} />
+          </div>
+        </section>
+      )}
 
       <DocumentInspector document={inspecting} onClose={closeInspector} />
       <ConfirmDialog
