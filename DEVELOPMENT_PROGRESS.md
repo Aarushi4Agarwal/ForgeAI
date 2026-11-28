@@ -8,12 +8,191 @@
 | 04 | Semantic retrieval and vector indexing | ✅ Complete |
 | 05 | Intake interviewer and requirements generation | ✅ Complete |
 | 06 | Groundability validation | ✅ Complete |
-| 07 | Agent generation and tool registry | Pending |
+| 07 | Agent generation and tool registry | **▶ Next** |
 | 08 | Automated evaluation and judging | Pending |
 | 09 | Critic and targeted optimization | Pending |
 | 10 | Generic agent runtime | Pending |
 | 11 | Frontend and backend integration | Pending |
 | 12 | Demonstrations, testing and documentation | Pending |
+
+---
+
+# Checkpoint — end of Milestone 06 (2026-11-28)
+
+**State:** Milestones 01–06 are complete, committed and pushed (`main` = `origin/main`,
+HEAD `fd8f969`). The working tree is clean. 191 backend tests pass (incl. offline
+real-model embedding tests). The frontend type-checks and builds.
+
+A factory run currently executes **stages 01–03 for real** (document inspection →
+interview → human approval → groundability validation), then **pauses before
+stage 04**. It logs `pipeline_paused` and can be continued later with `POST /resume`.
+
+## Architecture
+
+```
+frontend (React 19 + Vite 8 + TS + Tailwind v4)  :5173   /api proxied to :8000
+   │                                                     (or VITE_API_BASE for direct calls)
+backend (FastAPI + Pydantic v2 + SQLAlchemy 2 + SQLite)  :8000
+   ├─ api/routes        thin HTTP layer, DI via api/dependencies.py
+   ├─ orchestration     run state machine, background jobs, stage pipeline
+   ├─ services          ingestion · retrieval · llm · interview · groundability · reporting
+   ├─ repositories      all SQL queries
+   └─ prompts/*.txt     version-controlled prompts (version = SHA-256 prefix)
+Ollama (qwen2.5:3b, 127.0.0.1:11434)   sentence-transformers all-MiniLM-L6-v2 + FAISS
+```
+
+### Key decisions (and why)
+
+| Decision | Reason |
+|---|---|
+| SQLite for metadata, JSON/files under `artifacts/runs/{run_id}/` for detail | Human-inspectable, committable demo artifacts; atomic writes |
+| `RunStateManager` is the only writer of run/stage status | Stages run strictly in order; no fake progress; failures fail the run |
+| DB constraints enforce honesty (≤ 3 iterations, scores in [0,1], append-only results, immutable agent versions) | Even buggy code cannot record impossible states |
+| Long LLM work in background jobs (`ThreadJobRunner`), `run.active_job`, UI polls | ~6.5 tokens/s on CPU; requests return 202 |
+| **All LLM calls via `StructuredGenerator`** | Schema-constrained output with **every field forced `required`**, Pydantic + semantic checks, error-feedback retries, budget, full `logs/llm_calls.jsonl` |
+| Deterministic semantic checks (`services/llm/output_checks.py`) | Real model drifted scripts, leaked fields and dropped refusals, all invisible to schema validation |
+| Content-addressed knowledge bases (`kb_` + hash of docs/chunking/model) | Indexes can never be stale; the optimizer can re-chunk without re-parsing |
+| Extraction separated from chunking; chunks never cross page/section/row | Exact citations; cheap re-chunking |
+| Documents are a many-to-many library (`run_documents`) | Failed runs don't lock documents; runs stay reproducible |
+| Groundability = retrieval threshold **and** LLM verifier (decision table) | Neither similarity nor the LLM alone can mark a topic supported |
+| Pipeline = registry of stage handlers; honest pause at unimplemented stages | New milestones only register a handler; resume continues paused runs |
+| Startup recovery fails runs whose job died with the server | No run shows "working" forever |
+| `127.0.0.1` instead of `localhost` for Ollama | Windows IPv6 fallback cost ~2 s per call |
+| Tests never need a running LLM (`ScriptedLLM`, `HashingEmbedder`, `InlineJobRunner`) | Deterministic and fast; real model verified separately |
+
+## Backend reference
+
+**Database models** (`app/models/`): `FactoryRun` (status, current_stage, active_job,
+knowledge_base_id, scores, LLM usage) · `RunStage` (9 per run) · `RunEvent` ·
+`Document` + `run_documents` · `Agent` / `AgentVersion` · `EvaluationCase` /
+`EvaluationResult` · `OptimizationIteration`. The last three are defined but not yet
+populated (Milestones 07–09).
+
+**Key services**
+| Area | Modules |
+|---|---|
+| Ingestion | `document_loader` (type + signature), `pdf/docx/csv/txt_parser`, `chunker`, `document_service`, `document_storage` |
+| Retrieval | `embeddings`, `vector_store` (FAISS IndexFlatIP), `knowledge_base`, `retriever`, `search_service` |
+| LLM | `ollama_client`, `types`, `prompts`, `structured`, `output_checks`, `readiness` |
+| Intake | `interview/document_digest`, `interviewer`, `requirements_builder` |
+| Groundability | `groundability/coverage_analyzer`, `scope_validator` |
+| Orchestration | `state_manager`, `event_logger`, `context`, `jobs`, `factory` (stages 01–02), `pipeline` + `stages_impl/groundability` (stage 03), `llm_recorder`, `recovery` |
+
+**API**
+| Method | Path |
+|---|---|
+| GET | `/api/health` |
+| POST / GET / GET / GET / DELETE | `/api/documents/upload` · `/api/documents` · `/{id}` · `/{id}/chunks` · `/{id}` |
+| POST / GET | `/api/retrieval/search` · `/api/retrieval/knowledge-bases/{kb_id}` |
+| POST | `/api/factory/start` |
+| GET | `/api/factory/runs` · `/{run_id}/status` · `/{run_id}/events?after_id=` |
+| GET / POST | `/{run_id}/interview` · `/{run_id}/answer` |
+| GET / POST | `/{run_id}/requirements` · `/{run_id}/approve` |
+| GET / POST | `/{run_id}/groundability` · `/{run_id}/resume` |
+
+**Run artifacts so far:** `input/brief.txt`, `input/documents/*` + `manifest.json`,
+`requirements/{document_digest.txt, interview.json, requirements_draft.json, requirements.json, approval.json}`,
+`groundability/{coverage_report.json, grounded_scope.json}`, `logs/{execution.jsonl, llm_calls.jsonl}`.
+
+**Frontend screens:** System Status · New Agent (upload, inspector, test retrieval,
+brief + Start) · Factory Runs · Run page (stage timeline, live log, interview,
+requirements approval) · Groundability Radar.
+
+## Project structure
+
+```
+ForgeAI/
+├─ README.md · DEVELOPMENT_PROGRESS.md · .gitignore
+├─ backend/
+│  ├─ requirements.txt · pytest.ini · .env.example
+│  └─ app/
+│     ├─ main.py
+│     ├─ api/            dependencies.py, routes/{health,documents,retrieval,factory}.py
+│     ├─ core/           config, database, exceptions, ids, logging
+│     ├─ models/         base, enums, factory_run, document, agent, evaluation, iteration
+│     ├─ schemas/        health, factory, document, ingestion, retrieval, requirements, groundability
+│     ├─ repositories/   run_repository, document_repository
+│     ├─ services/       ingestion/ retrieval/ llm/ interview/ groundability/ reporting/ system/
+│     │                  (generation/ tools/ evaluation/ optimization/ runtime/: empty, pending)
+│     ├─ orchestration/  state_manager, event_logger, context, jobs, factory, pipeline,
+│     │                  llm_recorder, recovery, stages, stages_impl/groundability
+│     ├─ prompts/        intake_prompt, requirements_prompt, groundability_prompt
+│     ├─ scripts/        download_models.py
+│     ├─ tests/          13 test modules + conftest, fakes, sample_files
+│     └─ artifacts/      runs/ (git-ignored), uploads/, indexes/
+└─ frontend/src/
+   ├─ pages/       SystemStatus, NewAgent, Runs, Run, Groundability, NotFound
+   ├─ components/  Button, PageHeader, StatusBadge, Toast, ConfirmDialog, ErrorBoundary,
+   │               documents/, run/, groundability/
+   ├─ hooks/       useHealth, useDocuments, useRun
+   ├─ services/api.ts · types/ · utils/ · styles/globals.css · layouts/AppShell.tsx
+```
+
+## Known bugs, limitations and unfinished work
+
+- **Not yet implemented:** stages 04–09, agent runtime/playground, dashboard,
+  blueprint, evaluation lab, failure autopsy, optimization timeline, reports,
+  regression mode, the two committed demo runs.
+- **Schema changes need a fresh DB** (`create_all`, no migrations). Delete
+  `backend/forgeai.db` after pulling a milestone that changes models.
+- **Performance:** CPU inference ~6.5 tok/s. Intake takes ~1.5–2 min, requirements ~1 min, stage 03 ~2–3 min.
+  A full evaluation pass (Milestone 08) is estimated at 10–15 min, so plan the
+  budget, keep outputs compact, and make time visible.
+- **Model quality (qwen2.5:3b):** occasional question miscategorisation; may ask about
+  facts already in the brief; groundability verifier can be noisy (prompt fixed in
+  M06; the stored report of the M05/M06 test run predates the fix).
+- **Embeddings:** MiniLM misses domain jargon ("oil separator" ≠ "purifier"),
+  which matters for the procurement demo. Groundability thresholds (0.30 / 0.45) are
+  calibrated for MiniLM only.
+- Groundability checks `must_answer_topics` only (not `scope`).
+- A completed stage cannot be re-run on an existing run.
+- Old `artifacts/indexes/kb_*` directories are not garbage-collected (safe to delete).
+- OCR is not supported (scanned PDFs are stored as `failed` with a reason).
+- **Visual verification note:** headless Edge cannot reach the API through a
+  *second* Vite dev-server proxy. Use `vite preview` + `VITE_API_BASE` + `FORGE_CORS_ORIGINS`
+  (as done in M06) for screenshots.
+- The dev machine's own `forgeai.db` may still have the pre-M05 schema if it
+  wasn't reset (see resume steps).
+
+## Next: Milestone 07 — Agent generation and tool registry
+
+Planned scope (not started):
+- `AgentDefinition` schema (id, version, system prompt, purpose/scope, audience/tone,
+  must-answer/refuse, knowledge base id, chunking + retrieval config, tools + rationale,
+  output contract, citation rules, groundability restrictions from `grounded_scope.json`).
+- System prompt generation (`prompts/agent_generation_prompt.txt`) plus deterministic
+  assembly of the grounding restrictions.
+- Tool registry: CSV lookup, calculator (safe AST evaluator, no `eval`), weather
+  (Open-Meteo, keyless), current date. Each has id, description, input/output schema,
+  executor, error handling and usage restrictions.
+- Tool Fit Audit: rationale for every selected **and** excluded tool.
+- Stage 04 handler registered in `pipeline.py`; immutable `AgentVersion` row;
+  `agent/agent_definition.json` + `agent/system_prompt.txt`.
+- Agent endpoints (`GET /api/agents`, `/{id}`, `/{id}/definition`) and the Agent Blueprint screen.
+
+## How to resume tomorrow
+
+```powershell
+# 1. Start Ollama (desktop app, or:)
+ollama serve
+ollama list                                   # qwen2.5:3b must be listed
+
+# 2. Backend
+cd C:\Users\Aarushi\Desktop\ForgeAI\backend
+.venv\Scripts\activate
+git pull                                      # optional; local is already up to date
+python -m pytest -q                           # expect: 191 passed
+# Only if the factory pages error (old schema): stop uvicorn, then
+#   Remove-Item forgeai.db* ; Remove-Item -Recurse app\artifacts\uploads, app\artifacts\indexes
+uvicorn app.main:app --reload --port 8000
+
+# 3. Frontend (second terminal)
+cd C:\Users\Aarushi\Desktop\ForgeAI\frontend
+npm run dev                                   # http://localhost:5173
+
+# 4. Check System Status: everything "Operational"
+# 5. Tell the assistant: "Proceed with Milestone 07"
+```
 
 ---
 
