@@ -111,7 +111,9 @@ cd frontend; npm run build                         # type-check + production bui
 | GET | `/api/factory/{run_id}/interview` | Interview questions (≤ 5) and answers |
 | POST | `/api/factory/{run_id}/answer` | Answers or explicit skips (essential questions can't be skipped) → 202 |
 | GET | `/api/factory/{run_id}/requirements` | Draft (with normalisation notes) / approved requirements + approval record |
-| POST | `/api/factory/{run_id}/approve` | Human checkpoint: approve the (optionally edited) requirements |
+| POST | `/api/factory/{run_id}/approve` | Human checkpoint: approve the (optionally edited) requirements, then start the pipeline |
+| GET | `/api/factory/{run_id}/groundability` | Coverage report (per-topic status, evidence, rule) + grounded scope |
+| POST | `/api/factory/{run_id}/resume` | Resume a paused pipeline when a pending stage is implemented → 202 |
 | GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
 | GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
 | GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
@@ -188,6 +190,36 @@ Long-running work runs in background jobs (`app/orchestration/jobs.py`).
 `run.active_job` shows the UI real progress and prevents concurrent jobs on a run.
 Documents form a reusable **library** (many-to-many with runs). A failed run never
 locks documents, and documents used by a run cannot be deleted.
+
+## Pipeline and groundability guard (stage 03)
+
+After approval a `pipeline` job walks the stages through a **handler registry**
+(`app/orchestration/pipeline.py`). Each pending stage with a handler is started,
+run and completed. At the first stage without a handler the run **pauses**
+honestly (`pipeline_paused` event) and can be resumed later with `POST /resume`.
+On server startup, runs whose job died with the process are failed with
+"Interrupted: the server stopped…" instead of showing "working" forever.
+
+Stage 03 checks every must-answer topic (`app/services/groundability/`):
+
+| Retrieval best score | Verifier (LLM) | Status |
+|---|---|---|
+| < weak (0.30) | not called | **unsupported** |
+| ≥ weak | not_covered | **unsupported** |
+| ≥ weak | partial | **partially supported** |
+| weak … strong (0.45) | covered | **partially supported** |
+| ≥ strong | covered | **supported** |
+
+Similarity alone can never mark a topic supported, and neither can the LLM alone.
+The verifier cites evidence by label (E1–E3), and labels it wasn't shown are rejected.
+`grounded_scope.json` lists answerable topics, partial topics with caveats, and
+unsupported topics. It also holds the restrictions the agent generator must put
+into the system prompt.
+
+The **Groundability Radar** (`/runs/{id}/groundability`) shows threshold-annotated
+coverage bars, a topic × document evidence matrix, the evidence ledger and the
+grounded scope. Status colours were checked with a colour-vision validator, and
+every status is always shown as icon + label + colour.
 
 ## Semantic retrieval
 

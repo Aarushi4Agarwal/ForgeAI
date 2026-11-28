@@ -12,7 +12,7 @@ import pytest
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.services.llm.ollama_client import OllamaHealth
-from app.tests.fakes import INTAKE, QUESTIONS, REQUIREMENTS, REQUIREMENTS_DOC
+from app.tests.fakes import GROUNDABILITY, INTAKE, QUESTIONS, REQUIREMENTS, REQUIREMENTS_DOC
 from app.tests.sample_files import CATALOGUE_CSV, make_pdf
 
 BRIEF = ("Build an assistant that answers HR policy questions for shore staff, explains leave policies "
@@ -26,7 +26,10 @@ ANSWERS = {"answers": [
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(artifacts_dir=tmp_path / "artifacts", max_llm_calls_per_run=20)
+    # Low thresholds: hashed test embeddings score lower than real ones, and we
+    # want every topic to reach the (scripted) verifier.
+    return Settings(artifacts_dir=tmp_path / "artifacts", max_llm_calls_per_run=20,
+                    groundability_weak_score=0.01, groundability_strong_score=0.05)
 
 
 @pytest.fixture
@@ -45,8 +48,16 @@ def documents(client):
     ]
 
 
-def _script(llm, intake=None, requirements=None):
-    llm.responses = {INTAKE: list(intake or [QUESTIONS]), REQUIREMENTS: list(requirements or [REQUIREMENTS_DOC])}
+VERDICTS = [  # one per must-answer topic in REQUIREMENTS_DOC
+    {"verdict": "covered", "supporting_evidence": ["E1"], "missing_aspects": [], "rationale": "E1 states 24 days."},
+    {"verdict": "not_covered", "supporting_evidence": [], "missing_aspects": ["sick leave rules"], "rationale": "Not in passages."},
+    {"verdict": "partial", "supporting_evidence": ["E1"], "missing_aspects": ["timelines"], "rationale": "Names the contact only."},
+]
+
+
+def _script(llm, intake=None, requirements=None, verdicts=None):
+    llm.responses = {INTAKE: list(intake or [QUESTIONS]), REQUIREMENTS: list(requirements or [REQUIREMENTS_DOC]),
+                     GROUNDABILITY: list(verdicts if verdicts is not None else VERDICTS)}
 
 
 def _start(client, documents):
@@ -94,7 +105,19 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     assert body["status"] == "running"
     assert _stage(body, "requirements_analysis")["status"] == "completed"
     assert _stage(body, "requirements_analysis")["output_artifact"] == "requirements/requirements.json"
-    assert _stage(body, "groundability_validation")["status"] == "pending"
+    # 4. approval starts the pipeline: stage 03 runs, then it pauses at 04
+    assert _stage(body, "groundability_validation")["status"] == "completed"
+    assert _stage(body, "groundability_validation")["summary"].startswith("1 supported, 1 partial, 1 unsupported")
+    assert _stage(body, "agent_generation")["status"] == "pending"
+    assert body["active_job"] is None
+
+    ground = client.get(f"/api/factory/{run_id}/groundability").json()
+    assert ground["status"] == "ready"
+    statuses = {t["topic"]: t["status"] for t in ground["report"]["topics"]}
+    assert statuses == {"Annual leave entitlement": "supported", "Sick leave": "unsupported",
+                        "Escalation procedure": "partially_supported"}
+    assert ground["scope"]["unsupported_topics"] == ["Sick leave"]
+    assert "Sick leave" not in ground["scope"]["answerable_topics"]
 
     final = client.get(f"/api/factory/{run_id}/requirements").json()
     assert final["status"] == "approved"
@@ -106,16 +129,19 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     for relative in ["input/brief.txt", "input/documents/leave.pdf", "input/documents/parts.csv",
                      "input/documents/manifest.json", "requirements/document_digest.txt",
                      "requirements/interview.json", "requirements/requirements_draft.json",
-                     "requirements/requirements.json", "requirements/approval.json"]:
+                     "requirements/requirements.json", "requirements/approval.json",
+                     "groundability/coverage_report.json", "groundability/grounded_scope.json"]:
         assert (run_dir / relative).is_file(), relative
     llm_calls = [json.loads(line) for line in (run_dir / "logs/llm_calls.jsonl").read_text().splitlines()]
-    assert [c["prompt_name"] for c in llm_calls] == ["intake_prompt", "requirements_prompt"]
+    assert [c["prompt_name"] for c in llm_calls] == ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3
     assert llm_calls[0]["messages"][1]["content"].startswith("BRIEF:")
-    assert body["usage"] == {"llm_calls": 2, "prompt_tokens": 200, "completion_tokens": 100}
+    usage = client.get(f"/api/factory/{run_id}/status").json()["usage"]
+    assert usage == {"llm_calls": 5, "prompt_tokens": 500, "completion_tokens": 250}
 
     events = [e["event_type"] for e in client.get(f"/api/factory/{run_id}/events").json()["items"]]
     for expected in ["run_created", "documents_attached", "stage_started", "llm_call", "interview_ready",
-                     "interview_answered", "requirements_drafted", "requirements_approved", "pipeline_paused"]:
+                     "interview_answered", "requirements_drafted", "requirements_approved", "topic_assessed",
+                     "pipeline_paused"]:
         assert expected in events
 
 
@@ -209,3 +235,42 @@ def test_reviewer_edits_are_normalised_too(client, documents, scripted_llm):
     client.post(f"/api/factory/{run_id}/approve", json={"requirements": edited})
     approved = client.get(f"/api/factory/{run_id}/requirements").json()["approved"]
     assert approved["groundability_constraints"][0] == "Answer only from the provided documents and cite them."
+
+
+def test_resume_requires_an_implemented_pending_stage(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    client.post(f"/api/factory/{run_id}/answer", json=ANSWERS)
+    draft = client.get(f"/api/factory/{run_id}/requirements").json()["draft"]["requirements"]
+    client.post(f"/api/factory/{run_id}/approve", json={"requirements": draft})
+    # Paused before stage 04, which has no handler yet: nothing to resume.
+    assert client.post(f"/api/factory/{run_id}/resume").status_code == 409
+
+
+def test_groundability_failure_fails_stage_03_visibly(client, documents, scripted_llm):
+    _script(scripted_llm, verdicts=["junk", "junk", "junk"])
+    run_id = _start(client, documents).json()["id"]
+    client.post(f"/api/factory/{run_id}/answer", json=ANSWERS)
+    draft = client.get(f"/api/factory/{run_id}/requirements").json()["draft"]["requirements"]
+    body = client.post(f"/api/factory/{run_id}/approve", json={"requirements": draft}).json()
+    assert body["status"] == "failed"
+    assert _stage(body, "groundability_validation")["status"] == "failed"
+    assert "groundability_prompt" in _stage(body, "groundability_validation")["error_message"]
+
+
+def test_interrupted_jobs_are_failed_on_startup(client, documents, scripted_llm, db_session, settings):
+    from app.core.database import SessionLocal
+    from app.models.factory_run import FactoryRun
+    from app.orchestration.recovery import recover_interrupted_runs
+    from app.services.reporting.artifact_manager import ArtifactManager
+
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    run = db_session.get(FactoryRun, run_id)
+    run.active_job = "requirements"  # simulate a job that died with the server
+    db_session.commit()
+
+    assert recover_interrupted_runs(SessionLocal, ArtifactManager(settings.runs_dir)) == [run_id]
+    body = client.get(f"/api/factory/{run_id}/status").json()
+    assert body["status"] == "failed" and body["active_job"] is None
+    assert "server stopped" in _stage(body, "requirements_analysis")["error_message"]

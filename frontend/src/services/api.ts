@@ -9,6 +9,7 @@ import type {
   RunStatusResponse,
   RunSummary,
 } from "@/types/factory";
+import type { GroundabilityState } from "@/types/groundability";
 import type { SearchRequest, SearchResponse } from "@/types/retrieval";
 
 /** Error raised for any failed API call, carrying the backend's error code. */
@@ -23,7 +24,9 @@ export class ApiError extends Error {
   }
 }
 
-const BASE = "/api";
+// Same-origin "/api" (Vite dev proxy) by default; set VITE_API_BASE to call a
+// backend on another origin directly (it must allow that origin via FORGE_CORS_ORIGINS).
+const BASE: string = import.meta.env.VITE_API_BASE ?? "/api";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -81,6 +84,7 @@ export const api = {
     requirements: (runId: string) => request<RequirementsState>(`/factory/${runId}/requirements`),
     approve: (runId: string, requirements: RequirementsDocument) =>
       post<RunStatusResponse>(`/factory/${runId}/approve`, { requirements }),
+    groundability: (runId: string) => request<GroundabilityState>(`/factory/${runId}/groundability`),
   },
 
   retrieval: {

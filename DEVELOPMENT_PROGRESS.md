@@ -7,7 +7,7 @@
 | 03 | Document ingestion | ✅ Complete |
 | 04 | Semantic retrieval and vector indexing | ✅ Complete |
 | 05 | Intake interviewer and requirements generation | ✅ Complete |
-| 06 | Groundability validation | Pending |
+| 06 | Groundability validation | ✅ Complete |
 | 07 | Agent generation and tool registry | Pending |
 | 08 | Automated evaluation and judging | Pending |
 | 09 | Critic and targeted optimization | Pending |
@@ -150,3 +150,29 @@ Also found: Windows `localhost` → IPv6 fallback added about 2 s per Ollama cal
 - The pipeline deliberately **pauses after approval** (logged as `pipeline_paused`). Stage 03 arrives in Milestone 06.
 - The run page's interview, approval and approved states were verified through the API and the build, but not by visual click-through: headless Edge in the dev sandbox could not reach the Vite proxy.
 - Schema changed: delete `backend/forgeai.db` before running this milestone.
+
+---
+
+## Milestone 06 — Groundability validation
+
+**Implemented**
+- `CoverageAnalyzer`: per-topic retrieval (real embeddings), an LLM verifier with labelled passages (E1–E3), a deterministic check that rejects invented labels, and an explicit decision table recorded per topic (`decided_by`). Topics with no evidence cost no LLM call.
+- `build_grounded_scope`: answerable / partial-with-caveat / unsupported topics, plus system-prompt restrictions. Unsupported topics cannot enter the answerable scope.
+- Pipeline **stage-handler registry** (`pipeline.py`) with honest pausing at unimplemented stages; `POST /resume`; shared job infrastructure moved into `context.py`.
+- **Startup recovery** of runs interrupted by a server stop.
+- Artifacts: `groundability/coverage_report.json`, `groundability/grounded_scope.json`; `topic_assessed` events.
+- Frontend: **Groundability Radar** (stat tiles, threshold-annotated bars, evidence matrix, expandable evidence ledger, grounded scope), a Radar link and a generic "paused before NN" message on the run page, validated status colour tokens, and optional `VITE_API_BASE` for a separately hosted frontend.
+
+**Real-model verification (qwen2.5:3b, HR run resumed from Milestone 05)**
+- Stage 03 took 135 s with 4 verifier calls. The two topics no document covers (**attendance requirements, benefits details**) were correctly marked **unsupported** (best scores 0.19 / 0.21) and became restrictions. Annual leave was supported with evidence cited from **both** documents.
+- Finding: the verifier filled `missing_aspects` with *other* topics (e.g. sick leave "missing compassionate leave"), which would have produced wrong caveats for the agent. The prompt now limits missing aspects to *this* topic and keeps minor gaps from forcing "partial". Re-tested on the same real index: sick leave → **supported**, compassionate leave → partial with "eligibility, notice period"; the annual-leave control stayed supported. The stored report for that run predates the fix (reports are never rewritten).
+
+**Tests**
+- `pytest`: **191 passed** (+17): every row of the decision table, verifier checks, no LLM call without evidence, citation marking, label-retry, summary maths, grounded scope, end-to-end stage 03 in the API flow, stage-03 failure path, resume rules, startup recovery.
+- `npm run build` passed. **Headless-browser screenshots with live data** of the Radar and the run page (served with `VITE_API_BASE` straight to the backend; this avoided the dev-proxy problem from Milestone 05).
+
+**Known limitations**
+- Only `must_answer_topics` are checked (not `scope` entries).
+- Thresholds are calibrated for all-MiniLM-L6-v2. Another embedding model needs recalibration (`FORGE_GROUNDABILITY_*_SCORE`).
+- A completed stage cannot be re-run on an existing run; start a new run instead.
+- Stage 04 (agent generation) is next, so runs pause after stage 03.

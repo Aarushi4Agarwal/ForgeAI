@@ -68,8 +68,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
-  const runMatch = pathname.match(/^\/runs\/([^/]+)$/);
-  const crumb = runMatch ? `runs / ${runMatch[1]}` : (NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found");
+  const runMatch = pathname.match(/^\/runs\/([^/]+)(\/[a-z]+)?$/);
+  const crumb = runMatch
+    ? `runs / ${runMatch[1]}${runMatch[2] ? ` / ${runMatch[2].slice(1)}` : ""}`
+    : (NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found");
 
   return (
     <div className="flex min-h-full">

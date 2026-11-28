@@ -59,6 +59,14 @@ class Settings(BaseSettings):
     digest_chars_per_document: int = 700
     digest_max_chars: int = 6000
 
+    # --- Groundability guard -----------------------------------------------
+    # Calibrated on all-MiniLM-L6-v2 (Milestone 04): relevant passages score
+    # ~0.45-0.60, unrelated text < 0.25.
+    groundability_strong_score: float = 0.45
+    groundability_weak_score: float = 0.30
+    groundability_top_k: int = 5
+    groundability_evidence_for_verifier: int = 3
+
     # --- Embeddings --------------------------------------------------------
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_device: str = "cpu"

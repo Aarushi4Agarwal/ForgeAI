@@ -99,3 +99,5 @@ REQUIREMENTS_DOC = {
     "output_format": "Short answer followed by cited sources",
     "groundability_constraints": ["Answer only from the provided documents"],
 }
+
+GROUNDABILITY = "groundability auditor"

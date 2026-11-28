@@ -17,6 +17,12 @@
   --color-muted: #758187; /* muted text */
   --color-line: #dddcd3; /* borders */
 
+  /* Status marks for charts (validated: CVD + normal-vision separation on ivory;
+     partial is < 3:1 so it always ships with a visible label and icon). */
+  --color-status-good: #16734f;
+  --color-status-warn: #ad8c17;
+  --color-status-bad: #c2382e;
+
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
 }

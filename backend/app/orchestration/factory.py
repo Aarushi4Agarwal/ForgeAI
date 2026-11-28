@@ -11,7 +11,7 @@ Worker side (``run_intake_job`` / ``run_requirements_job``, slow, background):
 
 Run status during intake:
     CREATED --intake--> INTERVIEWING --answers--> (requirements job) -->
-    AWAITING_APPROVAL --approve--> RUNNING
+    AWAITING_APPROVAL --approve--> RUNNING --> job "pipeline" (stages 03+, see pipeline.py)
 
 ``run.active_job`` is set while a job owns the run, so the UI can show real
 progress and concurrent jobs on the same run are rejected (run isolation).
@@ -22,24 +22,36 @@ readable reason. Nothing is retried silently or skipped.
 from __future__ import annotations
 
 import shutil
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
-from dataclasses import dataclass, field
 from pathlib import PurePath
 
 from sqlalchemy.orm import Session
 
-from app.core.config import Settings
-from app.core.exceptions import ConflictError, ForgeError, ValidationFailedError
+from app.core.exceptions import ConflictError, ValidationFailedError
 from app.core.logging import get_logger
 from app.models.base import utcnow
-from app.models.enums import DocumentStatus, EventLevel, RunStatus, StageKey, StageStatus
+from app.models.enums import DocumentStatus, RunStatus, StageKey
 from app.models.factory_run import FactoryRun
+from app.orchestration.context import (
+    APPROVAL,
+    COVERAGE_REPORT,
+    DOCUMENT_DIGEST,
+    GROUNDED_SCOPE,
+    DOCUMENT_MANIFEST,
+    INTERVIEW,
+    JOB_INTAKE,
+    JOB_PIPELINE,
+    JOB_REQUIREMENTS,
+    REQUIREMENTS,
+    REQUIREMENTS_DRAFT,
+    FactoryDeps,
+    JobContext,
+    job_context,
+)
 from app.orchestration.jobs import JobRunner
-from app.orchestration.llm_recorder import RunCallRecorder
+from app.orchestration.pipeline import next_stage_with_handler, run_pipeline_job
 from app.orchestration.state_manager import RunStateManager
 from app.repositories.document_repository import DocumentRepository
-from app.schemas.ingestion import ChunkingConfig
+from app.schemas.groundability import CoverageReport, GroundabilityState, GroundedScope
 from app.schemas.requirements import (
     AnswerSubmission,
     ApprovalRecord,
@@ -56,43 +68,10 @@ from app.services.interview.document_digest import DigestInput, build_document_d
 from app.services.interview.interviewer import Interviewer, validate_answers
 from app.services.interview.requirements_builder import RequirementsBuilder, changed_fields, normalize_requirements
 from app.services.llm.readiness import ensure_llm_ready
-from app.services.llm.structured import StructuredGenerator
-from app.services.llm.types import LLMClient
 from app.services.reporting.artifact_manager import ArtifactManager
-from app.services.retrieval.embeddings import Embedder
 from app.services.retrieval.knowledge_base import KnowledgeBaseService
 
 logger = get_logger(__name__)
-
-# Artifact paths (relative to the run directory)
-DOCUMENT_MANIFEST = "input/documents/manifest.json"
-DOCUMENT_DIGEST = "requirements/document_digest.txt"
-INTERVIEW = "requirements/interview.json"
-REQUIREMENTS_DRAFT = "requirements/requirements_draft.json"
-REQUIREMENTS = "requirements/requirements.json"
-APPROVAL = "requirements/approval.json"
-
-JOB_INTAKE = "intake"
-JOB_REQUIREMENTS = "requirements"
-
-
-@dataclass
-class FactoryDeps:
-    """Long-lived collaborators shared by request handlers and background jobs."""
-
-    settings: Settings
-    session_factory: Callable[[], Session]
-    llm: LLMClient
-    embedder: Embedder
-
-    def chunking(self) -> ChunkingConfig:
-        s = self.settings
-        return ChunkingConfig(
-            chunk_size=s.default_chunk_size,
-            chunk_overlap=s.default_chunk_overlap,
-            csv_rows_per_chunk=s.default_csv_rows_per_chunk,
-        )
-
 
 # =============================================================================
 # Request side
@@ -216,72 +195,38 @@ class FactoryService:
             f"{len(approved.must_refuse_topics)} refusal topics",
         )
         self.state.transition_run(run_id, RunStatus.RUNNING)
-        # Stages 03-09 are added from Milestone 06 onwards. Say so explicitly
-        # instead of pretending the pipeline continues.
-        self.state.events.log(
-            run_id, "pipeline_paused",
-            "Pipeline paused: stage 03 Groundability Validation is not implemented in this build yet.",
-            level=EventLevel.WARNING,
-        )
+        self._start_pipeline(run)
         return run
+
+    def groundability_state(self, run_id: str) -> GroundabilityState:
+        run = self._run(run_id)
+        if self.artifacts.exists(run_id, COVERAGE_REPORT):
+            return GroundabilityState(
+                status="ready",
+                report=CoverageReport.model_validate(self.artifacts.read_json(run_id, COVERAGE_REPORT)),
+                scope=GroundedScope.model_validate(self.artifacts.read_json(run_id, GROUNDED_SCOPE)),
+            )
+        running = run.current_stage == StageKey.GROUNDABILITY_VALIDATION and run.active_job == JOB_PIPELINE
+        return GroundabilityState(status="running" if running else "not_started")
+
+    def resume(self, run_id: str) -> FactoryRun:
+        """Continue a RUNNING run whose pipeline paused (e.g. after an upgrade)."""
+        run = self._run(run_id)
+        if run.status != RunStatus.RUNNING or run.active_job:
+            raise ConflictError("Only an idle, running pipeline can be resumed.", details={"status": run.status.value})
+        if next_stage_with_handler(run) is None:
+            raise ConflictError("No pending stage is implemented in this build; nothing to resume.")
+        self._start_pipeline(run)
+        return run
+
+    def _start_pipeline(self, run: FactoryRun) -> None:
+        self._claim(run, JOB_PIPELINE)
+        self.runner.submit(run.id, JOB_PIPELINE, lambda: run_pipeline_job(self.deps, run.id))
 
 
 # =============================================================================
 # Worker side
 # =============================================================================
-
-
-@dataclass
-class JobContext:
-    deps: FactoryDeps
-    session: Session
-    run_id: str
-    artifacts: ArtifactManager
-    state: RunStateManager
-    stage: StageKey | None = None
-    extra: dict = field(default_factory=dict)
-
-    def generator(self) -> StructuredGenerator:
-        s = self.deps.settings
-        recorder = RunCallRecorder(self.state, self.run_id, stage=self.stage, max_calls=s.max_llm_calls_per_run)
-        return StructuredGenerator(
-            self.deps.llm, model=s.llm_model, recorder=recorder, temperature=s.llm_temperature,
-            seed=s.llm_seed, num_ctx=s.llm_num_ctx, max_retries=s.llm_max_retries,
-        )
-
-
-@contextmanager
-def job_context(deps: FactoryDeps, run_id: str, job_name: str) -> Iterator[JobContext]:
-    session = deps.session_factory()
-    artifacts = ArtifactManager(deps.settings.runs_dir)
-    ctx = JobContext(deps, session, run_id, artifacts, RunStateManager(session, artifacts))
-    try:
-        yield ctx
-    except ForgeError as exc:
-        action = exc.details.get("action") if isinstance(exc.details, dict) else None
-        _fail(ctx, exc.message + (f" {action}" if action else ""))
-    except Exception as exc:  # never let a worker thread die silently
-        logger.exception("Factory job crashed", extra={"context": {"run_id": run_id, "job": job_name}})
-        _fail(ctx, f"Unexpected internal error ({type(exc).__name__}). See server logs.")
-    finally:
-        try:
-            run = ctx.state.runs.get(run_id)
-            if run is not None and run.active_job == job_name:
-                run.active_job = None
-                session.commit()
-        finally:
-            session.close()
-
-
-def _fail(ctx: JobContext, reason: str) -> None:
-    ctx.session.rollback()
-    run = ctx.state.runs.get_or_raise(ctx.run_id)
-    if run.status.is_terminal:
-        return
-    if ctx.stage is not None and ctx.state.runs.get_stage(ctx.run_id, ctx.stage).status == StageStatus.RUNNING:
-        ctx.state.fail_stage(ctx.run_id, ctx.stage, reason)
-    else:
-        ctx.state.transition_run(ctx.run_id, RunStatus.FAILED, error=reason)
 
 
 def _unique_name(name: str, used: set[str]) -> str:

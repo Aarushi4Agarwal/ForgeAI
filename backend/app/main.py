@@ -23,6 +23,12 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     settings.runs_dir.mkdir(parents=True, exist_ok=True)
     init_database()
+    # Jobs run in this process; any run still marked busy was interrupted.
+    from app.core.database import SessionLocal
+    from app.orchestration.recovery import recover_interrupted_runs
+    from app.services.reporting.artifact_manager import ArtifactManager
+
+    recover_interrupted_runs(SessionLocal, ArtifactManager(settings.runs_dir))
     logger.info(
         "ForgeAI backend started",
         extra={"context": {"version": settings.app_version, "llm_model": settings.llm_model}},

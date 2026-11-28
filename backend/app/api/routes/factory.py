@@ -10,6 +10,7 @@ from fastapi import APIRouter, Query, status
 from app.api.dependencies import DbSession, FactoryServiceDep, RunRepositoryDep
 from app.models.enums import RunStatus
 from app.schemas.factory import RunEventList, RunListResponse, RunStatusResponse, RunSummary
+from app.schemas.groundability import GroundabilityState
 from app.schemas.requirements import (
     AnswerSubmission,
     ApprovalRequest,
@@ -89,4 +90,15 @@ def approve_requirements(
     run_id: str, request: ApprovalRequest, factory: FactoryServiceDep, session: DbSession, runs: RunRepositoryDep
 ) -> RunStatusResponse:
     factory.approve(run_id, request)
+    return _fresh_status(session, runs, run_id)
+
+
+@router.get("/{run_id}/groundability", response_model=GroundabilityState)
+def get_groundability(run_id: str, factory: FactoryServiceDep) -> GroundabilityState:
+    return factory.groundability_state(run_id)
+
+
+@router.post("/{run_id}/resume", response_model=RunStatusResponse, status_code=status.HTTP_202_ACCEPTED)
+def resume_pipeline(run_id: str, factory: FactoryServiceDep, session: DbSession, runs: RunRepositoryDep) -> RunStatusResponse:
+    factory.resume(run_id)
     return _fresh_status(session, runs, run_id)

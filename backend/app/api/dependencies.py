@@ -13,7 +13,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import SessionLocal, get_db
-from app.orchestration.factory import FactoryDeps, FactoryService
+from app.orchestration.context import FactoryDeps
+from app.orchestration.factory import FactoryService
 from app.orchestration.jobs import JobRunner, ThreadJobRunner
 from app.orchestration.state_manager import RunStateManager
 from app.repositories.run_repository import RunRepository

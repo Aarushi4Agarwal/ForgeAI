@@ -1,6 +1,6 @@
-import { AlertTriangle, CheckCircle2, Loader2, PauseCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, PauseCircle, Radar } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/PageHeader";
 import { EventLog } from "@/components/run/EventLog";
@@ -110,6 +110,8 @@ export function RunPage() {
   if (!run) return <p className="font-mono text-[12px] text-muted">Loading run…</p>;
 
   const pausedAfterApproval = run.status === "running" && !run.active_job && requirements?.status === "approved";
+  const nextStage = run.stages.find((s) => s.status === "pending");
+  const groundabilityDone = run.stages.some((s) => s.key === "groundability_validation" && s.status === "completed");
 
   let phase: ReactNode = null;
   if (run.status === "failed") {
@@ -127,6 +129,9 @@ export function RunPage() {
     phase = <Working message={run.current_stage === "document_inspection" ? "Inspecting and indexing documents…" : "The interviewer is reading the brief and documents…"} />;
   } else if (run.active_job === "requirements") {
     phase = <Working message="Drafting the requirements document from your answers…" />;
+  } else if (run.active_job === "pipeline") {
+    const current = run.stages.find((s) => s.status === "running");
+    phase = <Working message={current ? `${String(current.number).padStart(2, "0")} ${current.title}: ${current.description}` : "Running the pipeline…"} />;
   } else if (run.status === "interviewing" && interview?.status === "awaiting_answers" && interview.interview) {
     phase = (
       <Panel eyebrow="Stage 02 · Intake interview" title={`${interview.interview.questions.length} clarification question${interview.interview.questions.length === 1 ? "" : "s"}`}>
@@ -155,8 +160,9 @@ export function RunPage() {
         <div className="mb-6 flex gap-3 border-l-2 border-brass bg-brass/10 px-5 py-4">
           <PauseCircle className="mt-0.5 size-4 shrink-0 text-brass" />
           <p className="text-[13px] text-ink">
-            The pipeline is paused before <strong>03 Groundability Validation</strong>, which is not implemented in this build yet. Approved requirements are saved
-            to <code className="font-mono text-[12px]">requirements/requirements.json</code>.
+            The pipeline is paused before{" "}
+            <strong>{nextStage ? `${String(nextStage.number).padStart(2, "0")} ${nextStage.title}` : "the next stage"}</strong>, which is not implemented in this
+            build yet. Everything up to here is saved in the run's artifacts.
           </p>
         </div>
         <RequirementsSummary state={requirements} />
@@ -170,6 +176,20 @@ export function RunPage() {
       </Panel>
     );
   }
+
+  const radarLink = groundabilityDone ? (
+    <Link
+      to={`/runs/${runId}/groundability`}
+      className="group flex items-center gap-4 border border-line bg-ivory px-5 py-4 transition-colors hover:border-ink"
+    >
+      <Radar className="size-5 shrink-0 text-steel" strokeWidth={1.5} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink">Groundability Radar</p>
+        <p className="text-[12px] text-muted">{run.stages.find((s) => s.key === "groundability_validation")?.summary}</p>
+      </div>
+      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  ) : null;
 
   return (
     <div>
@@ -203,6 +223,7 @@ export function RunPage() {
         </aside>
 
         <div className="min-w-0 space-y-10">
+          {radarLink}
           {phase}
           <section>
             <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Execution log · {events.length} events</p>
