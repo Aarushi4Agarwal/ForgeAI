@@ -109,8 +109,42 @@ cd frontend; npm run build                         # type-check + production bui
 | GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
 | GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
 | GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
+| POST | `/api/documents/upload` | Multipart upload (PDF/DOCX/TXT/CSV); validates, extracts and chunks |
+| GET | `/api/documents` | Uploads not yet attached to a run (or `?run_id=` for a run's documents) |
+| GET | `/api/documents/{id}` | Metadata, extraction facts and a text preview |
+| GET | `/api/documents/{id}/chunks` | Chunks with citation locations and the chunking config used |
+| DELETE | `/api/documents/{id}` | Remove an unattached upload (409 if it belongs to a run) |
 
 Errors always use `{"error": {"code", "message", "details"}}`.
+
+## Document ingestion
+
+```
+upload → validate (extension, size, file signature) → store original + SHA-256
+       → extract into structural segments → chunk → extracted.json + chunks.json
+```
+
+| Format | Parser | Segment unit | Citation location |
+|---|---|---|---|
+| PDF | PyMuPDF | page | `p.3` |
+| DOCX | python-docx | heading section (tables included) | `§ Sick Leave` |
+| CSV | pandas (`dtype=str`) | row, rendered `column: value; …` | `row 14` |
+| TXT | built-in (UTF-8 → Windows-1252 fallback) | `#` heading section | `§ Attendance` |
+
+Chunking (`app/services/ingestion/chunker.py`) packs paragraphs, then sentences,
+then word windows, up to `chunk_size`, carrying `chunk_overlap` characters of
+trailing context into the next chunk. Chunks never cross a segment boundary.
+Because chunking is a pure function of the stored segments plus a
+`ChunkingConfig`, the optimizer can re-chunk without re-parsing.
+
+Invalid uploads (wrong type, renamed binary, empty, too large) are rejected
+with 4xx and nothing is stored. Files that pass those checks but can't be
+extracted (encrypted, corrupt, or scanned PDFs with no text) are kept with
+status `failed` and a reason. OCR is not supported.
+
+> **Schema note:** tables are created with `create_all`, which does not alter
+> existing tables. After pulling a milestone that changes models, delete
+> `backend/forgeai.db` (development data only).
 
 ## Persistence model
 

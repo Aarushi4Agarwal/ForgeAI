@@ -1,4 +1,5 @@
 import type { ApiErrorBody, HealthResponse } from "@/types/api";
+import type { DocumentChunks, DocumentDetail, DocumentRead } from "@/types/documents";
 
 /** Error raised for any failed API call, carrying the backend's error code. */
 export class ApiError extends Error {
@@ -41,4 +42,17 @@ function isHealthPayload(body: unknown): boolean {
 
 export const api = {
   health: () => request<HealthResponse>("/health"),
+
+  documents: {
+    /** Uploads not yet attached to a factory run. */
+    listUnattached: () => request<{ items: DocumentRead[] }>("/documents").then((r) => r.items),
+    get: (id: string) => request<DocumentDetail>(`/documents/${encodeURIComponent(id)}`),
+    chunks: (id: string) => request<DocumentChunks>(`/documents/${encodeURIComponent(id)}/chunks`),
+    upload: (file: File) => {
+      const form = new FormData();
+      form.append("file", file);
+      return request<DocumentRead>("/documents/upload", { method: "POST", body: form });
+    },
+    remove: (id: string) => request<null>(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  },
 };

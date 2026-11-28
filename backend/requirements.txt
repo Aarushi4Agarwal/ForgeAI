@@ -1,6 +1,6 @@
 # Dependencies are added milestone by milestone as features need them.
 # (Retrieval/embedding packages such as sentence-transformers and faiss-cpu
-#  arrive in Milestone 04; document parsers in Milestone 03.)
+#  arrive in Milestone 04.)
 
 # --- Web / API ---
 fastapi==0.115.12
@@ -14,6 +14,11 @@ SQLAlchemy==2.0.40
 
 # --- HTTP client (Ollama, Open-Meteo) ---
 httpx==0.28.1
+
+# --- Document ingestion ---
+PyMuPDF==1.28.2
+python-docx==1.2.0
+pandas==2.3.3
 
 # --- Testing ---
 pytest==8.3.5

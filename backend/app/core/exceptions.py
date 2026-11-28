@@ -40,6 +40,25 @@ class ValidationFailedError(ForgeError):
     code = "validation_failed"
 
 
+class ConflictError(ForgeError):
+    """The request conflicts with the current state of a resource."""
+
+    status_code = 409
+    code = "conflict"
+
+
+class UnsupportedFileTypeError(ForgeError):
+    status_code = 415
+    code = "unsupported_file_type"
+
+
+class DocumentProcessingError(ForgeError):
+    """A file passed validation but its content could not be extracted."""
+
+    status_code = 422
+    code = "document_processing_failed"
+
+
 class InvalidStateTransitionError(ForgeError):
     """An operation is not legal in the run's/stage's current state."""
 

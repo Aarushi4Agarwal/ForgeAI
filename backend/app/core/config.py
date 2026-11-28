@@ -52,9 +52,23 @@ class Settings(BaseSettings):
     # --- Uploads -----------------------------------------------------------
     max_upload_mb: int = 20
 
+    # --- Default chunking (agents may override; the optimizer may tune) ----
+    default_chunk_size: int = 800
+    default_chunk_overlap: int = 120
+    default_csv_rows_per_chunk: int = 1
+
     @property
     def runs_dir(self) -> Path:
         return self.artifacts_dir / "runs"
+
+    @property
+    def uploads_dir(self) -> Path:
+        """Documents uploaded before a run exists; copied into the run on start."""
+        return self.artifacts_dir / "uploads"
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
 
 
 @lru_cache

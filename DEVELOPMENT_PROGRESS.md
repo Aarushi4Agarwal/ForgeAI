@@ -4,7 +4,7 @@
 |---|---|---|
 | 01 | Project initialization | ✅ Complete |
 | 02 | Backend foundation and database | ✅ Complete |
-| 03 | Document ingestion | Pending |
+| 03 | Document ingestion | ✅ Complete |
 | 04 | Semantic retrieval and vector indexing | Pending |
 | 05 | Intake interviewer and requirements generation | Pending |
 | 06 | Groundability validation | Pending |
@@ -63,3 +63,27 @@
 - No endpoint creates runs yet: `POST /api/factory/start` arrives with the interviewer (Milestone 05). Runs are created through `RunStateManager` in tests.
 - Schema is created with `create_all`; there are no Alembic migrations yet.
 - No frontend changes in this milestone.
+
+---
+
+## Milestone 03 — Document ingestion
+
+**Implemented**
+- Parsers: PDF (PyMuPDF, per page), DOCX (python-docx, heading sections + tables in document order), CSV (pandas, one self-describing segment per row, leading zeros preserved), TXT (UTF-8/BOM → Windows-1252 fallback, `#` headings).
+- Upload validation: extension allow-list, file-signature check (`%PDF-`, ZIP header, no NUL bytes for text), empty-file and size limits (reads at most limit + 1 bytes), client paths reduced to a base name.
+- Clear failures for encrypted, corrupt and scanned (no text) documents. These are stored as `failed` with the reason.
+- Structure-aware chunker with a configurable `ChunkingConfig` (size, overlap, CSV rows per chunk); chunks never cross pages, sections or row groups; each chunk carries its citation location.
+- `DocumentStorage` (`uploads/{doc_id}/original.*`, `extracted.json`, `chunks.json`) and `DocumentService` (business logic; routes stay thin; parsing runs in a threadpool).
+- Endpoints: upload, list (unattached or by run), detail with preview, chunks, delete (409 if the document belongs to a run).
+- Frontend **New Agent** page (step 1, knowledge documents): drag-and-drop or browse upload (3 in parallel), client-side pre-validation, table with size, structure, chunk count and status, inline extraction errors, a slide-over inspector (metadata, extracted text, chunks), a delete confirmation dialog, and toast notifications. The list is reloaded from the backend, so refreshing loses nothing.
+
+**Tests**
+- `pytest`: **91 passed** (+41): parsers with real generated PDF/DOCX/CSV/TXT files, encrypted/blank/corrupt cases, signature mismatches, chunk size/overlap/segment-boundary/CSV grouping properties, and the full document API (each type, 413, 415, empty file, failed extraction, delete, 409 for attached documents).
+- `npm run build`: type-check and build succeeded.
+- Live smoke test through the Vite proxy: uploaded a 2-page PDF, a DOCX, a CSV, a scanned PDF and a renamed text file → `processed`×3, `failed` with the OCR reason, `415`; chunks returned with `p.1`/`p.2` locations; deleted all (204). Headless-Edge screenshot of the New Agent page verified layout and data.
+
+**Known limitations**
+- OCR for scanned PDFs is not supported (reported explicitly).
+- Duplicate uploads (same SHA-256) are allowed; the hash is stored for later de-duplication.
+- The inspector panel was verified through the API and the type-check, not by a visual click-through (headless screenshots can't open it).
+- The brief editor and Start Factory button arrive with the interviewer (Milestone 05).

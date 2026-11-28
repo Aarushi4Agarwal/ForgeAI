@@ -33,3 +33,5 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+backend/app/artifacts/uploads/

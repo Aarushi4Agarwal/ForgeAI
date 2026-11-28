@@ -1,0 +1,109 @@
+import { FileStack } from "lucide-react";
+import { useCallback, useState } from "react";
+
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { DocumentInspector } from "@/components/documents/DocumentInspector";
+import { DocumentTable } from "@/components/documents/DocumentTable";
+import { DropZone } from "@/components/documents/DropZone";
+import { PageHeader } from "@/components/PageHeader";
+import { useToast } from "@/components/Toast";
+import { useDocuments } from "@/hooks/useDocuments";
+import { useHealth } from "@/hooks/useHealth";
+import { ApiError } from "@/services/api";
+import type { DocumentRead } from "@/types/documents";
+
+function EmptyState() {
+  return (
+    <div className="flex flex-col items-center border-b border-line py-14 text-center">
+      <FileStack className="size-6 text-muted" strokeWidth={1.5} />
+      <p className="mt-3 text-sm font-medium text-ink">No knowledge documents yet</p>
+      <p className="mt-1 max-w-sm text-[13px] text-muted">
+        The agent may only answer from what you upload here. Anything not covered will be flagged by the groundability guard.
+      </p>
+    </div>
+  );
+}
+
+export function NewAgentPage() {
+  const { health } = useHealth();
+  const maxUploadMb = health?.configuration.max_upload_mb;
+  const { documents, pending, loading, loadError, upload, remove, dismissPending } = useDocuments(maxUploadMb);
+  const { notify } = useToast();
+  const [inspecting, setInspecting] = useState<DocumentRead | null>(null);
+  const [deleting, setDeleting] = useState<DocumentRead | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+
+  const handleFiles = async (files: File[]) => {
+    const outcomes = await upload(files);
+    const processed = outcomes.filter((o) => o.document?.status === "processed").length;
+    const failed = outcomes.filter((o) => o.document?.status === "failed");
+    const rejected = outcomes.filter((o) => o.error);
+    if (processed) notify("success", `${processed} document${processed === 1 ? "" : "s"} extracted and chunked`);
+    failed.forEach((o) => notify("error", `Could not extract ${o.filename}`, o.document?.error_message ?? undefined));
+    rejected.forEach((o) => notify("error", `${o.filename} was rejected`, o.error));
+  };
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    try {
+      await remove(deleting.id);
+      notify("success", `Removed ${deleting.filename}`);
+      setDeleting(null);
+    } catch (e) {
+      notify("error", "Delete failed", e instanceof ApiError ? e.message : String(e));
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  const closeInspector = useCallback(() => setInspecting(null), []);
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="FAC · 01 — Intake"
+        title="New Agent"
+        description="Upload the knowledge the agent must be grounded in. ForgeAI extracts every document, keeps page, section and row locations for citations, and chunks it for retrieval."
+      />
+
+      <section className="mt-10 grid gap-10 lg:grid-cols-[18rem_1fr]">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Step 1</p>
+          <h2 className="mt-2 text-lg font-semibold tracking-tight">Knowledge documents</h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-muted">
+            PDF pages, DOCX headings and CSV rows are preserved as structure, so every answer can cite exactly where its evidence came from.
+          </p>
+        </div>
+
+        <div className="min-w-0 space-y-8">
+          <DropZone maxUploadMb={maxUploadMb} onFiles={(files) => void handleFiles(files)} />
+
+          {loadError && <p className="border-l-2 border-coral bg-coral/5 px-4 py-3 text-sm text-ink">{loadError}</p>}
+          {loading && !documents.length && <p className="font-mono text-[12px] text-muted">Loading documents…</p>}
+          {!loading && !loadError && !documents.length && !pending.length && <EmptyState />}
+          {(documents.length > 0 || pending.length > 0) && (
+            <DocumentTable
+              documents={documents}
+              pending={pending}
+              onInspect={setInspecting}
+              onDelete={setDeleting}
+              onDismissPending={dismissPending}
+            />
+          )}
+        </div>
+      </section>
+
+      <DocumentInspector document={inspecting} onClose={closeInspector} />
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Remove document?"
+        description={`${deleting?.filename ?? ""} and its extracted text and chunks will be permanently deleted.`}
+        confirmLabel="Remove"
+        busy={deleteBusy}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleting(null)}
+      />
+    </div>
+  );
+}

@@ -2,11 +2,13 @@ import type { ButtonHTMLAttributes } from "react";
 
 import { cn } from "@/utils/cn";
 
-type Variant = "primary" | "secondary";
+type Variant = "primary" | "secondary" | "danger" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-harbor text-ivory hover:bg-steel",
   secondary: "border border-line bg-ivory text-ink hover:bg-ivory-2",
+  danger: "bg-coral text-ivory hover:bg-coral/90",
+  ghost: "text-muted hover:bg-ivory-2 hover:text-ink",
 };
 
 export function Button({ variant = "secondary", className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {

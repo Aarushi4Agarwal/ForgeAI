@@ -29,6 +29,11 @@ class DocumentRepository:
         query = select(Document).where(Document.run_id == run_id).order_by(Document.created_at, Document.id)
         return list(self.session.scalars(query))
 
+    def list_unattached(self) -> list[Document]:
+        """Uploads not yet claimed by a factory run (the intake 'staging area')."""
+        query = select(Document).where(Document.run_id.is_(None)).order_by(Document.created_at, Document.id)
+        return list(self.session.scalars(query))
+
     def attach_to_run(self, document_ids: Sequence[str], run_id: str) -> list[Document]:
         """Attach unattached uploads to a run. Fails if any ID is unknown or taken."""
         documents = [self.get_or_raise(doc_id) for doc_id in document_ids]

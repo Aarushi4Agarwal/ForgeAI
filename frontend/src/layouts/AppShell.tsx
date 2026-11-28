@@ -1,4 +1,4 @@
-import { Activity, Menu, X } from "lucide-react";
+import { Activity, FilePlus2, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
@@ -8,7 +8,10 @@ import { cn } from "@/utils/cn";
 
 // Only screens that exist are listed. New entries are added as each
 // milestone ships a working, backend-connected screen.
-const NAV_ITEMS = [{ to: "/", label: "System Status", icon: Activity, crumb: "System status" }];
+const NAV_ITEMS = [
+  { to: "/new", label: "New Agent", icon: FilePlus2, crumb: "New agent" },
+  { to: "/", label: "System Status", icon: Activity, crumb: "System status" },
+];
 
 function Brand() {
   return (
