@@ -38,6 +38,7 @@ export interface RunStatusResponse extends RunSummary {
   stages: Stage[];
   usage: { llm_calls: number; prompt_tokens: number; completion_tokens: number };
   document_count: number;
+  agent_id: string | null;
 }
 
 export interface RunEvent {

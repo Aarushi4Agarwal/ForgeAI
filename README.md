@@ -114,6 +114,9 @@ cd frontend; npm run build                         # type-check + production bui
 | POST | `/api/factory/{run_id}/approve` | Human checkpoint: approve the (optionally edited) requirements, then start the pipeline |
 | GET | `/api/factory/{run_id}/groundability` | Coverage report (per-topic status, evidence, rule) + grounded scope |
 | POST | `/api/factory/{run_id}/resume` | Resume a paused pipeline when a pending stage is implemented → 202 |
+| GET | `/api/agents` · `/api/agents/{id}` | Generated agents, versions |
+| GET | `/api/agents/{id}/definition` | Validated agent definition (`?version=`, `?download=true` for a file) |
+| GET | `/api/tools` | Tool registry catalogue with input/output schemas and restrictions |
 | GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
 | GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
 | GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
@@ -220,6 +223,27 @@ The **Groundability Radar** (`/runs/{id}/groundability`) shows threshold-annotat
 coverage bars, a topic × document evidence matrix, the evidence ledger and the
 grounded scope. Status colours were checked with a colour-vision validator, and
 every status is always shown as icon + label + colour.
+
+## Agent generation and tool registry (stage 04)
+
+Stage 04 turns the approved requirements and the grounded scope into a
+validated, self-contained **`AgentDefinition`** (`agent/agent_definition.json`,
+an immutable copy in `agent/versions/v1.json`, plus an `AgentVersion` DB row).
+
+- **The LLM writes only the persona** (role description + answering guidelines),
+  which is checked so it can't offer refused or not-covered topics or suggest
+  "general knowledge". Every safety-relevant section of the system prompt
+  (answerable scope, caveats, refusals, not-covered topics, grounding rules,
+  citations, tools, output format) is assembled by code from approved data.
+- The prompt is stored as **11 named sections** as well as the assembled text, so
+  Milestone 09 can make targeted, per-section edits and versions can be diffed.
+- **Tool registry** (`app/services/tools/`): `csv_lookup`, `calculator`
+  (AST whitelist, no `eval`), `weather` (Open-Meteo, keyless), `current_date`
+  (IANA timezones). Each has input/output schemas, usage restrictions and error
+  handling. `ToolRegistry.execute` enforces the agent's allow-list and validates arguments.
+- **Tool Fit Audit**: rule-based selection with recorded evidence for every tool,
+  selected *and* excluded. CSV data → `csv_lookup`; calculation wording + numeric
+  data → `calculator`; weather wording → `weather`; date-dependent wording → `current_date`.
 
 ## Semantic retrieval
 

@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ToastProvider } from "@/components/Toast";
 import { HealthProvider } from "@/hooks/useHealth";
 import { AppShell } from "@/layouts/AppShell";
+import { AgentBlueprintPage } from "@/pages/AgentBlueprintPage";
+import { AgentsPage } from "@/pages/AgentsPage";
 import { GroundabilityPage } from "@/pages/GroundabilityPage";
 import { NewAgentPage } from "@/pages/NewAgentPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -22,6 +24,8 @@ export default function App() {
               <Route path="runs" element={<RunsPage />} />
               <Route path="runs/:runId" element={<RunPage />} />
               <Route path="runs/:runId/groundability" element={<GroundabilityPage />} />
+              <Route path="agents" element={<AgentsPage />} />
+              <Route path="agents/:agentId" element={<AgentBlueprintPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>

@@ -8,8 +8,8 @@
 | 04 | Semantic retrieval and vector indexing | ✅ Complete |
 | 05 | Intake interviewer and requirements generation | ✅ Complete |
 | 06 | Groundability validation | ✅ Complete |
-| 07 | Agent generation and tool registry | **▶ Next** |
-| 08 | Automated evaluation and judging | Pending |
+| 07 | Agent generation and tool registry | ✅ Complete |
+| 08 | Automated evaluation and judging | **▶ Next** |
 | 09 | Critic and targeted optimization | Pending |
 | 10 | Generic agent runtime | Pending |
 | 11 | Frontend and backend integration | Pending |
@@ -18,6 +18,8 @@
 ---
 
 # Checkpoint — end of Milestone 06 (2026-11-28)
+
+> Historical snapshot. Milestone 07 has since been completed; see its section at the end of this file.
 
 **State:** Milestones 01–06 are complete, committed and pushed (`main` = `origin/main`,
 HEAD `fd8f969`). The working tree is clean. 191 backend tests pass (incl. offline
@@ -355,3 +357,39 @@ Also found: Windows `localhost` → IPv6 fallback added about 2 s per Ollama cal
 - Thresholds are calibrated for all-MiniLM-L6-v2. Another embedding model needs recalibration (`FORGE_GROUNDABILITY_*_SCORE`).
 - A completed stage cannot be re-run on an existing run; start a new run instead.
 - Stage 04 (agent generation) is next, so runs pause after stage 03.
+
+---
+
+## Milestone 07 — Agent generation and tool registry
+
+**Implemented**
+- `AgentDefinition` schema (`schemas/agent_definition.py`): identity and version, purpose/audience/tone/scope, answerable and partial topics, refusal policy, knowledge base and chunking/retrieval config, selected tools with schemas, full Tool Fit Audit, output contract, citation policy, groundability restrictions, **named prompt sections** and the assembled system prompt, generation provenance (model, prompt version, temperature, seed).
+- Persona generation (`prompts/agent_generation_prompt.txt`). The LLM writes only role and guidelines. Semantic checks reject offering refused/unsupported topics (sentence-level, so "I do not give legal advice" is allowed), "general knowledge" guidance and script drift.
+- Deterministic prompt assembly (`services/generation/prompt_generator.py`) with 11 ordered sections.
+- Tool registry + 4 tools (`services/tools/`), plus the rule-based Tool Fit Audit (`services/generation/tool_selector.py`).
+- Stage 04 handler (`orchestration/stages_impl/agent_generation.py`) **registered in the pipeline registry**: creates `Agent` + immutable `AgentVersion` v1 and the artifacts `agent/agent_definition.json`, `agent/system_prompt.txt`, `agent/versions/v1.json`; logs `tool_decision` events. `RunStatusResponse` now includes `agent_id`.
+- API: `GET /api/agents`, `/api/agents/{id}`, `/api/agents/{id}/definition` (`?version=`, `?download=true`), `GET /api/tools`.
+- Frontend: **Agent Blueprint** (all 10 sections: system prompt by section with LLM-written parts marked, raw view and copy; requirements; knowledge base; chunking; embedding; retrieval; Tool Fit Audit with restrictions/schemas; output contract; refusal policy; version info; JSON view; download), Agents list, Blueprint link on the run page, "Agents" nav item.
+- New dependency: `tzdata` (IANA timezones on Windows).
+
+**Pipeline / resume integration (verified)**
+- The pipeline now runs 03 → 04 after approval and pauses before 05.
+- **Real resume test:** the HR run that the M06 build had paused before stage 04 was resumed with this build. Stage 04 completed in 46 s on qwen2.5:3b, stage 03 was not re-run (completion time unchanged), and the run then paused before 05.
+- Automated: a run paused before 04 by an "older build" (handler removed) resumes into stage 04 after the "upgrade"; resume returns 409 when the next stage has no handler.
+
+**Real-model results (HR agent `agt_095857a6e0a1`)**
+- Tool Fit Audit: **no tools** for the HR assistant (no CSV, no calculation/weather/date needs), with a reason recorded for each exclusion.
+- Refusals and not-covered topics (attendance, benefits) were copied verbatim into the prompt. The persona passed its checks first time.
+- Finding → fix: topic restrictions appeared twice (own section **and** grounding rules). "Grounding rules" now holds base rules + requester constraints only, which makes the prompt **20 % shorter** (3,131 → 2,497 chars) with no rule lost. The definition still records every restriction in `groundability_restrictions`. The stored v1 keeps its original prompt (versions are immutable).
+- Live tool checks: Open-Meteo returned real Rotterdam conditions (1.7 s); `current_date` returned the correct IST date.
+
+**Tests**
+- `pytest`: **229 passed** (+38): calculator arithmetic and 9 injection/resource attacks, CSV lookup (row numbers match citations, leading zeros, bad column, no CSV), weather (mocked success, unknown place, outage), timezones, registry allow-list and argument validation, tool specs, Tool Fit Audit (HR → none; procurement → csv_lookup + calculator; weather/date cues; word boundaries), persona checks, generator (sections from approved data, unsupported topic never answerable, prompt dedup, retry on bad persona), agent API (list, detail, definition, download, unknown version, tools), end-to-end stage 04, stage-04 failure path, resume into stage 04.
+- `npm run build` passed. Headless-browser screenshots with live data of the full Agent Blueprint (all 10 sections).
+
+**Known limitations**
+- Tool selection uses keyword rules (by design, for auditability). Unusual phrasing may need a new cue word. Every decision shows its evidence, so misses are visible.
+- `csv_lookup` is substring/exact matching, not fuzzy matching.
+- Tools are defined and executable but are **called by the agent runtime only from Milestone 10**.
+- The partial-topic caveats of the HR test run still reflect its pre-fix M06 verifier output.
+- Runs pause before stage 05 (evaluation generation, next milestone).

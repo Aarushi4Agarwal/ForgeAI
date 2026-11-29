@@ -17,6 +17,7 @@ from app.orchestration.context import FactoryDeps
 from app.orchestration.factory import FactoryService
 from app.orchestration.jobs import JobRunner, ThreadJobRunner
 from app.orchestration.state_manager import RunStateManager
+from app.repositories.agent_repository import AgentRepository
 from app.repositories.run_repository import RunRepository
 from app.schemas.ingestion import ChunkingConfig
 from app.services.ingestion.document_service import DocumentService
@@ -26,6 +27,7 @@ from app.services.reporting.artifact_manager import ArtifactManager
 from app.services.retrieval.embeddings import Embedder, get_sentence_transformer, is_model_cached
 from app.services.retrieval.knowledge_base import KnowledgeBaseService
 from app.services.retrieval.search_service import SearchService
+from app.services.tools.registry import ToolRegistry
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 DbSession = Annotated[Session, Depends(get_db)]
@@ -94,6 +96,18 @@ def get_knowledge_base_service(
 
 
 RunRepositoryDep = Annotated[RunRepository, Depends(get_run_repository)]
+
+
+def get_agent_repository(session: DbSession) -> AgentRepository:
+    return AgentRepository(session)
+
+
+def get_tool_registry() -> ToolRegistry:
+    return ToolRegistry()
+
+
+AgentRepositoryDep = Annotated[AgentRepository, Depends(get_agent_repository)]
+ToolRegistryDep = Annotated[ToolRegistry, Depends(get_tool_registry)]
 DocumentServiceDep = Annotated[DocumentService, Depends(get_document_service)]
 KnowledgeBaseServiceDep = Annotated[KnowledgeBaseService, Depends(get_knowledge_base_service)]
 

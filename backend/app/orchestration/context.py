@@ -40,6 +40,9 @@ REQUIREMENTS = "requirements/requirements.json"
 APPROVAL = "requirements/approval.json"
 COVERAGE_REPORT = "groundability/coverage_report.json"
 GROUNDED_SCOPE = "groundability/grounded_scope.json"
+AGENT_DEFINITION = "agent/agent_definition.json"  # always the current version
+AGENT_SYSTEM_PROMPT = "agent/system_prompt.txt"
+AGENT_VERSION_TEMPLATE = "agent/versions/v{version}.json"  # immutable history
 
 # --- job names (stored in run.active_job) --------------------------------------
 JOB_INTAKE = "intake"

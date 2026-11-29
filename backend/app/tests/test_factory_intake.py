@@ -12,7 +12,7 @@ import pytest
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.services.llm.ollama_client import OllamaHealth
-from app.tests.fakes import GROUNDABILITY, INTAKE, QUESTIONS, REQUIREMENTS, REQUIREMENTS_DOC
+from app.tests.fakes import AGENT_GENERATION, GROUNDABILITY, INTAKE, PERSONA, QUESTIONS, REQUIREMENTS, REQUIREMENTS_DOC
 from app.tests.sample_files import CATALOGUE_CSV, make_pdf
 
 BRIEF = ("Build an assistant that answers HR policy questions for shore staff, explains leave policies "
@@ -55,9 +55,10 @@ VERDICTS = [  # one per must-answer topic in REQUIREMENTS_DOC
 ]
 
 
-def _script(llm, intake=None, requirements=None, verdicts=None):
+def _script(llm, intake=None, requirements=None, verdicts=None, persona=None):
     llm.responses = {INTAKE: list(intake or [QUESTIONS]), REQUIREMENTS: list(requirements or [REQUIREMENTS_DOC]),
-                     GROUNDABILITY: list(verdicts if verdicts is not None else VERDICTS)}
+                     GROUNDABILITY: list(verdicts if verdicts is not None else VERDICTS),
+                     AGENT_GENERATION: list(persona or [PERSONA])}
 
 
 def _start(client, documents):
@@ -105,11 +106,13 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     assert body["status"] == "running"
     assert _stage(body, "requirements_analysis")["status"] == "completed"
     assert _stage(body, "requirements_analysis")["output_artifact"] == "requirements/requirements.json"
-    # 4. approval starts the pipeline: stage 03 runs, then it pauses at 04
+    # 4. approval starts the pipeline: stages 03 and 04 run, then it pauses at 05
     assert _stage(body, "groundability_validation")["status"] == "completed"
     assert _stage(body, "groundability_validation")["summary"].startswith("1 supported, 1 partial, 1 unsupported")
-    assert _stage(body, "agent_generation")["status"] == "pending"
-    assert body["active_job"] is None
+    assert _stage(body, "agent_generation")["status"] == "completed"
+    assert _stage(body, "agent_generation")["output_artifact"] == "agent/agent_definition.json"
+    assert _stage(body, "evaluation_generation")["status"] == "pending"
+    assert body["active_job"] is None and body["agent_id"].startswith("agt_")
 
     ground = client.get(f"/api/factory/{run_id}/groundability").json()
     assert ground["status"] == "ready"
@@ -130,18 +133,19 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
                      "input/documents/manifest.json", "requirements/document_digest.txt",
                      "requirements/interview.json", "requirements/requirements_draft.json",
                      "requirements/requirements.json", "requirements/approval.json",
-                     "groundability/coverage_report.json", "groundability/grounded_scope.json"]:
+                     "groundability/coverage_report.json", "groundability/grounded_scope.json",
+                     "agent/agent_definition.json", "agent/system_prompt.txt", "agent/versions/v1.json"]:
         assert (run_dir / relative).is_file(), relative
     llm_calls = [json.loads(line) for line in (run_dir / "logs/llm_calls.jsonl").read_text().splitlines()]
-    assert [c["prompt_name"] for c in llm_calls] == ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3
+    assert [c["prompt_name"] for c in llm_calls] == ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3 + ["agent_generation_prompt"]
     assert llm_calls[0]["messages"][1]["content"].startswith("BRIEF:")
     usage = client.get(f"/api/factory/{run_id}/status").json()["usage"]
-    assert usage == {"llm_calls": 5, "prompt_tokens": 500, "completion_tokens": 250}
+    assert usage == {"llm_calls": 6, "prompt_tokens": 600, "completion_tokens": 300}
 
     events = [e["event_type"] for e in client.get(f"/api/factory/{run_id}/events").json()["items"]]
     for expected in ["run_created", "documents_attached", "stage_started", "llm_call", "interview_ready",
                      "interview_answered", "requirements_drafted", "requirements_approved", "topic_assessed",
-                     "pipeline_paused"]:
+                     "tool_decision", "pipeline_paused"]:
         assert expected in events
 
 
@@ -237,14 +241,51 @@ def test_reviewer_edits_are_normalised_too(client, documents, scripted_llm):
     assert approved["groundability_constraints"][0] == "Answer only from the provided documents and cite them."
 
 
+def _approve(client, run_id):
+    client.post(f"/api/factory/{run_id}/answer", json=ANSWERS)
+    draft = client.get(f"/api/factory/{run_id}/requirements").json()["draft"]["requirements"]
+    return client.post(f"/api/factory/{run_id}/approve", json={"requirements": draft}).json()
+
+
 def test_resume_requires_an_implemented_pending_stage(client, documents, scripted_llm):
     _script(scripted_llm)
     run_id = _start(client, documents).json()["id"]
-    client.post(f"/api/factory/{run_id}/answer", json=ANSWERS)
-    draft = client.get(f"/api/factory/{run_id}/requirements").json()["draft"]["requirements"]
-    client.post(f"/api/factory/{run_id}/approve", json={"requirements": draft})
-    # Paused before stage 04, which has no handler yet: nothing to resume.
+    _approve(client, run_id)
+    # Paused before stage 05, which has no handler yet: nothing to resume.
     assert client.post(f"/api/factory/{run_id}/resume").status_code == 409
+
+
+def test_run_paused_before_stage_04_resumes_into_agent_generation(client, documents, scripted_llm, monkeypatch):
+    """A run created by an older build (no stage 04 handler) continues after an upgrade."""
+    import app.orchestration.pipeline as pipeline
+    from app.models.enums import StageKey
+
+    real_handlers = pipeline._handlers
+    monkeypatch.setattr(pipeline, "_handlers",
+                        lambda: {k: v for k, v in real_handlers().items() if k != StageKey.AGENT_GENERATION})
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    paused = _approve(client, run_id)
+    assert _stage(paused, "agent_generation")["status"] == "pending" and paused["agent_id"] is None
+
+    monkeypatch.setattr(pipeline, "_handlers", real_handlers)  # "upgrade" the build
+    resumed = client.post(f"/api/factory/{run_id}/resume")
+    assert resumed.status_code == 202
+    body = resumed.json()
+    assert _stage(body, "agent_generation")["status"] == "completed"
+    assert _stage(body, "groundability_validation")["status"] == "completed"  # not re-run
+    assert body["agent_id"].startswith("agt_") and body["active_job"] is None
+    assert client.post(f"/api/factory/{run_id}/resume").status_code == 409  # now paused before 05
+
+
+def test_agent_generation_failure_fails_stage_04_visibly(client, documents, scripted_llm):
+    _script(scripted_llm, persona=["junk", "junk", "junk"])
+    run_id = _start(client, documents).json()["id"]
+    body = _approve(client, run_id)
+    assert body["status"] == "failed"
+    assert _stage(body, "agent_generation")["status"] == "failed"
+    assert "agent_generation_prompt" in _stage(body, "agent_generation")["error_message"]
+    assert client.get("/api/agents").json()["items"] == []  # nothing half-persisted
 
 
 def test_groundability_failure_fails_stage_03_visibly(client, documents, scripted_llm):

@@ -1,4 +1,4 @@
-import { Activity, Factory, FilePlus2, Menu, X } from "lucide-react";
+import { Activity, Bot, Factory, FilePlus2, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
@@ -12,6 +12,7 @@ import { cn } from "@/utils/cn";
 const NAV_ITEMS = [
   { to: "/new", label: "New Agent", icon: FilePlus2, crumb: "New agent" },
   { to: "/runs", label: "Factory Runs", icon: Factory, crumb: "Factory runs" },
+  { to: "/agents", label: "Agents", icon: Bot, crumb: "Agents" },
   { to: "/", label: "System Status", icon: Activity, crumb: "System status" },
 ];
 
@@ -69,9 +70,12 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const runMatch = pathname.match(/^\/runs\/([^/]+)(\/[a-z]+)?$/);
+  const agentMatch = pathname.match(/^\/agents\/([^/]+)$/);
   const crumb = runMatch
     ? `runs / ${runMatch[1]}${runMatch[2] ? ` / ${runMatch[2].slice(1)}` : ""}`
-    : (NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found");
+    : agentMatch
+      ? `agents / ${agentMatch[1]}`
+      : (NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found");
 
   return (
     <div className="flex min-h-full">

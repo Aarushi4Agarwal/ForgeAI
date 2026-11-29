@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, PauseCircle, Radar } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, Loader2, PauseCircle, Radar } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -191,6 +191,20 @@ export function RunPage() {
     </Link>
   ) : null;
 
+  const blueprintLink = run.agent_id ? (
+    <Link
+      to={`/agents/${run.agent_id}`}
+      className="group flex items-center gap-4 border border-line bg-ivory px-5 py-4 transition-colors hover:border-ink"
+    >
+      <Bot className="size-5 shrink-0 text-steel" strokeWidth={1.5} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink">Agent Blueprint</p>
+        <p className="text-[12px] text-muted">{run.stages.find((s) => s.key === "agent_generation")?.summary}</p>
+      </div>
+      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  ) : null;
+
   return (
     <div>
       <PageHeader
@@ -223,7 +237,12 @@ export function RunPage() {
         </aside>
 
         <div className="min-w-0 space-y-10">
-          {radarLink}
+          {(radarLink || blueprintLink) && (
+            <div className="grid gap-3 xl:grid-cols-2">
+              {radarLink}
+              {blueprintLink}
+            </div>
+          )}
           {phase}
           <section>
             <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Execution log · {events.length} events</p>

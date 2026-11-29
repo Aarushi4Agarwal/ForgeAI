@@ -1,3 +1,4 @@
+import type { AgentDefinition, AgentDetail, AgentSummary } from "@/types/agent";
 import type { ApiErrorBody, HealthResponse } from "@/types/api";
 import type { DocumentChunks, DocumentDetail, DocumentRead } from "@/types/documents";
 import type {
@@ -26,7 +27,7 @@ export class ApiError extends Error {
 
 // Same-origin "/api" (Vite dev proxy) by default; set VITE_API_BASE to call a
 // backend on another origin directly (it must allow that origin via FORGE_CORS_ORIGINS).
-const BASE: string = import.meta.env.VITE_API_BASE ?? "/api";
+export const BASE: string = import.meta.env.VITE_API_BASE ?? "/api";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
@@ -85,6 +86,15 @@ export const api = {
     approve: (runId: string, requirements: RequirementsDocument) =>
       post<RunStatusResponse>(`/factory/${runId}/approve`, { requirements }),
     groundability: (runId: string) => request<GroundabilityState>(`/factory/${runId}/groundability`),
+  },
+
+  agents: {
+    list: () => request<{ items: AgentSummary[] }>("/agents").then((r) => r.items),
+    get: (agentId: string) => request<AgentDetail>(`/agents/${encodeURIComponent(agentId)}`),
+    definition: (agentId: string, version?: number) =>
+      request<AgentDefinition>(`/agents/${encodeURIComponent(agentId)}/definition${version ? `?version=${version}` : ""}`),
+    downloadUrl: (agentId: string, version: number) =>
+      `${BASE}/agents/${encodeURIComponent(agentId)}/definition?version=${version}&download=true`,
   },
 
   retrieval: {

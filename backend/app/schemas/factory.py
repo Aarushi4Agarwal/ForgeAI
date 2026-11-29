@@ -71,6 +71,7 @@ class RunStatusResponse(RunSummary):
     stages: list[StageRead]
     usage: UsageRead
     document_count: int
+    agent_id: str | None
 
     @classmethod
     def from_model(cls, run: FactoryRun) -> RunStatusResponse:
@@ -85,6 +86,7 @@ class RunStatusResponse(RunSummary):
                 completion_tokens=run.completion_tokens,
             ),
             document_count=len(run.documents),
+            agent_id=run.agent.id if run.agent else None,
         )
 
 

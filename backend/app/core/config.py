@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     groundability_top_k: int = 5
     groundability_evidence_for_verifier: int = 3
 
+    # --- Tools (agent runtime) ----------------------------------------------
+    tool_timezone: str = "UTC"  # IANA name used by the current_date tool
+    tool_http_timeout_seconds: float = 10.0
+    weather_geocoding_url: str = "https://geocoding-api.open-meteo.com/v1/search"
+    weather_forecast_url: str = "https://api.open-meteo.com/v1/forecast"
+
     # --- Embeddings --------------------------------------------------------
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_device: str = "cpu"
