@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle2, Loader2, XCircle } from "lucide
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { IterationComparisonChart, ScoreProgressionChart } from "@/components/charts/Charts";
 import { PageHeader } from "@/components/PageHeader";
 import { api, ApiError } from "@/services/api";
 import type { EvaluationSummary } from "@/types/evaluation";
@@ -210,6 +211,12 @@ export function OptimizationPage() {
 
         {data.summaries.length > 0 && (
           <Section eyebrow="Repair timeline" title="Score before and after every iteration">
+            {data.summaries.length > 1 && (
+              <div className="mb-8 grid gap-8 lg:grid-cols-2">
+                <ScoreProgressionChart summaries={data.summaries} />
+                <IterationComparisonChart summaries={data.summaries} />
+              </div>
+            )}
             <RepairTimeline summaries={data.summaries} shipped={outcome?.final_version ?? null} />
           </Section>
         )}

@@ -132,7 +132,11 @@ cd frontend; npm run build                         # type-check + production bui
 | POST | `/api/agents/{agent_id}/chat` | One chat turn with any agent version (`message`, `history`, `version`); returns the answer with its full trace |
 | GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
 | GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
-| GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
+| GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling, `stage` for one stage's log |
+| GET | `/api/factory/{run_id}/artifact?path=` | Read-only view of one run artifact (`.json`, `.jsonl`, `.txt`, `.md`; inside the run directory, ≤ 2 MB) |
+| GET | `/api/reports/{run_id}` | Final Quality Report (409 until stage 09 has run) |
+| GET | `/api/reports/{run_id}/download?format=json` or `markdown` | The report as a file |
+| GET | `/api/dashboard` | Platform figures, recent runs/agents, latest failed evaluations, activity feed |
 | POST | `/api/documents/upload` | Multipart upload (PDF/DOCX/TXT/CSV); validates, extracts and chunks |
 | GET | `/api/documents` | The document library (or `?run_id=` for the documents a run used) |
 | GET | `/api/documents/{id}` | Metadata, extraction facts and a text preview |
@@ -423,6 +427,49 @@ contract checks and the execution cost. Every turn is logged with its exact LLM 
 **Outside the factory:** `python -m app.scripts.run_agent agent_v2.json "question"` runs a downloaded
 definition file directly (interactive without a question). Only the definition, its index and its documents
 are used.
+
+## Final certification and the Final Quality Report (stage 09)
+
+Stage 09 is **deterministic**: no LLM writes any part of the decision or the report. It reads the run's
+artifacts and writes `reports/final_report.json`, `reports/final_report.md` and `reports/scorecard.json`. It sets
+the agent's status and final score, and the run then moves to **completed**.
+
+**Certified only if every check passes:**
+1. The shipped version's pass rate meets `FORGE_EVAL_ACCEPTANCE_PASS_RATE`.
+2. No hallucination or wrong-refusal failure remains, and every remaining failure has been diagnosed.
+3. Every case was scored (no judge failures).
+4. The suite has at least `FORGE_EVAL_MIN_CASES` cases.
+
+The report has the twelve sections from the spec: overview, approved requirements, groundability, the shipped
+definition, tool rationale (with how often each tool was actually called during evaluation), dataset, initial
+score, iteration scorecard, final score, remaining failures, limitations and recommendations.
+
+**Honesty rules:**
+- Tested and untested behaviour are listed separately. Untested covers unsupported topics, tools never called,
+  documents no case was built from, and multi-turn chat.
+- A non-perfect rate is never rounded up to 100%.
+- Limitations are derived from the data: a generated suite, the same model as judge, a small sample, partial
+  topics, an early optimization stop, and an evaluation produced by an earlier build than the current runtime.
+
+`python -m app.scripts.regenerate_report <run_id>` re-runs stage 09 for a completed run after an upgrade. It needs
+no model, and the regeneration is logged as an event.
+
+**Screens:**
+- **Final Quality Report** (`/runs/{id}/report`): the verdict with each check, charts, the twelve sections, and
+  Markdown/JSON downloads.
+- **Dashboard** (`/`): agents generated, evaluation runs, average evaluation score, successful deployments
+  (certified agents), recent runs and agents, latest failed evaluations (marked when a later version fixed them),
+  a score chart and an activity feed. Every figure is computed from the database on request.
+- **Execution room:** each stage in the run page's rail expands to show its start/end timestamps, duration, its
+  output artifact (opened through the artifact endpoint) and its own log lines.
+- **Charts (Recharts):**
+  - score progression and iteration comparison: Optimization Timeline and report
+  - category-wise pass rate and pass/fail distribution: Evaluation Laboratory and report
+  - baseline vs latest score per run: Dashboard
+
+  All are drawn from real evaluation data. The series palette (`#3A6EA5`, `#C47A27`, `#0F8C74`, `#8C64B8`, fixed
+  order) passed a colour-blind-separation and contrast check against the ivory surface. Pass/fail use the status
+  colours, always with a text label.
 
 ## Semantic retrieval
 

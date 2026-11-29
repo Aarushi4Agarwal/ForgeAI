@@ -55,12 +55,11 @@ class RunRepository:
         self.session.flush()
         return event
 
-    def list_events(self, run_id: str, *, after_id: int = 0, limit: int = 200) -> list[RunEvent]:
-        """Events with id > after_id, oldest first (supports incremental polling)."""
-        query = (
-            select(RunEvent)
-            .where(RunEvent.run_id == run_id, RunEvent.id > after_id)
-            .order_by(RunEvent.id)
-            .limit(limit)
-        )
+    def list_events(self, run_id: str, *, after_id: int = 0, limit: int = 200,
+                    stage: StageKey | None = None) -> list[RunEvent]:
+        """Events with id > after_id, oldest first (supports incremental polling), optionally of one stage."""
+        query = select(RunEvent).where(RunEvent.run_id == run_id, RunEvent.id > after_id)
+        if stage is not None:
+            query = query.where(RunEvent.stage == stage)
+        query = query.order_by(RunEvent.id).limit(limit)
         return list(self.session.scalars(query))

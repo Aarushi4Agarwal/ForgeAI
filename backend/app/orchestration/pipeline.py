@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from app.models.enums import EventLevel, StageKey, StageStatus
+from app.models.enums import EventLevel, RunStatus, StageKey, StageStatus
 from app.models.factory_run import FactoryRun
 from app.orchestration.context import JOB_PIPELINE, FactoryDeps, JobContext, job_context
 from app.orchestration.stages import STAGE_BY_KEY, STAGES
@@ -38,6 +38,7 @@ StageHandler = Callable[[JobContext], StageResult]
 def _handlers() -> dict[StageKey, StageHandler]:
     # Imported lazily so stage modules can import orchestration helpers freely.
     from app.orchestration.stages_impl.agent_generation import run_agent_generation_stage
+    from app.orchestration.stages_impl.certification import run_final_certification_stage
     from app.orchestration.stages_impl.evaluation import (
         run_automated_evaluation_stage,
         run_evaluation_generation_stage,
@@ -55,6 +56,7 @@ def _handlers() -> dict[StageKey, StageHandler]:
         StageKey.AUTOMATED_EVALUATION: run_automated_evaluation_stage,
         StageKey.FAILURE_DIAGNOSIS: run_failure_diagnosis_stage,
         StageKey.TARGETED_OPTIMIZATION: run_targeted_optimization_stage,
+        StageKey.FINAL_CERTIFICATION: run_final_certification_stage,
     }
 
 
@@ -93,7 +95,8 @@ def run_pipeline_job(deps: FactoryDeps, run_id: str) -> None:
                 run_id, definition.key, output_artifact=result.output_artifact, summary=result.summary
             )
             ctx.stage = None
-        # All nine stages done: final certification transitions the run (Milestone 09).
+        # All nine stages done: the run is complete (stage 09 recorded the certification decision).
+        ctx.state.transition_run(run_id, RunStatus.COMPLETED)
 
 
 def stage_title(key: StageKey) -> str:

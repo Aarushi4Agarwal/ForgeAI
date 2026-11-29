@@ -12,8 +12,8 @@
 | 08 | Automated evaluation and judging | ✅ Complete |
 | 09 | Critic and targeted optimization | ✅ Complete |
 | 10 | Generic agent runtime | ✅ Complete |
-| 11 | Frontend and backend integration | **▶ Next** |
-| 12 | Demonstrations, testing and documentation | Pending |
+| 11 | Frontend and backend integration | ✅ Complete |
+| 12 | Demonstrations, testing and documentation | **▶ Next** |
 
 ---
 
@@ -617,3 +617,52 @@ Also found: Windows `localhost` → IPv6 fallback added about 2 s per Ollama cal
 - **Stateless chat:** the client sends the history and conversations are not stored server-side, beyond the append-only chat log.
 - **Evaluation numbers from Milestone 09 were produced before this runtime.** New runs evaluate with it, so citation formatting and no-evidence declines will differ (format penalties should fall).
 - **Agent certification** (stage 09) is still not implemented; the Playground shows agents as "not certified yet".
+
+---
+
+## Milestone 11 — Frontend and backend integration
+
+**Implemented**
+- **Stage 09, Final Certification** (`orchestration/stages_impl/certification.py`, `services/reporting/report_generator.py`, `schemas/report.py`). Deterministic, with no LLM.
+  - **Certified only if all four checks pass:** pass rate ≥ target; no remaining hallucination or wrong refusal, and every failure diagnosed; every case scored; suite size ≥ minimum.
+  - **Writes** `reports/final_report.json`, `final_report.md` and `scorecard.json`, plus the agent status and final score and the run's final score.
+  - **Pipeline:** the run moves to `completed`.
+  - **The 12 report sections** (spec I) are derived from the artifacts, with tested and untested behaviour listed separately and data-driven limitations and recommendations. Percentages are never rounded up to 100%.
+  - **Earlier-build detection:** an evaluation produced before the shared runtime is detected and listed as a limitation.
+- **Report API:** `GET /api/reports/{run_id}` (409 before stage 09, 404 for unknown runs) and `/download?format=json|markdown`.
+- **Dashboard API:** `GET /api/dashboard` (`services/reporting/dashboard.py`). Figures come from the database on every request. Failures fixed by a later version are marked `fixed_in_version`.
+- **Execution room:**
+  - `GET /api/factory/{run_id}/events?stage=` returns one stage's log.
+  - `GET /api/factory/{run_id}/artifact?path=` is a read-only artifact view (path confined to the run directory; json, jsonl, txt and md only; ≤ 2 MB).
+- **`app/scripts/regenerate_report.py`** re-runs stage 09 for a completed run; the regeneration is logged as an event.
+- **Frontend:**
+  - **Dashboard** is the new home page (System Status moved to `/system`); it refreshes every 15 s, with empty and error states.
+  - **Final Quality Report page:** verdict and checks, charts, 12 sections, downloads, links to the Lab, Timeline and Playground.
+  - **Stage rail:** expandable stage details (timestamps, duration, artifact link, stage logs).
+  - **Run page:** a report card.
+  - **Recharts** (`components/charts/Charts.tsx`): score progression, iteration comparison, category pass rate, pass/fail distribution, run scores. The palette was validated with the dataviz checker.
+  - Chart pages are lazy-loaded.
+- **Fixed:** the run page's execution log silently stopped at 400 events on finished runs. It now drains every page, guards against overlapping refreshes, and shows the last 600 of N with a note.
+
+**Real verification** (HR run `run_20261129_094641_3aca9b`, paused before 09 since Milestone 09)
+- `POST /resume` → stage 09 took **150 ms**: **Certified**, v2, 20/20 passed, final score 0.995, all four checks passed. The run is `completed`.
+- **Report content checked:**
+  - 0 remaining failures
+  - untested: Compensatory Time Off (unsupported topic) and multi-turn chat
+  - limitations: generated suite, same-model judge, a 20-case sample (5% per case), partially supported topics, and (added after review) that this evaluation predates the Milestone 10 runtime
+- Regenerated with the new script to pick up that last limitation; the decision was unchanged.
+- **Headless-Edge screenshots against the real backend** (dashboard, run page with stage 09 details, report, evaluation, optimization) rendered correctly. Fixes from review: chart ticks and bar widths, a clipped axis label, a "fixed in vN" marker for TC-012 on the dashboard, and the 400-event log truncation (752 of 752 events now load).
+
+**Tests:** `pytest` **359 passed** (+9).
+- **Flow:** the run now completes.
+- **Reports:** uncertified report honesty (checks, remaining failure, untested tool and topic, limitations, Markdown never shows 100% for 6/7, downloads, 422 for a bad format); certified report on the acceptance flow (agent status, dashboard deployments, `fixed_in_version`); 409 before stage 09.
+- **Dashboard:** figures from persisted data.
+- **Execution room:** stage logs; artifact view, including 422 for path traversal and non-viewable types, and 404.
+- **`test_reporting.py` (5):** certification rules, shipped-version selection, percentage formatting.
+- `npm run build` passes.
+
+**Known limitations**
+- **Regression mode** (spec 10E: update documents and re-run old cases) is not implemented.
+- **The report is regenerated only through the script;** there is no button.
+- **The dashboard and run page poll** rather than stream.
+- **Certification describes the generated suite only;** the report says so.

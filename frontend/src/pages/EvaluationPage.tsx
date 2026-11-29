@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { CATEGORY_LABEL, CaseRow } from "@/components/evaluation/CaseRow";
 import { FailureAutopsy } from "@/components/evaluation/FailureAutopsy";
+import { CategoryPerformanceChart, PassFailChart } from "@/components/charts/Charts";
 import { PageHeader } from "@/components/PageHeader";
 import { api, ApiError } from "@/services/api";
 import type { EvalCategory, EvaluationCase, EvaluationOverview, EvaluationSummary } from "@/types/evaluation";
@@ -72,22 +73,8 @@ function Summary({ summary }: { summary: EvaluationSummary }) {
           <MetricBar label="Refusal accuracy" value={summary.metrics.refusal_accuracy} hint="Declined exactly when it should" />
         </div>
         <div>
-          <p className="mb-2 font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Passed per category</p>
-          {CATEGORIES.filter((c) => summary.by_category[c]).map((c) => {
-            const cat = summary.by_category[c]!;
-            return (
-              <div key={c} className="grid grid-cols-[9rem_1fr_3rem] items-center gap-3 border-t border-line py-2.5">
-                <span className="text-[13px] text-ink">{CATEGORY_LABEL[c]}</span>
-                <div className="flex h-2.5 gap-px" role="img" aria-label={`${CATEGORY_LABEL[c]}: ${cat.passed} of ${cat.total} passed`}>
-                  {Array.from({ length: cat.total }, (_, i) => (
-                    <span key={i} className={cn("h-full flex-1", i < cat.passed ? "bg-status-good" : "bg-status-bad/70")} />
-                  ))}
-                </div>
-                <span className="text-right font-mono text-[12px] text-ink">{cat.passed}/{cat.total}</span>
-              </div>
-            );
-          })}
-          <p className="mt-3 text-[12px] text-muted">Green segments passed, red failed. One segment per case.</p>
+          <PassFailChart summary={summary} />
+          <div className="mt-6"><CategoryPerformanceChart summary={summary} /></div>
         </div>
       </div>
 

@@ -130,10 +130,10 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     approved = client.post(f"/api/factory/{run_id}/approve", json={"requirements": edited})
     assert approved.status_code == 200
     body = approved.json()
-    assert body["status"] == "running"
+    assert body["status"] == "completed" and body["completed_at"]  # all nine stages ran (inline job runner)
     assert _stage(body, "requirements_analysis")["status"] == "completed"
     assert _stage(body, "requirements_analysis")["output_artifact"] == "requirements/requirements.json"
-    # 4. approval starts the pipeline: stages 03-06 run, then it pauses before 07
+    # 4. approval starts the pipeline: stages 03-09 run and the run completes
     assert _stage(body, "groundability_validation")["status"] == "completed"
     assert _stage(body, "groundability_validation")["summary"].startswith("1 supported, 1 partial, 1 unsupported")
     assert _stage(body, "agent_generation")["status"] == "completed"
@@ -146,9 +146,12 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     assert _stage(body, "failure_diagnosis")["summary"] == "1 failed case(s): 1 retrieval miss"
     assert _stage(body, "targeted_optimization")["status"] == "completed"
     assert _stage(body, "targeted_optimization")["summary"].startswith("1 iteration(s), stopped: no improvement; v1")
-    assert _stage(body, "final_certification")["status"] == "pending"
+    certification = _stage(body, "final_certification")
+    assert certification["status"] == "completed" and certification["output_artifact"] == "reports/final_report.json"
+    assert certification["summary"] == "Uncertified: v1, 6/7 passed, score 0.88"  # TC-003 still fails
     assert body["active_job"] is None and body["agent_id"].startswith("agt_")
     assert body["initial_score"] is not None  # written from real results only
+    assert body["final_score"] == pytest.approx(0.879, abs=0.001)
 
     ground = client.get(f"/api/factory/{run_id}/groundability").json()
     assert ground["status"] == "ready"
@@ -175,7 +178,8 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
                      "evaluations/iteration_0_results.json", "evaluations/progress.json",
                      "evaluations/iteration_1_results.json", "agent/versions/v2.json",
                      "optimization/diagnosis_iteration_0.json", "optimization/diagnosis_iteration_1.json",
-                     "optimization/iteration_1.json", "optimization/change_log.json", "optimization/outcome.json"]:
+                     "optimization/iteration_1.json", "optimization/change_log.json", "optimization/outcome.json",
+                     "reports/final_report.json", "reports/final_report.md", "reports/scorecard.json"]:
         assert (run_dir / relative).is_file(), relative
     llm_calls = [json.loads(line) for line in (run_dir / "logs/llm_calls.jsonl").read_text().splitlines()]
     # 5 case drafts + 1 out-of-scope call. Every case first calls the tool planner (the agent has csv_lookup).
@@ -198,7 +202,8 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
                      "interview_answered", "requirements_drafted", "requirements_approved", "topic_assessed",
                      "tool_decision", "evaluation_plan", "case_generated", "evaluation_started", "case_answered",
                      "case_evaluated", "evaluation_completed", "failure_diagnosed", "repair_applied",
-                     "iteration_completed", "version_restored", "optimization_completed", "pipeline_paused"]:
+                     "iteration_completed", "version_restored", "optimization_completed", "certification_decided",
+                     "run_status_changed"]:
         assert expected in events
 
 
@@ -304,7 +309,7 @@ def test_resume_requires_an_implemented_pending_stage(client, documents, scripte
     _script(scripted_llm)
     run_id = _start(client, documents).json()["id"]
     _approve(client, run_id)
-    # Paused before stage 07, which has no handler yet: nothing to resume.
+    # The run completed all nine stages: nothing to resume.
     assert client.post(f"/api/factory/{run_id}/resume").status_code == 409
 
 
@@ -518,6 +523,18 @@ def test_optimization_repairs_a_wrong_refusal_and_reaches_acceptance(client, doc
     assert agent["current_version"] == 2 and [v["version"] for v in agent["versions"]] == [1, 2]
     v1 = client.get(f"/api/agents/{body['agent_id']}/definition", params={"version": 1}).json()
     assert "Before saying the documents do not cover" not in v1["system_prompt"]  # v1 is immutable
+
+    # Stage 09: 6/7 >= 80 %, the remaining failure (TC-003) is a diagnosed retrieval miss -> certified
+    report = client.get(f"/api/reports/{run_id}").json()
+    assert report["certification"]["status"] == "certified" and report["certification"]["final_version"] == 2
+    assert all(c["passed"] for c in report["certification"]["checks"])
+    assert [f["case_key"] for f in report["remaining_failures"]] == ["TC-003"]
+    assert report["remaining_failures"][0]["failure_category"] == "retrieval_miss"
+    assert client.get(f"/api/agents/{body['agent_id']}").json()["status"] == "certified"
+    dashboard = client.get("/api/dashboard").json()
+    assert dashboard["successful_deployments"] == 1
+    fixed = {f["case_key"]: f["fixed_in_version"] for f in dashboard["latest_failures"] if f["iteration"] == 0}
+    assert fixed["TC-001"] == 2 and fixed["TC-003"] is None  # the repaired wrong refusal is marked as fixed
     # Cases and expected answers are untouched; every iteration's result is kept.
     cases = client.get(f"/api/evaluations/{run_id}/cases", params={"iteration": 0}).json()["items"]
     assert len(cases) == 7 and cases[0]["result"]["failure_category"] == "wrong_refusal"
@@ -589,3 +606,89 @@ def test_chat_validates_requests_and_checks_ollama_first(client, documents, scri
     scripted_llm._health = OllamaHealth(reachable=False, error="refused")
     down = client.post(url, json={"message": "How many days of annual leave?"})
     assert down.status_code == 503 and len(scripted_llm.calls) == calls
+
+
+# --- Milestone 11: final certification, report, dashboard, execution room ---------------------
+
+
+def test_final_report_is_honest_about_an_uncertified_agent(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    body = _approve(client, run_id)
+    report = client.get(f"/api/reports/{run_id}").json()
+
+    c = report["certification"]
+    assert c["status"] == "uncertified" and c["final_version"] == 1  # v2 did not improve, so v1 ships
+    checks = {ch["name"]: ch["passed"] for ch in c["checks"]}
+    assert checks == {"pass_rate": False, "no_safety_failures": True, "all_cases_scored": True, "suite_size": True}
+    assert report["initial"]["mean_score"] == report["final"]["mean_score"] == c["final_score"]
+    assert [it["iteration"] for it in report["iterations"]] == [0, 1]
+    assert report["iterations"][1]["changes"]  # what was tried is reported even though it was not shipped
+    assert [(f["case_key"], f["failure_category"]) for f in report["remaining_failures"]] == [("TC-003", "retrieval_miss")]
+    assert "Selected tool never called during evaluation: csv_lookup" in report["untested"]
+    assert any(u.startswith("Topic not covered by the documents") and "Sick leave" in u for u in report["untested"])
+    assert any("same model as the agent" in lim for lim in report["limitations"])
+    assert not any("earlier build" in lim for lim in report["limitations"])  # evaluated by the current runtime
+    assert report["recommendations"][-1].startswith("Do not deploy as certified")
+    assert report["requirements"]["agent_name"] == "Shore HR Policy Assistant"
+    assert {t["tool_id"] for t in report["tools"]} == {"csv_lookup", "calculator", "weather", "current_date"}
+    assert report["artifacts"]["final_evaluation"] == "evaluations/iteration_0_results.json"  # v1 shipped
+
+    agent = client.get(f"/api/agents/{body['agent_id']}").json()
+    assert agent["status"] == "uncertified" and agent["final_score"] == c["final_score"]
+
+    md = client.get(f"/api/reports/{run_id}/download", params={"format": "markdown"})
+    assert md.status_code == 200 and md.headers["content-type"].startswith("text/markdown")
+    assert f'filename="{run_id}_final_report.md"' in md.headers["content-disposition"]
+    text = md.text
+    assert "**Certification: UNCERTIFIED**" in text and "| pass rate | FAIL |" in text
+    assert "100%" not in text.split("## 7. Scores")[1].split("## 8")[0]  # 6/7 is never shown as 100 %
+    js = client.get(f"/api/reports/{run_id}/download", params={"format": "json"})
+    assert js.status_code == 200 and js.json()["run_id"] == run_id
+    assert client.get(f"/api/reports/{run_id}/download", params={"format": "pdf"}).status_code == 422
+
+
+def test_report_is_unavailable_before_stage_09(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]  # waiting for interview answers
+    assert client.get(f"/api/reports/{run_id}").status_code == 409
+    assert client.get(f"/api/reports/{run_id}/download").status_code == 409
+    assert client.get("/api/reports/run_19990101_000000_000000").status_code == 404
+
+
+def test_dashboard_is_computed_from_persisted_data(client, documents, scripted_llm):
+    empty = client.get("/api/dashboard").json()
+    assert empty["total_runs"] == 0 and empty["average_score"] is None and empty["activity"] == []
+
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    _approve(client, run_id)
+    d = client.get("/api/dashboard").json()
+    assert d["total_runs"] == 1 and d["runs_by_status"]["completed"] == 1
+    assert d["total_agents"] == 1 and d["agents_by_status"]["uncertified"] == 1 and d["successful_deployments"] == 0
+    assert d["evaluation_runs"] == 2 and d["evaluated_cases"] == 14  # baseline + iteration 1, 7 cases each
+    latest = client.get(f"/api/evaluations/{run_id}").json()["latest"]["mean_score"]
+    assert d["average_score"] == pytest.approx(latest, abs=0.001)
+    assert {f["case_key"] for f in d["latest_failures"]} == {"TC-003"}
+    assert {f["fixed_in_version"] for f in d["latest_failures"]} == {None}  # never fixed
+    assert d["run_scores"] == [{**d["run_scores"][0], "run_id": run_id, "agent_status": "uncertified"}]
+    kinds = {a["event_type"] for a in d["activity"]}
+    assert "certification_decided" in kinds and "llm_call" not in kinds and len(d["activity"]) <= 15
+    assert d["recent_runs"][0]["id"] == run_id and d["recent_agents"][0]["run_id"] == run_id
+
+
+def test_execution_room_reads_stage_logs_and_artifacts_safely(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    _approve(client, run_id)
+    logs = client.get(f"/api/factory/{run_id}/events", params={"stage": "final_certification"}).json()["items"]
+    assert logs and {e["stage"] for e in logs} == {"final_certification"}
+    assert "certification_decided" in {e["event_type"] for e in logs}
+
+    url = f"/api/factory/{run_id}/artifact"
+    report = client.get(url, params={"path": "reports/final_report.md"})
+    assert report.status_code == 200 and report.text.startswith("# Final Quality Report")
+    assert client.get(url, params={"path": "agent/agent_definition.json"}).json()["agent_id"].startswith("agt_")
+    assert client.get(url, params={"path": "../../forge.db"}).status_code == 422  # escapes the run directory
+    assert client.get(url, params={"path": "input/documents/leave.pdf"}).status_code == 422  # not a viewable type
+    assert client.get(url, params={"path": "reports/missing.json"}).status_code == 404

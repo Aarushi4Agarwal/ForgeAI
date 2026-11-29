@@ -1,5 +1,5 @@
-import { Activity, Bot, Factory, FilePlus2, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Activity, Bot, Factory, FilePlus2, LayoutDashboard, Menu, X } from "lucide-react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -10,10 +10,11 @@ import { cn } from "@/utils/cn";
 // Only screens that exist are listed. New entries are added as each
 // milestone ships a working, backend-connected screen.
 const NAV_ITEMS = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, crumb: "Dashboard" },
   { to: "/new", label: "New Agent", icon: FilePlus2, crumb: "New agent" },
   { to: "/runs", label: "Factory Runs", icon: Factory, crumb: "Factory runs" },
   { to: "/agents", label: "Agents", icon: Bot, crumb: "Agents" },
-  { to: "/", label: "System Status", icon: Activity, crumb: "System status" },
+  { to: "/system", label: "System Status", icon: Activity, crumb: "System status" },
 ];
 
 function Brand() {
@@ -122,7 +123,9 @@ export function AppShell() {
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 md:px-10">
           <ErrorBoundary resetKey={pathname}>
-            <Outlet />
+            <Suspense fallback={<p className="font-mono text-[12px] text-muted">Loading page…</p>}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </main>
       </div>

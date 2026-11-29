@@ -14,6 +14,7 @@ import type { EvalCategory, EvaluationCaseList, EvaluationOverview } from "@/typ
 import type { GroundabilityState } from "@/types/groundability";
 import type { OptimizationOverview } from "@/types/optimization";
 import type { SearchRequest, SearchResponse } from "@/types/retrieval";
+import type { DashboardOverview, FinalReport } from "@/types/report";
 import type { ChatRequest, ChatResponse } from "@/types/runtime";
 
 /** Error raised for any failed API call, carrying the backend's error code. */
@@ -83,6 +84,9 @@ export const api = {
     status: (runId: string) => request<RunStatusResponse>(`/factory/${runId}/status`),
     events: (runId: string, afterId: number) =>
       request<{ items: RunEvent[]; next_after_id: number }>(`/factory/${runId}/events?after_id=${afterId}`),
+    stageEvents: (runId: string, stage: string) =>
+      request<{ items: RunEvent[]; next_after_id: number }>(`/factory/${runId}/events?stage=${stage}&limit=1000`),
+    artifactUrl: (runId: string, path: string) => `${BASE}/factory/${runId}/artifact?path=${encodeURIComponent(path)}`,
     interview: (runId: string) => request<InterviewState>(`/factory/${runId}/interview`),
     answer: (runId: string, answers: InterviewAnswer[]) => post<RunStatusResponse>(`/factory/${runId}/answer`, { answers }),
     requirements: (runId: string) => request<RequirementsState>(`/factory/${runId}/requirements`),
@@ -112,6 +116,13 @@ export const api = {
       return request<EvaluationCaseList>(`/evaluations/${runId}/cases${query ? `?${query}` : ""}`);
     },
   },
+
+  reports: {
+    get: (runId: string) => request<FinalReport>(`/reports/${runId}`),
+    downloadUrl: (runId: string, format: "json" | "markdown") => `${BASE}/reports/${runId}/download?format=${format}`,
+  },
+
+  dashboard: () => request<DashboardOverview>("/dashboard"),
 
   optimization: {
     overview: (runId: string) => request<OptimizationOverview>(`/optimization/${runId}`),

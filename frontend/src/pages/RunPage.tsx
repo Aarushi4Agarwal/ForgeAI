@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Bot, CheckCircle2, FlaskConical, Loader2, MessageSquareText, PauseCircle, Radar, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, FileText, FlaskConical, Loader2, MessageSquareText, PauseCircle, Radar, Wrench } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -219,6 +219,21 @@ export function RunPage() {
     </Link>
   ) : null;
 
+  const certification = run.stages.find((s) => s.key === "final_certification");
+  const reportLink = certification?.status === "completed" ? (
+    <Link
+      to={`/runs/${runId}/report`}
+      className="group flex items-center gap-4 border border-line bg-ivory px-5 py-4 transition-colors hover:border-ink"
+    >
+      <FileText className="size-5 shrink-0 text-steel" strokeWidth={1.5} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink">Final Quality Report</p>
+        <p className="text-[12px] text-muted">{certification.summary}</p>
+      </div>
+      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  ) : null;
+
   const evalStages = run.stages.filter((s) => s.key === "evaluation_generation" || s.key === "automated_evaluation");
   const evalStarted = evalStages.some((s) => s.status !== "pending");
   const evalSummary = evalStages.find((s) => s.key === "automated_evaluation" && s.summary)?.summary
@@ -278,7 +293,7 @@ export function RunPage() {
       <div className="mt-10 grid gap-10 lg:grid-cols-[17rem_1fr]">
         <aside>
           <p className="mb-4 font-mono text-[11px] tracking-[0.16em] text-muted uppercase">Execution stages</p>
-          <StageRail stages={run.stages} />
+          <StageRail stages={run.stages} runId={run.id} />
           <dl className="mt-8 space-y-1 border-t border-line pt-4 font-mono text-[11px] text-muted">
             <div className="flex justify-between"><dt>documents</dt><dd className="text-ink">{run.document_count}</dd></div>
             <div className="flex justify-between"><dt>llm calls</dt><dd className="text-ink">{run.usage.llm_calls}</dd></div>
@@ -288,12 +303,13 @@ export function RunPage() {
         </aside>
 
         <div className="min-w-0 space-y-10">
-          {(radarLink || blueprintLink || evaluationLink || optimizationLink || playgroundLink) && (
+          {(radarLink || blueprintLink || evaluationLink || optimizationLink || reportLink || playgroundLink) && (
             <div className="grid gap-3 xl:grid-cols-2">
               {radarLink}
               {blueprintLink}
               {evaluationLink}
               {optimizationLink}
+              {reportLink}
               {playgroundLink}
             </div>
           )}
