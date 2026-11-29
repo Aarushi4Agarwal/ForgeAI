@@ -2,10 +2,13 @@
 $system_prompt
 
 ### USER
+CONVERSATION SO FAR:
+$history
+
 SOURCE PASSAGES (cite them by number, e.g. [1]):
 $passages
 
 QUESTION: $question
 
-Answer following your rules. Use only the passages above, cite them inline as
-[n], and end with a "Sources:" list. If they do not answer the question, say so.
+Answer the QUESTION following your rules. Use only the numbered sources above
+and cite them inline as [n]. If they do not answer the question, say so.

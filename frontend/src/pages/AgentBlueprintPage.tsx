@@ -1,4 +1,4 @@
-import { ArrowLeft, Braces, Download } from "lucide-react";
+import { ArrowLeft, Braces, Download, MessageSquareText } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -91,6 +91,11 @@ export function AgentBlueprintPage() {
           description={d.purpose}
           actions={
             <>
+              <Link to={`/agents/${d.agent_id}/playground`}>
+                <Button>
+                  <MessageSquareText className="size-3.5" /> Open Playground
+                </Button>
+              </Link>
               <Button variant="ghost" onClick={() => setJson(!json)}>
                 <Braces className="size-3.5" /> {json ? "Blueprint" : "JSON"}
               </Button>

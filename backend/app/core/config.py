@@ -81,6 +81,16 @@ class Settings(BaseSettings):
     agent_max_answer_tokens: int = 400  # hard cap on generated answer length
     judge_max_tokens: int = 300
 
+    # --- Agent runtime (Milestone 10) ------------------------------------------
+    # Topic guard: refuse deterministically when the question is this similar
+    # (MiniLM cosine) to a must-refuse / not-covered topic AND closer to it
+    # than to any answerable topic by the margin.
+    runtime_refusal_similarity: float = 0.55
+    runtime_refusal_margin: float = 0.05
+    runtime_max_tool_calls: int = 3  # per chat turn
+    runtime_contract_retries: int = 1  # regenerations when the output contract is violated
+    runtime_max_llm_calls_per_turn: int = 8  # planner (with retries) + answer + repair
+
     # --- Tools (agent runtime) ----------------------------------------------
     tool_timezone: str = "UTC"  # IANA name used by the current_date tool
     tool_http_timeout_seconds: float = 10.0

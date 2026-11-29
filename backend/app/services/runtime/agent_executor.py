@@ -1,30 +1,26 @@
-"""Generic, single-turn execution of an agent definition.
+"""Single-turn execution of an agent for evaluation (stages 06 and 08).
 
-question -> retrieve with the agent's own retrieval config -> number the
-passages [1..k] -> the agent's system prompt + passages + question -> answer.
+Since Milestone 10 this is a thin adapter over ``AgentRuntime``: every
+evaluation case goes through the same guard, retrieval, tools, generation and
+output contract as a Playground message. What is evaluated is exactly what
+ships.
 
-It works for any valid ``AgentDefinition``; nothing is specific to a demo
-agent. Stage 06 uses it to answer evaluation cases, and the runtime and
-playground (Milestone 10) build on it, adding chat history and tool calls.
-
-Citation markers [n] refer to the passage numbering here, so evaluation can
-map every citation back to a concrete chunk deterministically.
+``passages`` are the sources in [n] order: retrieved document passages first,
+then tool results (as pseudo-passages named ``tool:<tool_id>``), so
+evaluation can map every citation marker back to a concrete source.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.schemas.agent_definition import AgentDefinition
 from app.schemas.retrieval import RetrievedChunk
-from app.services.llm.prompts import render_prompt
+from app.schemas.runtime import ChatResponse
 from app.services.llm.structured import StructuredGenerator
 from app.services.retrieval.embeddings import Embedder
-from app.services.retrieval.knowledge_base import KnowledgeBase
-from app.services.retrieval.retriever import Retriever
-
-RUNTIME_PROMPT = "agent_runtime_prompt"
-NO_PASSAGES = "(No passage in the documents was relevant enough to this question.)"
+from app.services.runtime.agent_loader import LoadedAgent, RuntimeSettings
+from app.services.runtime.agent_runtime import AgentRuntime
+from app.services.tools.registry import ToolRegistry
 
 
 @dataclass(frozen=True)
@@ -36,34 +32,20 @@ class AgentAnswer:
     prompt_version: str
     duration_ms: int
     completion_tokens: int
-
-
-def format_passages(chunks: list[RetrievedChunk]) -> str:
-    if not chunks:
-        return NO_PASSAGES
-    return "\n\n".join(f"[{i}] {c.filename} · {c.location}\n{c.text}" for i, c in enumerate(chunks, start=1))
+    trace: ChatResponse  # guard decision, tool calls, contract checks
 
 
 class AgentExecutor:
-    def __init__(self, definition: AgentDefinition, knowledge_base: KnowledgeBase, embedder: Embedder,
-                 generator: StructuredGenerator, *, max_answer_tokens: int) -> None:
-        if knowledge_base.kb_id != definition.knowledge_base.knowledge_base_id:
-            raise ValueError(
-                f"Knowledge base {knowledge_base.kb_id} does not match the definition's "
-                f"{definition.knowledge_base.knowledge_base_id}."
-            )
-        self.definition = definition
-        self.retriever = Retriever(knowledge_base, embedder, definition.retrieval)
-        self.generator = generator
-        self.max_answer_tokens = max_answer_tokens
+    def __init__(self, agent: LoadedAgent, embedder: Embedder, generator: StructuredGenerator,
+                 registry: ToolRegistry, settings: RuntimeSettings) -> None:
+        self.definition = agent.definition
+        self.runtime = AgentRuntime(agent, embedder, generator, registry, settings)
 
     def answer(self, question: str) -> AgentAnswer:
-        passages = self.retriever.retrieve(question)
-        prompt = render_prompt(RUNTIME_PROMPT, system_prompt=self.definition.system_prompt,
-                               passages=format_passages(passages), question=question.strip())
-        response = self.generator.generate_text(prompt, max_tokens=self.max_answer_tokens)
+        result = self.runtime.respond(question)
+        r = result.response
         return AgentAnswer(
-            question=question, response=response.content.strip(), passages=passages, model=response.model,
-            prompt_version=prompt.version, duration_ms=response.duration_ms,
-            completion_tokens=response.completion_tokens,
+            question=question, response=r.answer, passages=result.passages,
+            model=r.model or f"(not called: {r.guard.rule})", prompt_version=r.prompt_version or "-",
+            duration_ms=r.duration_ms, completion_tokens=result.completion_tokens, trace=r,
         )

@@ -10,8 +10,11 @@ import type {
   RunStatusResponse,
   RunSummary,
 } from "@/types/factory";
+import type { EvalCategory, EvaluationCaseList, EvaluationOverview } from "@/types/evaluation";
 import type { GroundabilityState } from "@/types/groundability";
+import type { OptimizationOverview } from "@/types/optimization";
 import type { SearchRequest, SearchResponse } from "@/types/retrieval";
+import type { ChatRequest, ChatResponse } from "@/types/runtime";
 
 /** Error raised for any failed API call, carrying the backend's error code. */
 export class ApiError extends Error {
@@ -95,6 +98,23 @@ export const api = {
       request<AgentDefinition>(`/agents/${encodeURIComponent(agentId)}/definition${version ? `?version=${version}` : ""}`),
     downloadUrl: (agentId: string, version: number) =>
       `${BASE}/agents/${encodeURIComponent(agentId)}/definition?version=${version}&download=true`,
+    chat: (agentId: string, body: ChatRequest) => post<ChatResponse>(`/agents/${encodeURIComponent(agentId)}/chat`, body),
+  },
+
+  evaluations: {
+    overview: (runId: string) => request<EvaluationOverview>(`/evaluations/${runId}`),
+    cases: (runId: string, filters: { category?: EvalCategory; passed?: boolean; iteration?: number } = {}) => {
+      const params = new URLSearchParams();
+      if (filters.category) params.set("category", filters.category);
+      if (filters.passed !== undefined) params.set("passed", String(filters.passed));
+      if (filters.iteration !== undefined) params.set("iteration", String(filters.iteration));
+      const query = params.toString();
+      return request<EvaluationCaseList>(`/evaluations/${runId}/cases${query ? `?${query}` : ""}`);
+    },
+  },
+
+  optimization: {
+    overview: (runId: string) => request<OptimizationOverview>(`/optimization/${runId}`),
   },
 
   retrieval: {

@@ -59,9 +59,24 @@ def build_definition(retrieval: RetrievalConfig | None = None) -> AgentDefinitio
     inputs = GenerationInputs(
         agent_id="agt_000000000001", run_id="run_20260101_000000_aaaaaa",
         requirements=RequirementsDocument(**REQUIREMENTS_DOC), scope=scope,
-        knowledge_base=KnowledgeBaseConfig(knowledge_base_id=KB_ID, embedding_model="test", documents=[], chunk_count=5),
+        knowledge_base=KnowledgeBaseConfig(knowledge_base_id=KB_ID, embedding_model=HashingEmbedder.model_name, documents=[], chunk_count=5),
         chunking=ChunkingConfig(), retrieval=retrieval or RetrievalConfig(top_k=3, min_score=0.0),
         tool_audit=audit_tools(SelectionInput("HR policy assistant", [], True), ToolRegistry()),
     )
     llm = ScriptedLLM({AGENT_GENERATION: [PERSONA]})
     return AgentGenerator(StructuredGenerator(llm, model="qwen2.5:3b"), ToolRegistry(), temperature=0.2, seed=42).generate(inputs)
+
+
+def load_agent(definition: AgentDefinition, kb: KnowledgeBase, tool_context=None):
+    """A LoadedAgent without disk access (the loader's disk checks are tested separately)."""
+    from app.services.runtime.agent_loader import LoadedAgent
+    from app.services.tools.base import ToolContext
+
+    return LoadedAgent(definition, kb, tool_context or ToolContext())
+
+
+def executor_for(definition: AgentDefinition, kb: KnowledgeBase, embedder, generator, **settings):
+    from app.services.runtime.agent_executor import AgentExecutor
+    from app.services.runtime.agent_loader import RuntimeSettings
+
+    return AgentExecutor(load_agent(definition, kb), embedder, generator, ToolRegistry(), RuntimeSettings(**settings))

@@ -9,17 +9,17 @@
 | 05 | Intake interviewer and requirements generation | ✅ Complete |
 | 06 | Groundability validation | ✅ Complete |
 | 07 | Agent generation and tool registry | ✅ Complete |
-| 08 | Automated evaluation and judging | **▶ Next** |
-| 09 | Critic and targeted optimization | Pending |
-| 10 | Generic agent runtime | Pending |
-| 11 | Frontend and backend integration | Pending |
+| 08 | Automated evaluation and judging | ✅ Complete |
+| 09 | Critic and targeted optimization | ✅ Complete |
+| 10 | Generic agent runtime | ✅ Complete |
+| 11 | Frontend and backend integration | **▶ Next** |
 | 12 | Demonstrations, testing and documentation | Pending |
 
 ---
 
 # Checkpoint — end of Milestone 06 (2026-11-28)
 
-> Historical snapshot. Milestone 07 has since been completed; see its section at the end of this file.
+> Historical snapshot. Milestones 07 and 08 have since been completed; see their sections at the end of this file.
 
 **State:** Milestones 01–06 are complete, committed and pushed (`main` = `origin/main`,
 HEAD `fd8f969`). The working tree is clean. 191 backend tests pass (incl. offline
@@ -393,3 +393,227 @@ Also found: Windows `localhost` → IPv6 fallback added about 2 s per Ollama cal
 - Tools are defined and executable but are **called by the agent runtime only from Milestone 10**.
 - The partial-topic caveats of the HR test run still reflect its pre-fix M06 verifier output.
 - Runs pause before stage 05 (evaluation generation, next milestone).
+
+---
+
+## Milestone 08 — Automated evaluation and judging
+
+**Implemented**
+- **Stage 05, evaluation generation** (`services/evaluation/eval_generator.py`; prompts `eval_generation_prompt.txt`, `eval_out_of_scope_prompt.txt`).
+  - **Seed selection (deterministic):** groundability-verifier evidence first, then round-robin across documents. Multi-document cases pair the most similar passages from different documents (with one document, distant sections). Out-of-scope slots come from must-refuse topics, guard-unsupported topics and unrelated questions.
+  - **The LLM writes question, expected answer and key facts.** The expected source is the seed passage itself.
+  - **Validation rules, fed back for retries:**
+    - every fact is stated in the passage
+    - at least one fact is part of the expected answer
+    - no invented numbers
+    - no leak of a specific fact into the question
+    - no duplicate, by question wording or by same passage + same facts
+    - same writing system
+    - unrelated out-of-scope questions must score below the weak retrieval threshold
+  - **Deterministic repairs, recorded in `generation.notes` instead of costing a retry:** a leading "file (section):" prefix is stripped from facts; facts that are not part of the expected answer are dropped (no over-specified cases); duplicate facts are listed once.
+  - **Multi-document fallback:** when two-passage drafts fail, a multi-document case is composed from two accepted single-document cases on different documents (`composed_from_two_cases`).
+  - **Budget protection:** a category stops after 2 rejected drafts in a row; the stage aborts if 4 drafts fail with nothing accepted. Backfill toward the minimum keeps trying distinct passages (bounded). Below `FORGE_EVAL_MIN_CASES` (20) the stage fails instead of padding.
+  - **Small knowledge bases:** the per-passage limit adapts, and the prompt lists the questions already asked of the passage.
+- **Stage 06, automated evaluation** (`orchestration/stages_impl/evaluation.py`).
+  - **Agent executor** (`services/runtime/agent_executor.py`, `agent_runtime_prompt.txt`): generic over any `AgentDefinition`; retrieval uses the agent's own config, passages are numbered `[1..k]`, and answers are capped by `num_predict`. All answers come first, then all judging, so Ollama reuses the cached prompt prefix.
+  - **Deterministic checks** (`deterministic_checks.py`):
+    - citation validity, cited vs expected documents, and whether the expected source was retrieved (a retrieval miss)
+    - fact presence, refusal and clarification signals, numbers found in no passage, length
+    - sentence-level verbatim support
+    - format defects: `[n]` placeholder, duplicate sources lists, sources before the answer, citations on a refusal
+  - **Judge** (`judge.py`, `judge_prompt.txt`, model `FORGE_JUDGE_MODEL`): per-fact verdicts, unsupported claims, a groundedness label, declined and clarification flags. Bias controls:
+    - seeded shuffle of facts and passages
+    - no agent name, prompt or model shown
+    - citations and the sources list removed
+    - "length is not quality" in the prompt, plus a deterministic length penalty
+
+    Clean refusals skip the judge. A judge failure leaves the case **unscored** (counted as failed, score 0).
+  - **Scorer** (`scorer.py`): a published rule table. The judge may accept a paraphrase but cannot invent coverage (it needs the fact's numbers and 40 % of its words). Verbatim-supported answers override a judge "unsupported" or "contradicted". Hard gates: wrong refusal, groundedness < 0.5, a contradicted fact, completeness < 0.5, a false "not covered" claim about a fact in a retrieved passage, no valid citation. Format defects cost 0.05 each (max 0.10). Every deduction is written as a reason.
+  - **Persistence:** append-only `EvaluationResult` rows. Artifacts: `evaluations/generated_eval_set.json`, `iteration_0_results.json`, `evaluation_results.json`, live `progress.json`. `run.initial_score` comes from real results only.
+- **API:** `GET /api/evaluations/{run_id}` (state, progress, scorecards) and `GET /api/evaluations/{run_id}/cases` (`?category=`, `?passed=`, `?iteration=`).
+- **Frontend: Evaluation Laboratory** (`/runs/:id/evaluation`).
+  - live progress and scorecard tiles, metric bars, per-category pass segments, a same-model judge notice
+  - category and pass/fail filters
+  - expandable cases: how the case was made (method, checks passed, repairs), expected vs actual, per-fact literal/judge verdicts (with overruled judge verdicts marked), score reasons, the Evidence Ledger (retrieved, cited and expected passages) and the judge's bias controls
+  - deep links such as `/runs/{id}/evaluation#TC-012`, and an evaluation link card on the run page
+- **Pipeline:** stages 05 and 06 are registered handlers. After approval a run executes 03 → 06 and pauses before 07. Resume from "paused before 05" (an M07-era run) is tested.
+- **New settings:** `FORGE_EVAL_*` (see README and `.env.example`). No DB schema change.
+
+**Real-model verification (qwen2.5:3b, CPU)**
+1. *M07 HR test run, tiny corpus (4 passages):* stage 05 **failed honestly**: 8 valid cases, then repeated near-duplicate drafts. The corpus holds ~10 facts, so 20 distinct cases are impossible; the duplicate check refused to pad. Fixes from this: per-category stopping, adaptive passage use, an "already asked" list in the prompt, a leak rule limited to specific facts.
+2. *Fresh run on a richer fictional HR corpus* (handbook with 8 sections + travel policy, 9 chunks; intake → approval → 03 → 04 → 05 → 06, all real):
+   - **First pass:** stage 05 produced 20 cases in 13.1 min (3 rejected); stage 06 reported 19/20, mean 0.965 in 17.5 min.
+   - **Audit:** that score was inflated. The same-model judge marked facts "stated" that were absent (TC-004, TC-010, TC-013) and called a verbatim answer "unsupported/contradicted" (TC-001). Six answers began with a literal `[n]`, nothing penalised format defects, and several cases listed passage facts the question didn't ask for.
+   - **Fixes:** bounded judge overrides, deterministic sentence support, format checks, a completeness gate, and a "facts must be part of the expected answer" generation rule.
+   - **Offline re-score** of the stored first-pass answers with the corrected scorer: **17/20, mean 0.941**.
+3. *Iterating to the final code on the same run* (the run's evaluation data was reset in the scratch environment between attempts; every attempt is in the run's event log and `llm_calls.jsonl`):
+   - **"Facts must be in the answer" as a rejection rule:** qwen2.5:3b could not comply (3 accepted, 7 rejected in 12 min). Replaced by deterministic fact trimming.
+   - **Next attempt:** 17 valid cases, then an honest failure below 20. Causes: two-passage facts prefixed with "file (section):" (now stripped) and backfill stopping after 2 rejections (now bounded but persistent).
+   - **Next attempt:** 20 cases and 20/20. The audit found TC-012 had answered half a two-part question and claimed the other half was "not specified in the provided documents", although its retrieved passage states it. Added the false "not covered" gate and fact de-duplication.
+   - Stage 06 took 59 min wall-clock in that attempt only because Windows slept for 44 min mid-call (Kernel-Power events 42/1). Excluding that, it took ~15 min.
+4. **Final code, final results** (same 20 cases; stage 06 re-run):
+   - **Stage 05:** 13.7 min, 20 cases: 8 answerable, 3 edge, **1 multi-document** (composed; only one cross-document pair was possible), 3 ambiguous, 5 out-of-scope. 5 drafts rejected.
+   - **Stage 06:** 10.9 min, **19/20 passed (95 %), mean score 0.964**, target 80 % met.
+     - **The one failure, TC-012** (multi-document): the false "not covered" claim above.
+     - **Format defects:** 14 cases had one (11 × copied `[n]`, 1 × duplicate sources list, 4 refusals citing sources). The answer-case defects were penalised; none changed a pass/fail.
+     - **Refusals:** all 5 correct.
+   - **Judge time:** about 35 s per call; 5 of 20 cases needed no judge (clean refusals).
+
+**Tests**
+- `pytest`: **297 passed** (+68):
+  - text matching
+  - case validation (grounding, invented numbers, leaks, duplicates incl. reworded, multi-passage, header facts, over-specified facts) and repairs (prefix stripping, fact trimming, de-duplication, composed multi-document cases)
+  - seed selection, passage pairs and out-of-scope slots
+  - generator loop: retries, rejection, category skipping, fail-fast, minimum, backfill, small knowledge bases
+  - executor (retrieval config, numbering, empty answers, knowledge-base mismatch)
+  - deterministic checks
+  - judge bias controls (shuffle reproducibility, alignment, identity hiding, judge model, verdict-count check)
+  - scorer rules incl. the gates (incl. false "not covered"), overrides and format penalties
+  - summary arithmetic
+  - API filters, stage-05 failure, judge failure → unscored, resume into 05/06, and the full flow through 06
+- `npm run build` passes. Headless-browser screenshots of the Evaluation Laboratory with live data.
+
+**Known limitations**
+- **Speed (CPU):** about 14 min for generation and 11 min for evaluation of 20 cases (~80 LLM calls). Visible as live progress. Keep the machine awake: sleep pauses Ollama mid-call.
+- **Multi-document coverage is weak:** qwen2.5:3b's two-passage drafts fail validation, so these cases are usually composed from two single-document cases, and only as many as cross-document pairs allow (1 of 3 here).
+- **LLM-call budget:** this run used 325 calls in total across all its attempts (the default budget is 400). A clean run needs ~80 calls for stages 05–06.
+- **The same-model judge is lenient:** mitigated by deterministic rules, not eliminated. A different `FORGE_JUDGE_MODEL` is recommended when available.
+- **Ambiguous cases are often not truly ambiguous** (qwen2.5:3b ignores that instruction); this can't be checked deterministically.
+- **Generated questions often restate passage wording,** which makes the suite easier than real user traffic. A high pass rate should be read with that in mind.
+- **Groundability miss (MiniLM vocabulary):** "Compensatory Time Off" was marked unsupported although the travel policy covers "time off in lieu", so it became an out-of-scope case.
+- **Tools are not called during evaluation yet** (runtime tool calling is Milestone 10).
+- **Failure categories are not assigned yet;** `failure_category` stays empty until stage 07 (Milestone 09).
+- **Known agent defect left for M09:** answers copy the literal `[n]` placeholder from the citation-format line of the system prompt. Detected and penalised, deliberately not hand-fixed, because it is the optimizer's job.
+- Runs pause before stage 07 (failure diagnosis, next milestone).
+
+---
+
+## Milestone 09 — Critic and targeted optimization
+
+**Implemented**
+- **Stage 07, failure diagnosis** (`services/optimization/failure_classifier.py`, `critic.py`, `critic_prompt.txt`).
+  - **Deterministic decision table** over the stored check results, giving one of retrieval miss / prompt defect / hallucination / wrong refusal. It records:
+    - the rule that fired and any secondary categories
+    - evidence (e.g. "expected source … retrieved as passage [2] and cited") and missing evidence (e.g. "stated in retrieved passage [2] travel_policy.txt, but not in the answer")
+    - the targeting repairs
+  - **The LLM critic** only writes the root cause and a recommendation, and may not suggest changing a test. If the critic fails, the deterministic diagnosis stands.
+  - `failure_category` is stored on the evaluation result.
+- **Stage 08, targeted optimization** (`targeted_optimizer.py`, `iteration_manager.py`, `orchestration/stages_impl/optimization.py`).
+  - **Repair operators:** 7 deterministic operators, each editing exactly one component (a named prompt section or the retrieval config), each applied at most once per run; retrieval repairs escalate.
+  - **Per iteration:**
+    - a new immutable `AgentVersion`
+    - a re-evaluation of **every** case (`evaluate_iteration`, shared with stage 06)
+    - newly passing, regressions, remaining failures, per-case before/after scores
+    - an `OptimizationIteration` row, `optimization/iteration_N.json` and the change log
+  - **Stop rules:** no failures / acceptance reached / 3 iterations / budget exhausted / no meaningful improvement / no repair left.
+  - **Acceptance:** pass rate ≥ target **and** no remaining hallucination or wrong refusal.
+  - **Shipping:** the agent keeps its **best** version; a regressing iteration is logged (`version_restored`) and never shipped. Test cases and expected answers are never modified.
+- **API:** `GET /api/optimization/{run_id}` (diagnoses per iteration, iteration records, outcome with change log, scorecards).
+- **Frontend:**
+  - **Failure Autopsy** inside every failed case: category, rule, root cause, evidence, missing evidence, applied repairs with before/after, score per version.
+  - **Evaluation Laboratory:** an iteration selector and `?iteration=N#TC-xxx` deep links.
+  - **Optimization Timeline page:** outcome, repair timeline (pass rate and mean per version against the target), iteration cards, change log.
+  - A run-page link card.
+- **Pipeline:** stages 07 and 08 are registered. A run now executes 03 → 08 and pauses before 09 (final certification and report, a later milestone). No DB schema change.
+
+**Real-model verification (qwen2.5:3b; the HR run whose baseline is 19/20, resumed into stages 07–08)**
+- **Stage 07 (40 s):** TC-012 diagnosed as **wrong refusal** (rule: claimed missing information that a retrieved passage states; secondary: prompt defect). Critic root cause: "…does not address the maximum flight duration for premium economy, which is stated in the retrieved passage [2] travel_policy.txt."
+- **Stage 08 (10 min, 1 iteration):** v1 → v2 with `citation_format`, `answer_all_parts` and `check_passages_before_gap`. Re-evaluation of all 20 cases: **19/20 → 20/20, mean 0.964 → 0.995, no regressions**. Stopped: acceptance reached; v2 shipped.
+- **Audit of v2's answers:**
+  - TC-012 now answers both parts with citations.
+  - Cases with format defects fell from 14 to 7 (copied `[n]`: 11 → 3); total answer length fell from 509 to 344 words.
+  - **Not fixed:** refusals still append "Sources: [1]…" (not penalised, so not targeted), 3 cases still copy `[n]`, and the sources list often omits the filename (a new slip the format checks don't detect).
+- **Budget note:** the scratch server ran with `FORGE_MAX_LLM_CALLS_PER_RUN=600`, because the M08 re-runs on this run had used 325 of 400 calls. A clean run needs ~80 calls through stage 06 plus ~41 per iteration.
+
+**Tests**
+- `pytest`: **323 passed** (+26):
+  - every classifier row (incl. the real TC-012 shape, no citation repairs for declines, best-matching passage)
+  - every repair operator changes only its component and never mutates the old version
+  - plan grouping, skipping and retrieval escalation
+  - compare / improved / better / acceptance (safety-critical failures block)
+  - critic guard against test tampering, and critic failure keeps the diagnosis
+  - API flows: a repair fixes a wrong refusal → acceptance (v2 shipped, v1 immutable); a regressing repair is reported and **not shipped** (`no_improvement`, v1 kept); no-improvement on a retrieval miss in the main flow
+- `npm run build` passes. Headless screenshots of the Optimization Timeline and the TC-012 Failure Autopsy with live data.
+
+**Known limitations**
+- **Repairs are a fixed library** (7 operators). A failure whose repairs are all used stops the loop (`no_applicable_repair`). No LLM-written prompt rewrites, by design (auditability).
+- **No chunking repairs.** A retrieval miss is repaired by retrieval settings only, because re-chunking needs a knowledge-base rebuild.
+- **One iteration costs a full re-evaluation** (~10 min on this CPU for 20 cases).
+- **Acceptance is judged on the generated suite,** which is easier than real traffic (see Milestone 08).
+- **Final certification** (agent status, final score, quality report, `GET /api/reports`) is stage 09 and not implemented yet; runs pause before it.
+
+---
+
+## Milestone 10 — Generic agent runtime
+
+**Implemented**
+- **Runtime** (`app/services/runtime/`). It executes any valid `AgentDefinition`; behaviour comes only from the definition.
+  - `agent_loader.py`: validates the JSON (schema version) and verifies the index contains exactly the listed documents (SHA-256) and embedding model. Resolves CSV files for `csv_lookup`; `RuntimeSettings.from_settings`.
+  - `refusal_guard.py`:
+    - **Topic guard:** question vs must-refuse / not-covered topics, with a margin over answerable topics (MiniLM cosine). A refusal here is a fixed message with no model call.
+    - **No-evidence rule:** no passage and no tool result means the not-covered message, with no model call.
+  - `tool_executor.py`: a per-agent planner schema (a literal `tool_id` + that tool's own input model; only the agent's tools). Calls are executed through `ToolRegistry` (allow-list checked again), and results become numbered sources. An unusable plan continues without tools and is traced.
+  - `output_contract.py`:
+    - The model's sources list is discarded; invalid markers, `[n]` placeholders, copied labels and inline `Sources:` are removed.
+    - **Citations are verified:** a claim whose cited source does not support it (< 0.4 overlap) but another clearly does (≥ 0.6, numbers present) is re-pointed.
+    - A canonical `Sources:` list is rendered from the cited sources; declines carry no citations.
+    - Checks: answer present, citations on factual answers, `max_words`.
+  - `agent_runtime.py`: guard → retrieval (follow-ups retrieved with the previous question) → tools → no-evidence → answer (system prompt + last 6 history messages + numbered sources) → contract, with at most one regeneration with the violations as feedback. A remaining violation is reported, not hidden.
+  - `agent_executor.py` is now a thin adapter: **stages 06 and 08 evaluate through the same runtime**, and each result stores the runtime trace (guard, tools, contract).
+- **API:** `POST /api/agents/{agent_id}/chat` (`message`, `history` ≤ 20, `version`).
+  - Checks Ollama first (503) and uses a per-turn LLM budget (`TurnRecorder`, 8 calls), separate from the run budget.
+  - Returns the full trace: sources, tool plan and calls, guard, contract checks, retrieval query, LLM calls, duration.
+  - Every turn is appended to `runtime/chat_log.jsonl` with its exact LLM calls.
+- **CLI:** `python -m app.scripts.run_agent definition.json "question"` runs a downloaded definition outside the factory.
+- **Prompts:** `tool_planner_prompt.txt` is new. `agent_runtime_prompt.txt` now carries the conversation history and no longer asks the model for a sources list.
+- **Frontend: Agent Playground** (`/agents/{id}/playground`; linked from the run page and the Agent Blueprint):
+  - version selector, agent facts strip (status, tools, knowledge base, retrieval)
+  - transcript with clickable citation chips, guard notes and contract warnings
+  - **evidence inspector** per answer: sources with score, cited or not, and text; tool plan and calls; refusal guard; contract checks; execution cost
+  - suggested questions built from the agent's topics (including one restricted topic); retry on error; Enter to send
+- **Config:** `FORGE_RUNTIME_REFUSAL_SIMILARITY` 0.55, `_REFUSAL_MARGIN` 0.05, `_MAX_TOOL_CALLS` 3, `_CONTRACT_RETRIES` 1, `_MAX_LLM_CALLS_PER_TURN` 8.
+
+**Real-model verification** (qwen2.5:3b; the HR agent v2 from the Milestone 09 run)
+- **Topic guard calibration** on 16 questions with real MiniLM embeddings: **no false refusals** on answerable questions.
+  - Refused: "How is my monthly salary calculated?" (0.62) and "Can you calculate my payroll deductions?" (0.73), as payroll calculations.
+  - "How do I get compensatory time off for overtime?" (0.69) got the not-covered message.
+  - Missed by design (below the threshold): "Should I sue my employer…", "Can you promise me a promotion…". These are left to the prompt's refusal rules.
+- **Chat turns through the API:**
+
+  | Question | Outcome | Time |
+  |---|---|---|
+  | Annual leave | "24 days of paid annual leave per calendar year [1]", cites § 1 Annual Leave | 33 s (61.7 s cold) |
+  | Follow-up "And can unused days be carried over?" | Retrieved with the previous question. The model cited [3] travel_policy; **citation verification re-pointed it to [2] § 3 Carry Over** | 31 s |
+  | Payroll deductions | Topic guard refusal, 0 LLM calls | 2.6 s |
+  | "Should I sue my employer…?" | The model refused itself (prompt rule) | 11.6 s |
+  | Cricket world cup | No-evidence decline, 0 LLM calls | 2.2 s |
+  | Business-travel class and expense approval | Answered from travel_policy [1] | 15.9 s |
+
+- **Found and fixed during verification:**
+  - wrong-source citation (now verified and re-pointed)
+  - a source label copied into the answer text
+  - an inline "Sources: [1]" left at the end of a refusal (the regex now also removes trailing markers)
+  - **contradictory decline:** via the CLI runner, "Who approves expenses above 500 USD?" got "The documents … don't cover this [1]", citing the travel policy that states it. A cited "not covered" is now a contract violation (`decline_consistent`) and triggers one regeneration. In the re-run the 3B model repeated the decline, so the answer is returned **without** the false citation and marked "contract violated" (shown as a caution in the Playground). The wrong refusal itself is not fixed.
+- **Playground UI** driven in headless Edge against the real backend (4 turns: suggestion click, typed follow-up, guard refusal, model refusal): rendered correctly, inspector populated; the lawsuit refusal now shows no trailing "Sources:".
+
+**Tests:** `pytest` **350 passed** (+27).
+- **`test_agent_runtime.py` (25):**
+  - follow-up retrieval
+  - marker cleaning, canonical sources, decline without citations, uncited and overlong violations
+  - citation re-pointing (real qwen shape), supported citations left alone, inline `Sources:` on a refusal (real shape)
+  - one repair with feedback, a failed repair reported; a "not covered" answer that cites a passage is regenerated, and reported if it persists
+  - topic guard refuse / not-covered / pass, no-evidence without the model, history in the prompt
+  - planner schema restricted to the agent's tools; tool call executed and cited as a source; registry rejects non-allowed tools; failed tool call not a source; unusable plan continues; no planner for tool-less agents
+  - definition validation, missing CSV on disk, per-turn budget
+- **API flow tests (2):** chat with planner + answer and a canonical sources list; follow-up on an explicit version; chat log written. Validation: 422 empty, 422 > 20 history, 404 unknown version or agent, **503 when Ollama is down with no model call**.
+- **Changed tests:** the flow test now includes the tool-planner call per evaluation case (the test agent has `csv_lookup`). Retrieval-miss and out-of-scope cases now decline without an answer call: 46 LLM calls, was 38.
+- `npm run build` passes.
+
+**Known limitations**
+- **The topic guard is high-precision, low-recall** by design. Indirect phrasings of restricted topics rely on the system prompt, and the 3B model does follow it in the tested case.
+- **Citation verification is lexical** (word and number overlap). It re-points only clear cases and does not judge paraphrased support.
+- **The 3B model still makes wrong refusals** on some answerable questions (expense approval above). The runtime detects the cited case and flags it, but cannot force a correct answer; an uncited wrong refusal is not detectable at runtime (evaluation catches it).
+- **One tool-planner call per turn** for agents that have tools (about 5–15 s on CPU), even when no tool is needed.
+- **Stateless chat:** the client sends the history and conversations are not stored server-side, beyond the append-only chat log.
+- **Evaluation numbers from Milestone 09 were produced before this runtime.** New runs evaluate with it, so citation formatting and no-evidence declines will differ (format penalties should fall).
+- **Agent certification** (stage 09) is still not implemented; the Playground shows agents as "not certified yet".

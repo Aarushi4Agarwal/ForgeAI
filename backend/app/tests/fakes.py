@@ -129,6 +129,12 @@ EVAL_GENERATION = "evaluation designer"
 OUT_OF_SCOPE = "out-of-scope test designer"
 AGENT_RUNTIME = "## Grounding rules"  # every generated system prompt has this section
 JUDGE = "impartial grader"
+TOOL_PLANNER = "tool planner"
+
+
+def no_tool_planner(messages):
+    """Fake tool planner: document questions need no tool."""
+    return {"reason": "The question is answered from the documents.", "calls": []}
 
 _NATO = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo",
          "lima", "mike", "november", "oscar", "papa", "quebec", "romeo", "sierra", "tango", "uniform", "victor"]

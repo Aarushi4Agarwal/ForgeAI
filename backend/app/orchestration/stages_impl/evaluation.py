@@ -31,6 +31,8 @@ from app.services.ingestion.document_storage import DocumentStorage
 from app.services.retrieval.knowledge_base import KnowledgeBase, KnowledgeBaseService
 from app.services.retrieval.retriever import Retriever
 from app.services.runtime.agent_executor import AgentAnswer, AgentExecutor
+from app.services.runtime.agent_loader import AgentLoader, RuntimeSettings
+from app.services.tools.registry import ToolRegistry
 
 BASELINE_ITERATION = 0
 CATEGORY_LABELS = {
@@ -180,10 +182,10 @@ def evaluate_iteration(ctx: JobContext, iteration: int, stage: StageKey) -> Eval
     if not cases:
         raise ExecutionError("There are no evaluation cases to run (stage 05 produced none).")
     agent, definition = _agent_and_definition(ctx)
-    kb = _knowledge_base(ctx, definition)
-
-    executor = AgentExecutor(definition, kb, ctx.deps.embedder, ctx.generator(),
-                             max_answer_tokens=settings.agent_max_answer_tokens)
+    runtime_settings = RuntimeSettings.from_settings(settings)
+    loader = AgentLoader(DocumentStorage(settings.uploads_dir), settings.indexes_dir, ctx.deps.embedder, runtime_settings)
+    executor = AgentExecutor(loader.load(definition), ctx.deps.embedder, ctx.generator(), ToolRegistry(),
+                             runtime_settings)
     judge = Judge(ctx.generator(model=settings.judge_model), agent_model=settings.llm_model)
     total = len(cases)
     started = utcnow()
@@ -258,6 +260,9 @@ def evaluate_iteration(ctx: JobContext, iteration: int, stage: StageKey) -> Eval
             "score_reasons": score.reasons,
             "agent": {"model": answer.model, "prompt_version": answer.prompt_version,
                       "duration_ms": answer.duration_ms, "completion_tokens": answer.completion_tokens},
+            # What the runtime decided around the model: guard, tools, output contract.
+            "runtime": answer.trace.model_dump(mode="json", include={
+                "guard", "tool_plan", "tool_calls", "contract", "contract_satisfied", "repaired", "retrieval_query"}),
         }
         rationale = verdict.rationale if verdict else judge_error or "Not judged: short, unambiguous refusal (deterministic)."
         evaluations.add_result(EvaluationResult(

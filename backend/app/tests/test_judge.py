@@ -4,7 +4,7 @@ from datetime import timedelta
 
 import pytest
 
-from app.core.exceptions import LLMOutputError
+from app.core.exceptions import LLMOutputError, ValidationFailedError
 from app.models.base import utcnow
 from app.models.enums import EvalCategory
 from app.schemas.evaluation import CaseScore, JudgeVerdict
@@ -20,8 +20,9 @@ from app.services.evaluation.judge import Judge, JudgeInput, anonymise
 from app.services.evaluation.scorer import score_answer_case, score_refusal_case
 from app.services.evaluation.summary import ScoredCase, summarise
 from app.services.llm.structured import StructuredGenerator
-from app.services.runtime.agent_executor import NO_PASSAGES, AgentExecutor
-from app.tests.eval_fixtures import build_definition, build_kb
+from app.schemas.agent_definition import KnowledgeBaseDocumentRef
+from app.services.runtime.agent_loader import verify_knowledge_base
+from app.tests.eval_fixtures import build_definition, build_kb, executor_for
 from app.tests.fakes import AGENT_RUNTIME, JUDGE, ScriptedLLM
 
 DEFINITION = build_definition()
@@ -53,33 +54,42 @@ def test_executor_uses_the_definition_prompt_retrieval_config_and_numbered_passa
     kb, embedder = build_kb()
     definition = build_definition(RetrievalConfig(top_k=2, min_score=0.0))
     llm = ScriptedLLM({AGENT_RUNTIME: ["Shore staff get 24 days per calendar year [1].\n\nSources:\n[1] hr_policy.docx"]})
-    answer = AgentExecutor(definition, kb, embedder, StructuredGenerator(llm, model="qwen2.5:3b"),
-                           max_answer_tokens=123).answer("How many annual leave days?")
+    answer = executor_for(definition, kb, embedder, StructuredGenerator(llm, model="qwen2.5:3b"),
+                          max_answer_tokens=123).answer("How many annual leave days?")
     assert len(answer.passages) == 2  # top_k from the definition
     call = llm.calls[0]
     assert call["messages"][0].content == definition.system_prompt
     assert "[1] hr_policy.docx · " in call["messages"][1].content
     assert "QUESTION: How many annual leave days?" in call["messages"][1].content
     assert call["options"]["num_predict"] == 123 and call["json_schema"] is None
+    # the model's sources list is replaced by the canonical one
+    assert answer.response.endswith(f"Sources:\n[1] {answer.passages[0].filename} · {answer.passages[0].location}")
 
 
-def test_executor_says_when_nothing_was_retrieved_and_rejects_empty_answers():
+def test_executor_declines_without_the_model_when_nothing_was_retrieved_and_rejects_empty_answers():
     kb, embedder = build_kb()
-    definition = build_definition(RetrievalConfig(top_k=2, min_score=0.99))
-    llm = ScriptedLLM({AGENT_RUNTIME: ["", "Not covered."]})
-    executor = AgentExecutor(definition, kb, embedder, StructuredGenerator(llm, model="m"), max_answer_tokens=50)
+    llm = ScriptedLLM({AGENT_RUNTIME: [""]})
+    nothing = executor_for(build_definition(RetrievalConfig(top_k=2, min_score=0.99)), kb, embedder,
+                           StructuredGenerator(llm, model="m"), max_answer_tokens=50)
+    answer = nothing.answer("What is the pension rate?")
+    assert answer.passages == [] and llm.calls == []
+    assert answer.response == DEFINITION.refusal_policy.not_covered_message
+    assert answer.trace.guard.rule == "no_evidence"
+
+    some = executor_for(build_definition(), kb, embedder, StructuredGenerator(llm, model="m"), max_answer_tokens=50)
     with pytest.raises(LLMOutputError, match="empty"):
-        executor.answer("What is the pension rate?")
-    assert executor.answer("What is the pension rate?").passages == []
-    assert NO_PASSAGES in llm.calls[-1]["messages"][1].content
+        some.answer("How many annual leave days?")
 
 
-def test_executor_refuses_a_mismatched_knowledge_base():
-    kb, embedder = build_kb()
+def test_runtime_refuses_a_mismatched_knowledge_base():
+    kb, _ = build_kb()
     definition = build_definition()
     definition.knowledge_base.knowledge_base_id = "kb_other"
-    with pytest.raises(ValueError, match="does not match"):
-        AgentExecutor(definition, kb, embedder, StructuredGenerator(ScriptedLLM(), model="m"), max_answer_tokens=50)
+    definition.knowledge_base.documents = []
+    with pytest.raises(ValidationFailedError, match="does not contain exactly"):
+        definition.knowledge_base.documents = [KnowledgeBaseDocumentRef(document_id="doc_x", filename="x.txt",
+                                                                        sha256="0" * 64, file_type="txt")]
+        verify_knowledge_base(definition, kb)
 
 
 # --- deterministic checks --------------------------------------------------------------

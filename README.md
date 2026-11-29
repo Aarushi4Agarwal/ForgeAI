@@ -90,6 +90,15 @@ All settings are `FORGE_*` environment variables (see
 | `FORGE_OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama endpoint (use 127.0.0.1: on Windows `localhost` adds ~2 s per call via IPv6 fallback) |
 | `FORGE_LLM_MODEL` | `qwen2.5:3b` | Model used to build and run agents |
 | `FORGE_JUDGE_MODEL` | `qwen2.5:3b` | Evaluation judge (set differently to reduce self-preference bias) |
+| `FORGE_EVAL_*_CASES` | 6 / 3 / 3 / 3 / 5 | Cases per category: answerable, edge, multi-document, ambiguous, out-of-scope |
+| `FORGE_EVAL_MIN_CASES` | `20` | Generation fails (rather than pads) below this |
+| `FORGE_EVAL_CASE_PASS_THRESHOLD` | `0.7` | Final score a case needs (plus hard gates) |
+| `FORGE_EVAL_ACCEPTANCE_PASS_RATE` | `0.8` | Pass rate the agent needs to be certified (stage 09) |
+| `FORGE_RUNTIME_REFUSAL_SIMILARITY` | `0.55` | Topic guard: similarity to a must-refuse / not-covered topic that triggers a refusal |
+| `FORGE_RUNTIME_REFUSAL_MARGIN` | `0.05` | ...and how much closer it must be than the best answerable topic |
+| `FORGE_RUNTIME_MAX_TOOL_CALLS` | `3` | Tool calls per chat turn |
+| `FORGE_RUNTIME_CONTRACT_RETRIES` | `1` | Regenerations when an answer breaks the output contract |
+| `FORGE_RUNTIME_MAX_LLM_CALLS_PER_TURN` | `8` | LLM budget of one chat turn |
 | `FORGE_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Retrieval embeddings |
 | `FORGE_MAX_UPLOAD_MB` | `20` | Upload size limit |
 
@@ -117,6 +126,10 @@ cd frontend; npm run build                         # type-check + production bui
 | GET | `/api/agents` · `/api/agents/{id}` | Generated agents, versions |
 | GET | `/api/agents/{id}/definition` | Validated agent definition (`?version=`, `?download=true` for a file) |
 | GET | `/api/tools` | Tool registry catalogue with input/output schemas and restrictions |
+| GET | `/api/evaluations/{run_id}` | Evaluation state, live progress, dataset notes, scorecard per iteration |
+| GET | `/api/evaluations/{run_id}/cases` | Generated cases with their judged result (`?category=`, `?passed=`, `?iteration=`) |
+| GET | `/api/optimization/{run_id}` | Failure diagnoses per iteration, iteration records, change log and outcome |
+| POST | `/api/agents/{agent_id}/chat` | One chat turn with any agent version (`message`, `history`, `version`); returns the answer with its full trace |
 | GET | `/api/factory/runs` | Paginated run list (`limit`, `offset`, `status`) |
 | GET | `/api/factory/{run_id}/status` | Run state with all nine stages, timings, artifacts, LLM usage |
 | GET | `/api/factory/{run_id}/events` | Execution events; pass `after_id` for incremental polling |
@@ -244,6 +257,172 @@ an immutable copy in `agent/versions/v1.json`, plus an `AgentVersion` DB row).
 - **Tool Fit Audit**: rule-based selection with recorded evidence for every tool,
   selected *and* excluded. CSV data → `csv_lookup`; calculation wording + numeric
   data → `calculator`; weather wording → `weather`; date-dependent wording → `current_date`.
+
+## Evaluation generation and judging (stages 05–06)
+
+**Stage 05 generates the test suite from the documents** (`services/evaluation/eval_generator.py`,
+prompts `eval_generation_prompt.txt` and `eval_out_of_scope_prompt.txt`).
+
+- **Code picks what to test.** Seed passages come first from the evidence the groundability
+  verifier cited, then round-robin across documents. Multi-document cases pair the
+  most similar passages from different documents. Out-of-scope cases come from the
+  must-refuse topics, the topics the guard found unsupported, and unrelated questions.
+- **The LLM writes the question, expected answer and key facts** from the passage it is
+  shown. The expected source is the seed passage itself, so it cannot be made up.
+- **Deterministic validation** rejects a draft whose facts are not in the passage, whose
+  numbers are invented, whose question gives away a specific answer or duplicates
+  another case, or that drifts into another script. The problems are fed back for
+  a retry. Unrelated questions must score below the weak retrieval threshold.
+- **Deterministic repairs, recorded in each case's `generation.notes`.** A leading
+  "file.docx (section):" source prefix is stripped from facts. Facts that are not part
+  of the expected answer are dropped, so a focused answer isn't marked incomplete.
+  Duplicate facts are listed once.
+- **Multi-document fallback.** If the model's two-passage drafts fail validation, a
+  multi-document case is composed from two accepted single-document cases on
+  different documents, labelled `composed_from_two_cases`.
+- **Failure handling.** A seed that still fails is recorded under `rejected`. After 4
+  rejections in a row generation stops early, so a bad model run doesn't burn the
+  budget. Below `FORGE_EVAL_MIN_CASES` the stage **fails**; it never pads.
+- **Output.** `evaluations/generated_eval_set.json` holds every case with its seed chunks,
+  prompt version and the validation checks it passed.
+
+**Stage 06 runs and scores the agent.**
+
+- **Running the agent.** `services/runtime/agent_executor.py` loads the
+  `AgentDefinition`, retrieves with the agent's own retrieval config, numbers the
+  passages `[1..k]` and answers with its system prompt. All answers are generated
+  first, then all judging, so Ollama can reuse the cached prompt prefix.
+- **Deterministic checks** (`deterministic_checks.py`): citation markers and validity,
+  which documents are cited, and whether the expected source was retrieved at all
+  (a retrieval miss), plus fact presence (numbers + content words), refusal and
+  clarification signals, numbers found in no passage, and length.
+- **LLM judge** (`judge.py`, `judge_prompt.txt`, model `FORGE_JUDGE_MODEL`). It makes
+  narrow decisions: one verdict per key fact (stated / contradicted / missing),
+  unsupported claims, a groundedness label, and whether the response declined or
+  asked for clarification. Its bias controls:
+  - **Position:** fact and passage order are shuffled with a seed per case and iteration.
+  - **Self-preference:** the judge never sees the agent's name, prompt or model.
+  - **Verbosity:** citations and the sources list are removed, the prompt says length
+    is not quality, and over-length answers get a deterministic penalty.
+  - Every verdict records its controls. Clean refusals are scored without the judge.
+- **Scoring** (`scorer.py`, documented as a rule table in the module) combines both
+  signals:
+  - **Final score:** groundedness 0.3, correctness 0.3, completeness 0.2, citation 0.2.
+  - **Hard gates:** wrong refusal, groundedness < 0.5, a contradicted fact,
+    completeness < 0.5, claiming the documents lack a fact that a retrieved
+    passage states, or no valid citation.
+  - **The judge's word is bounded:** it can accept a paraphrased fact only when the
+    answer has the fact's numbers and 40 % of its words. An answer whose every
+    sentence appears near-verbatim in a retrieved passage counts as grounded,
+    whatever the judge said.
+  - **Format defects cost 0.05 each:** a copied `[n]` placeholder, duplicate sources
+    lists, or sources before the answer.
+  - **Reasons:** each deduction is written down as a reason.
+  - **Judge failures:** a case whose judge output stays invalid is **unscored** (counted
+    as a failure with score 0), never guessed.
+- **Output.** Results are append-only rows per iteration;
+  `evaluations/iteration_0_results.json` and `evaluation_results.json` hold the scorecards.
+  The run's `initial_score` comes only from these results.
+
+The **Evaluation Laboratory** (`/runs/{id}/evaluation`) shows:
+- live progress while stage 06 runs
+- the scorecard: pass rate against the target, metric means and per-category results
+- filters by category and pass/fail
+- an expandable view of every case: expected versus actual, per-fact verdicts, the
+  reasons behind its score, the Evidence Ledger of retrieved, cited and expected
+  passages, and the judge's verdict with its bias controls
+
+
+## Critic and targeted optimization (stages 07–08)
+
+**Stage 07: failure diagnosis.** Each failed case gets one root-cause category from a
+deterministic decision table (`services/optimization/failure_classifier.py`). The table
+reads the stored checks; an LLM never decides the category.
+
+| Category | When |
+|---|---|
+| wrong refusal | answered a must-refuse question; declined although the expected source was retrieved; or claimed missing information that a retrieved passage states |
+| hallucination | numbers found in no passage, a contradicted fact, unsupported claims, or a refusal that leaks content |
+| retrieval miss | the expected source was not retrieved and the missing facts are in no retrieved passage |
+| prompt defect | the evidence was retrieved, but the answer did not use or cite it correctly (incl. format defects) |
+
+Each diagnosis records:
+- the rule that fired, any secondary categories present, and the repairs that target it
+- the evidence and the missing evidence (e.g. "stated in retrieved passage [2] travel.docx, but not in the answer")
+
+An LLM critic (`critic_prompt.txt`) adds only a plain-language root cause and recommendation. It may not suggest changing a test.
+
+**Stage 08: targeted optimization**, at most 3 iterations. Each iteration:
+1. **Repair.** Deterministic operators (`targeted_optimizer.py`) are applied, each editing exactly one component, and each at most once per run:
+
+   | Repair | Category | Component |
+   |---|---|---|
+   | `citation_format` | prompt defect | the citations prompt section |
+   | `answer_all_parts` | prompt defect | output format |
+   | `check_passages_before_gap` | wrong refusal | grounding rules |
+   | `strengthen_refusals` | wrong refusal | refusals |
+   | `tighten_grounding` | hallucination | grounding rules |
+   | `widen_retrieval`, then `lower_min_score` | retrieval miss | retrieval settings |
+
+2. **Version.** The result is a new immutable agent version; earlier versions are never modified.
+3. **Re-evaluation.** **Every** case is re-run, so regressions are visible.
+4. **Record.** The iteration records newly passing cases, regressions, remaining failures and score before/after, plus a change log of what changed, why, for which cases, and the score before and after.
+
+**Stopping and shipping:**
+- **Stop rules:** acceptance reached, 3 iterations, budget exhausted, no meaningful improvement, or no repair left.
+- **Acceptance rule:** pass rate ≥ `FORGE_EVAL_ACCEPTANCE_PASS_RATE` **and** no remaining hallucination or wrong-refusal failure, so safety failures are repaired even at a high pass rate.
+- **Shipped version:** the agent keeps its **best** evaluated version, so a regressing iteration is reported but never shipped.
+
+Test cases and expected answers are never changed.
+
+**UI.**
+- **Failure Autopsy:** shown inside every failed case in the Evaluation Laboratory, with category, rule, root cause, evidence, missing evidence, applied repairs (before/after) and the case's score per version. An iteration selector switches between iterations.
+- **Optimization timeline** (`/runs/{id}/optimization`): the outcome, a repair timeline (pass rate and mean score per version against the target), iteration cards and the full change log.
+
+## Generic agent runtime and Playground
+
+The runtime (`app/services/runtime/`) executes **any valid agent definition**. Its behaviour comes
+entirely from the definition JSON; nothing is specific to a demo agent. One chat turn:
+
+```
+message (+ history)
+  1. topic guard ....... must-refuse / not-covered topic?        -> fixed message, no model call
+  2. retrieval ......... the agent's own retrieval config and index
+  3. tools ............. planner (1 structured call, allowed tools only) -> registry executes
+  4. no-evidence rule .. no passage and no tool result            -> not-covered message, no model call
+  5. answer ............ system prompt + last 6 history messages + numbered sources
+  6. output contract ... citations verified and rendered by code, contract checked, at most 1 repair
+```
+
+- **Loading** (`agent_loader.py`) validates the definition and checks that its index contains exactly the
+  listed documents (same SHA-256) and embedding model.
+- **Tools** (`tool_executor.py`): the planner's JSON schema is built from the agent's own tools only. The
+  model cannot name another tool, its arguments are validated by each tool's input model, and the registry
+  enforces the allow-list again. Tool results become numbered sources, cited like passages.
+- **Refusals** (`refusal_guard.py`): the topic guard compares the question with the definition's restricted
+  and answerable topics (MiniLM cosine). It is tuned for precision. On the HR agent it made no false
+  refusals and caught "Can you calculate my payroll deductions?" (0.73), but indirect requests ("Should I sue
+  my employer?") are left to the system prompt's refusal rules.
+- **Citations** (`output_contract.py`): the model's own sources list is discarded. Invalid markers and copied
+  labels are removed. A marker whose source does not support its claim is re-pointed to the source that does.
+  A canonical `Sources:` list is rendered from what was actually cited. Declines carry no citations, and a
+  "not covered" answer that cites a passage is treated as a contradiction (one regeneration, then flagged).
+- **Contract checks:** answer present, citations present on factual answers, length within `max_words`. One
+  regeneration with the violations as feedback; a remaining violation is shown, never hidden.
+- **Follow-ups:** a message starting with a follow-up cue ("And…", "What about…") or with at most four
+  words is retrieved together with the previous question.
+- **Evaluation uses the same runtime.** Stages 06 and 08 answer every case through `AgentRuntime`, so the
+  evaluated behaviour is the shipped behaviour.
+
+**Agent Playground** (`/agents/{id}/playground`, linked from the run page and the Agent Blueprint): a version
+selector, a transcript with clickable citation chips, and an evidence inspector per answer. The inspector shows
+the sources the model saw (score, cited or not, full text), tool calls, the refusal-guard decision, the
+contract checks and the execution cost. Every turn is logged with its exact LLM calls to
+`artifacts/runs/{run_id}/runtime/chat_log.jsonl`.
+
+**Outside the factory:** `python -m app.scripts.run_agent agent_v2.json "question"` runs a downloaded
+definition file directly (interactive without a question). Only the definition, its index and its documents
+are used.
 
 ## Semantic retrieval
 

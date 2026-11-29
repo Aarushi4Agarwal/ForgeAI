@@ -25,6 +25,8 @@ from app.tests.fakes import (
     QUESTIONS,
     REQUIREMENTS,
     REQUIREMENTS_DOC,
+    TOOL_PLANNER,
+    no_tool_planner,
     agent_answerer,
     critic_writer,
     eval_case_writer,
@@ -82,7 +84,8 @@ def _script(llm, intake=None, requirements=None, verdicts=None, persona=None, ev
                      GROUNDABILITY: list(verdicts if verdicts is not None else VERDICTS),
                      AGENT_GENERATION: list(persona or [PERSONA]),
                      EVAL_GENERATION: eval_writer or eval_case_writer(), OUT_OF_SCOPE: out_of_scope_writer,
-                     AGENT_RUNTIME: agent_answerer, JUDGE: judge_grader, CRITIC: critic_writer}
+                     AGENT_RUNTIME: agent_answerer, JUDGE: judge_grader, CRITIC: critic_writer,
+                     TOOL_PLANNER: no_tool_planner}
 
 
 def _start(client, documents):
@@ -175,17 +178,20 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
                      "optimization/iteration_1.json", "optimization/change_log.json", "optimization/outcome.json"]:
         assert (run_dir / relative).is_file(), relative
     llm_calls = [json.loads(line) for line in (run_dir / "logs/llm_calls.jsonl").read_text().splitlines()]
-    # 5 case drafts + 1 out-of-scope call; 7 answers; 5 judge calls (the 2 clean refusals need no judge)
+    # 5 case drafts + 1 out-of-scope call. Every case first calls the tool planner (the agent has csv_lookup).
+    # TC-003 (the retrieval miss) and the 2 out-of-scope cases retrieve nothing, so the runtime declines
+    # them without an answer call (no-evidence rule). 5 judge calls (the 2 clean refusals need no judge).
+    answering = (["tool_planner_prompt", "agent_runtime_prompt"] * 2 + ["tool_planner_prompt"]
+                 + ["tool_planner_prompt", "agent_runtime_prompt"] * 2 + ["tool_planner_prompt"] * 2)
     assert [c["prompt_name"] for c in llm_calls] == (
         ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3 + ["agent_generation_prompt"]
-        + ["eval_generation_prompt"] * 5 + ["eval_out_of_scope_prompt"] + ["agent_runtime_prompt"] * 7
-        + ["judge_prompt"] * 5
+        + ["eval_generation_prompt"] * 5 + ["eval_out_of_scope_prompt"] + answering + ["judge_prompt"] * 5
         # stage 07: critic for the 1 failure; stage 08: iteration 1 re-runs every case, then the critic again
-        + ["critic_prompt"] + ["agent_runtime_prompt"] * 7 + ["judge_prompt"] * 5 + ["critic_prompt"]
+        + ["critic_prompt"] + answering + ["judge_prompt"] * 5 + ["critic_prompt"]
     )
     assert llm_calls[0]["messages"][1]["content"].startswith("BRIEF:")
     usage = client.get(f"/api/factory/{run_id}/status").json()["usage"]
-    assert usage == {"llm_calls": 38, "prompt_tokens": 3800, "completion_tokens": 1900}
+    assert usage == {"llm_calls": 46, "prompt_tokens": 4600, "completion_tokens": 2300}
 
     events = [e["event_type"] for e in client.get(f"/api/factory/{run_id}/events").json()["items"]]
     for expected in ["run_created", "documents_attached", "stage_started", "llm_call", "interview_ready",
@@ -539,3 +545,47 @@ def test_optimization_overview_before_diagnosis(client, documents, scripted_llm)
     opt = client.get(f"/api/optimization/{run_id}").json()
     assert opt["status"] == "not_started" and opt["iterations"] == [] and opt["outcome"] is None
     assert client.get("/api/optimization/run_19990101_000000_000000").status_code == 404
+
+
+# --- Milestone 10: chat with a generated agent ---------------------------------------------
+
+
+def test_chat_runs_the_generated_agent_and_logs_the_turn(client, documents, scripted_llm, settings):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    _approve(client, run_id)
+    agent = client.get("/api/agents").json()["items"][0]
+    url = f"/api/agents/{agent['agent_id']}/chat"
+
+    body = client.post(url, json={"message": "How many days of annual leave per year?"}).json()
+    assert body["version"] == agent["current_version"] and body["guard"]["action"] == "none"
+    assert body["tool_plan"]["planned"] is True  # the agent has csv_lookup
+    assert body["llm_calls"] == 2 and body["contract_satisfied"] is True
+    assert body["answer"].endswith(next(f"[{s['n']}] {s['label']}" for s in body["sources"] if s["cited"]))
+
+    follow_up = client.post(url, json={"message": "And per month?", "version": 1, "history": [
+        {"role": "user", "content": "How many days of annual leave per year?"},
+        {"role": "assistant", "content": body["answer"]}]}).json()
+    assert follow_up["version"] == 1 and follow_up["retrieval_query"].startswith("How many days of annual leave")
+
+    log = (_run_dir(settings, run_id) / "runtime/chat_log.jsonl").read_text(encoding="utf-8").splitlines()
+    first = json.loads(log[0])
+    assert len(log) == 2 and first["message"] == "How many days of annual leave per year?"
+    assert [c["prompt_name"] for c in first["llm_calls"]] == ["tool_planner_prompt", "agent_runtime_prompt"]
+
+
+def test_chat_validates_requests_and_checks_ollama_first(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    _approve(client, run_id)
+    agent_id = client.get("/api/agents").json()["items"][0]["agent_id"]
+    url = f"/api/agents/{agent_id}/chat"
+    assert client.post(url, json={"message": "  "}).status_code == 422
+    assert client.post(url, json={"message": "Hi", "history": [{"role": "user", "content": "x"}] * 21}).status_code == 422
+    assert client.post(url, json={"message": "Hi", "version": 9}).status_code == 404
+    assert client.post("/api/agents/agt_000000000000/chat", json={"message": "Hi"}).status_code == 404
+
+    calls = len(scripted_llm.calls)
+    scripted_llm._health = OllamaHealth(reachable=False, error="refused")
+    down = client.post(url, json={"message": "How many days of annual leave?"})
+    assert down.status_code == 503 and len(scripted_llm.calls) == calls

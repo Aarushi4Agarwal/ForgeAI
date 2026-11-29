@@ -70,11 +70,11 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
   const runMatch = pathname.match(/^\/runs\/([^/]+)(\/[a-z]+)?$/);
-  const agentMatch = pathname.match(/^\/agents\/([^/]+)$/);
+  const agentMatch = pathname.match(/^\/agents\/([^/]+)(\/[a-z]+)?$/);
   const crumb = runMatch
     ? `runs / ${runMatch[1]}${runMatch[2] ? ` / ${runMatch[2].slice(1)}` : ""}`
     : agentMatch
-      ? `agents / ${agentMatch[1]}`
+      ? `agents / ${agentMatch[1]}${agentMatch[2] ? ` / ${agentMatch[2].slice(1)}` : ""}`
       : (NAV_ITEMS.find((item) => item.to === pathname)?.crumb ?? "Not found");
 
   return (

@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Bot, CheckCircle2, Loader2, PauseCircle, Radar } from "lucide-react";
+import { AlertTriangle, ArrowRight, Bot, CheckCircle2, FlaskConical, Loader2, MessageSquareText, PauseCircle, Radar, Wrench } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -205,6 +205,57 @@ export function RunPage() {
     </Link>
   ) : null;
 
+  const playgroundLink = run.agent_id ? (
+    <Link
+      to={`/agents/${run.agent_id}/playground`}
+      className="group flex items-center gap-4 border border-line bg-ivory px-5 py-4 transition-colors hover:border-ink"
+    >
+      <MessageSquareText className="size-5 shrink-0 text-steel" strokeWidth={1.5} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink">Agent Playground</p>
+        <p className="text-[12px] text-muted">Chat with the generated agent and inspect the evidence behind each answer.</p>
+      </div>
+      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  ) : null;
+
+  const evalStages = run.stages.filter((s) => s.key === "evaluation_generation" || s.key === "automated_evaluation");
+  const evalStarted = evalStages.some((s) => s.status !== "pending");
+  const evalSummary = evalStages.find((s) => s.key === "automated_evaluation" && s.summary)?.summary
+    ?? evalStages.find((s) => s.summary)?.summary
+    ?? "Generating and running the evaluation…";
+  const evaluationLink = evalStarted ? (
+    <Link
+      to={`/runs/${runId}/evaluation`}
+      className="group flex items-center gap-4 border border-line bg-ivory px-5 py-4 transition-colors hover:border-ink"
+    >
+      <FlaskConical className="size-5 shrink-0 text-steel" strokeWidth={1.5} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink">Evaluation Laboratory</p>
+        <p className="text-[12px] text-muted">{evalSummary}</p>
+      </div>
+      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  ) : null;
+
+  const optStages = run.stages.filter((s) => s.key === "failure_diagnosis" || s.key === "targeted_optimization");
+  const optimizationLink = optStages.some((s) => s.status !== "pending") ? (
+    <Link
+      to={`/runs/${runId}/optimization`}
+      className="group flex items-center gap-4 border border-line bg-ivory px-5 py-4 transition-colors hover:border-ink"
+    >
+      <Wrench className="size-5 shrink-0 text-steel" strokeWidth={1.5} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-ink">Optimization timeline</p>
+        <p className="text-[12px] text-muted">
+          {optStages.find((s) => s.key === "targeted_optimization" && s.summary)?.summary
+            ?? optStages.find((s) => s.summary)?.summary ?? "Diagnosing failures…"}
+        </p>
+      </div>
+      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  ) : null;
+
   return (
     <div>
       <PageHeader
@@ -237,10 +288,13 @@ export function RunPage() {
         </aside>
 
         <div className="min-w-0 space-y-10">
-          {(radarLink || blueprintLink) && (
+          {(radarLink || blueprintLink || evaluationLink || optimizationLink || playgroundLink) && (
             <div className="grid gap-3 xl:grid-cols-2">
               {radarLink}
               {blueprintLink}
+              {evaluationLink}
+              {optimizationLink}
+              {playgroundLink}
             </div>
           )}
           {phase}
