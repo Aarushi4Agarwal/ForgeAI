@@ -15,6 +15,7 @@ from app.services.llm.ollama_client import OllamaHealth
 from app.tests.fakes import (
     AGENT_GENERATION,
     AGENT_RUNTIME,
+    CRITIC,
     EVAL_GENERATION,
     GROUNDABILITY,
     INTAKE,
@@ -25,6 +26,7 @@ from app.tests.fakes import (
     REQUIREMENTS,
     REQUIREMENTS_DOC,
     agent_answerer,
+    critic_writer,
     eval_case_writer,
     judge_grader,
     out_of_scope_writer,
@@ -48,7 +50,8 @@ def settings(tmp_path):
     return Settings(artifacts_dir=tmp_path / "artifacts", max_llm_calls_per_run=60,
                     groundability_weak_score=0.01, groundability_strong_score=0.05,
                     eval_answerable_cases=2, eval_edge_cases=1, eval_multi_document_cases=1,
-                    eval_ambiguous_cases=1, eval_out_of_scope_cases=2, eval_min_cases=7)
+                    eval_ambiguous_cases=1, eval_out_of_scope_cases=2, eval_min_cases=7,
+                    eval_acceptance_pass_rate=1.0)  # every failure must be worked on, so stage 08 iterates
 
 
 @pytest.fixture
@@ -79,7 +82,7 @@ def _script(llm, intake=None, requirements=None, verdicts=None, persona=None, ev
                      GROUNDABILITY: list(verdicts if verdicts is not None else VERDICTS),
                      AGENT_GENERATION: list(persona or [PERSONA]),
                      EVAL_GENERATION: eval_writer or eval_case_writer(), OUT_OF_SCOPE: out_of_scope_writer,
-                     AGENT_RUNTIME: agent_answerer, JUDGE: judge_grader}
+                     AGENT_RUNTIME: agent_answerer, JUDGE: judge_grader, CRITIC: critic_writer}
 
 
 def _start(client, documents):
@@ -136,7 +139,11 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     assert _stage(body, "evaluation_generation")["summary"].startswith("7 cases (2 answerable, 1 edge case, 1 multi document")
     assert _stage(body, "automated_evaluation")["status"] == "completed"
     assert _stage(body, "automated_evaluation")["output_artifact"] == "evaluations/evaluation_results.json"
-    assert _stage(body, "failure_diagnosis")["status"] == "pending"
+    assert _stage(body, "failure_diagnosis")["status"] == "completed"
+    assert _stage(body, "failure_diagnosis")["summary"] == "1 failed case(s): 1 retrieval miss"
+    assert _stage(body, "targeted_optimization")["status"] == "completed"
+    assert _stage(body, "targeted_optimization")["summary"].startswith("1 iteration(s), stopped: no improvement; v1")
+    assert _stage(body, "final_certification")["status"] == "pending"
     assert body["active_job"] is None and body["agent_id"].startswith("agt_")
     assert body["initial_score"] is not None  # written from real results only
 
@@ -162,7 +169,10 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
                      "groundability/coverage_report.json", "groundability/grounded_scope.json",
                      "agent/agent_definition.json", "agent/system_prompt.txt", "agent/versions/v1.json",
                      "evaluations/generated_eval_set.json", "evaluations/evaluation_results.json",
-                     "evaluations/iteration_0_results.json", "evaluations/progress.json"]:
+                     "evaluations/iteration_0_results.json", "evaluations/progress.json",
+                     "evaluations/iteration_1_results.json", "agent/versions/v2.json",
+                     "optimization/diagnosis_iteration_0.json", "optimization/diagnosis_iteration_1.json",
+                     "optimization/iteration_1.json", "optimization/change_log.json", "optimization/outcome.json"]:
         assert (run_dir / relative).is_file(), relative
     llm_calls = [json.loads(line) for line in (run_dir / "logs/llm_calls.jsonl").read_text().splitlines()]
     # 5 case drafts + 1 out-of-scope call; 7 answers; 5 judge calls (the 2 clean refusals need no judge)
@@ -170,16 +180,19 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
         ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3 + ["agent_generation_prompt"]
         + ["eval_generation_prompt"] * 5 + ["eval_out_of_scope_prompt"] + ["agent_runtime_prompt"] * 7
         + ["judge_prompt"] * 5
+        # stage 07: critic for the 1 failure; stage 08: iteration 1 re-runs every case, then the critic again
+        + ["critic_prompt"] + ["agent_runtime_prompt"] * 7 + ["judge_prompt"] * 5 + ["critic_prompt"]
     )
     assert llm_calls[0]["messages"][1]["content"].startswith("BRIEF:")
     usage = client.get(f"/api/factory/{run_id}/status").json()["usage"]
-    assert usage == {"llm_calls": 24, "prompt_tokens": 2400, "completion_tokens": 1200}
+    assert usage == {"llm_calls": 38, "prompt_tokens": 3800, "completion_tokens": 1900}
 
     events = [e["event_type"] for e in client.get(f"/api/factory/{run_id}/events").json()["items"]]
     for expected in ["run_created", "documents_attached", "stage_started", "llm_call", "interview_ready",
                      "interview_answered", "requirements_drafted", "requirements_approved", "topic_assessed",
                      "tool_decision", "evaluation_plan", "case_generated", "evaluation_started", "case_answered",
-                     "case_evaluated", "evaluation_completed", "pipeline_paused"]:
+                     "case_evaluated", "evaluation_completed", "failure_diagnosed", "repair_applied",
+                     "iteration_completed", "version_restored", "optimization_completed", "pipeline_paused"]:
         assert expected in events
 
 
@@ -365,15 +378,18 @@ def test_evaluation_api_serves_overview_cases_and_filters(client, documents, scr
     assert overview["status"] == "evaluated" and overview["case_count"] == 7
     assert overview["cases_by_category"] == {"answerable": 2, "edge_case": 1, "multi_document": 1,
                                              "ambiguous": 1, "out_of_scope": 2}
-    latest = overview["latest"]
-    assert latest["iteration"] == 0 and latest["agent_version"] == 1 and latest["total"] == 7
+    # iteration 0 = baseline (stage 06); iteration 1 = after the stage-08 repair (agent v2)
+    baseline, latest = overview["iterations"]
+    assert baseline["iteration"] == 0 and baseline["agent_version"] == 1 and baseline["total"] == 7
+    assert latest["iteration"] == 1 and latest["agent_version"] == 2 and overview["latest"] == latest
     assert latest["passed"] + latest["failed"] == 7 and latest["same_model_as_agent"] is True
-    assert overview["progress"] is None and len(overview["iterations"]) == 1
+    assert overview["progress"] is None
     status = client.get(f"/api/factory/{run_id}/status").json()
-    assert status["initial_score"] == latest["mean_score"]
+    assert status["initial_score"] == baseline["mean_score"]
 
     cases = client.get(f"/api/evaluations/{run_id}/cases").json()
-    assert cases["iteration"] == 0 and cases["total"] == 7
+    assert cases["iteration"] == 1 and cases["total"] == 7  # defaults to the latest iteration
+    assert client.get(f"/api/evaluations/{run_id}/cases", params={"iteration": 0}).json()["iteration"] == 0
     first = cases["items"][0]
     assert first["case_key"] == "TC-001" and first["expected_sources"][0]["chunk_id"]
     assert first["generation"]["method"] == "llm_from_passage" and first["generation"]["validation_checks"]
@@ -388,7 +404,7 @@ def test_evaluation_api_serves_overview_cases_and_filters(client, documents, scr
     failed = client.get(f"/api/evaluations/{run_id}/cases", params={"passed": "false"}).json()
     passed = client.get(f"/api/evaluations/{run_id}/cases", params={"passed": "true"}).json()
     assert failed["total"] == latest["failed"] and passed["total"] == latest["passed"]
-    assert client.get(f"/api/evaluations/{run_id}/cases", params={"iteration": 1}).json()["items"][0]["result"] is None
+    assert client.get(f"/api/evaluations/{run_id}/cases", params={"iteration": 3}).json()["items"][0]["result"] is None
     assert client.get(f"/api/evaluations/{run_id}/cases", params={"category": "bogus"}).status_code == 422
     assert client.get("/api/evaluations/run_19990101_000000_000000").status_code == 404
 
@@ -444,3 +460,82 @@ def test_run_paused_before_stage_05_resumes_into_evaluation(client, documents, s
     assert body["agent_id"] == agent_id  # stage 04 not re-run
     assert client.get(f"/api/evaluations/{run_id}").json()["status"] == "evaluated"
     assert client.post(f"/api/factory/{run_id}/resume").status_code == 409
+
+
+# --- stages 07-08: critic-optimizer loop ------------------------------------------------
+
+
+def _gap_agent(break_second_case=False):
+    """Fake agent with a prompt defect: it wrongly says 'not covered' for TC-001 until the
+    check-before-gap repair is in its system prompt. Optionally that repair breaks TC-002."""
+    from app.services.generation.prompt_generator import NOT_COVERED_MESSAGE
+    from app.services.optimization.targeted_optimizer import CHECK_BEFORE_GAP
+
+    def answer(messages):
+        repaired = CHECK_BEFORE_GAP in messages[0].content
+        question = messages[1].content.split("QUESTION: ", 1)[1]
+        if question.startswith("Question alpha") and not repaired:
+            return NOT_COVERED_MESSAGE
+        if break_second_case and repaired and question.startswith("Question bravo"):
+            return NOT_COVERED_MESSAGE
+        return agent_answerer(messages)
+
+    return answer
+
+
+def test_optimization_repairs_a_wrong_refusal_and_reaches_acceptance(client, documents, scripted_llm, settings):
+    settings.eval_acceptance_pass_rate = 0.8
+    _script(scripted_llm)
+    scripted_llm.responses[AGENT_RUNTIME] = _gap_agent()
+    run_id = _start(client, documents).json()["id"]
+    body = _approve(client, run_id)
+    assert _stage(body, "targeted_optimization")["status"] == "completed"
+
+    opt = client.get(f"/api/optimization/{run_id}").json()
+    assert opt["status"] == "completed"
+    baseline = {d["case_key"]: d for d in opt["diagnoses"]["0"]}
+    assert baseline["TC-001"]["category"] == "wrong_refusal"
+    assert baseline["TC-001"]["explained_by"] == "critic_llm" and baseline["TC-001"]["root_cause"]
+    assert baseline["TC-003"]["category"] == "retrieval_miss"
+
+    (record,) = opt["iterations"]
+    assert record["agent_version_before"] == 1 and record["agent_version_after"] == 2
+    assert {c["repair_id"] for c in record["changes"]} == {"check_passages_before_gap", "widen_retrieval"}
+    assert record["newly_passing"] == ["TC-001"] and record["newly_failing"] == []
+    assert record["remaining_failures"] == ["TC-003"] and record["improved"] is True
+
+    outcome = opt["outcome"]
+    assert outcome["stop_reason"] == "acceptance_reached" and outcome["accepted"] is True
+    assert outcome["final_version"] == 2 and outcome["final"]["passed"] == outcome["baseline"]["passed"] + 1
+    assert all({"score_before", "score_after", "addresses", "reason"} <= set(c) for c in outcome["change_log"])
+    agent = client.get(f"/api/agents/{body['agent_id']}").json()
+    assert agent["current_version"] == 2 and [v["version"] for v in agent["versions"]] == [1, 2]
+    v1 = client.get(f"/api/agents/{body['agent_id']}/definition", params={"version": 1}).json()
+    assert "Before saying the documents do not cover" not in v1["system_prompt"]  # v1 is immutable
+    # Cases and expected answers are untouched; every iteration's result is kept.
+    cases = client.get(f"/api/evaluations/{run_id}/cases", params={"iteration": 0}).json()["items"]
+    assert len(cases) == 7 and cases[0]["result"]["failure_category"] == "wrong_refusal"
+
+
+def test_a_regressing_repair_is_reported_and_not_shipped(client, documents, scripted_llm, settings):
+    _script(scripted_llm)
+    scripted_llm.responses[AGENT_RUNTIME] = _gap_agent(break_second_case=True)
+    run_id = _start(client, documents).json()["id"]
+    body = _approve(client, run_id)
+    opt = client.get(f"/api/optimization/{run_id}").json()
+
+    (record,) = opt["iterations"]
+    assert record["newly_passing"] == ["TC-001"] and record["newly_failing"] == ["TC-002"]  # the regression is visible
+    assert record["improved"] is False
+    assert opt["outcome"]["stop_reason"] == "no_improvement" and opt["outcome"]["final_version"] == 1
+    assert client.get(f"/api/agents/{body['agent_id']}").json()["current_version"] == 1
+    events = [e["event_type"] for e in client.get(f"/api/factory/{run_id}/events", params={"limit": 200}).json()["items"]]
+    assert "version_restored" in events
+
+
+def test_optimization_overview_before_diagnosis(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    opt = client.get(f"/api/optimization/{run_id}").json()
+    assert opt["status"] == "not_started" and opt["iterations"] == [] and opt["outcome"] is None
+    assert client.get("/api/optimization/run_19990101_000000_000000").status_code == 404

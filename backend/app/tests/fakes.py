@@ -205,3 +205,14 @@ def judge_grader(messages):
     return {"facts": verdicts, "unsupported_claims": [],
             "groundedness": "fully_supported", "declined": "can't help" in response,
             "asked_clarification": False, "rationale": "Checked against the passages."}
+
+
+# --- optimization (stages 07-08) ------------------------------------------------------
+
+CRITIC = "failure critic"
+
+
+def critic_writer(messages):
+    category = messages[1].content.split("FAILURE CATEGORY: ", 1)[1].split(" (", 1)[0]
+    return {"root_cause": f"The answer failed because of a {category} shown in the evidence above.",
+            "recommended_repair": "Adjust the assistant's prompt or retrieval settings for this case."}

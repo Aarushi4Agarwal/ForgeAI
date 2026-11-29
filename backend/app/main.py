@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import agents, documents, evaluations, factory, health, retrieval
+from app.api.routes import agents, documents, evaluations, factory, health, optimization, retrieval
 from app.core.config import get_settings
 from app.core.database import init_database
 from app.core.exceptions import register_exception_handlers
@@ -65,6 +65,7 @@ def create_app() -> FastAPI:
     app.include_router(retrieval.router)
     app.include_router(agents.router)
     app.include_router(evaluations.router)
+    app.include_router(optimization.router)
     return app
 
 

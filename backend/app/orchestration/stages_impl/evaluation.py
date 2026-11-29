@@ -19,7 +19,7 @@ from app.orchestration.pipeline import StageResult
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.schemas.agent_definition import AgentDefinition
-from app.schemas.evaluation import CaseScore, EvalCase, EvaluationProgress, RejectedCase
+from app.schemas.evaluation import CaseScore, EvalCase, EvaluationProgress, EvaluationSummary, RejectedCase
 from app.schemas.groundability import CoverageReport
 from app.schemas.retrieval import RetrievalConfig
 from app.services.evaluation.deterministic_checks import is_clean_refusal, run_checks
@@ -155,10 +155,24 @@ def _unscored(reason: str) -> CaseScore:
                      reasons=[f"Unscored: {reason} Counted as failed with score 0; no score was guessed."])
 
 
-def run_automated_evaluation_stage(ctx: JobContext, *, iteration: int = BASELINE_ITERATION) -> StageResult:
+def run_automated_evaluation_stage(ctx: JobContext) -> StageResult:
+    """Stage 06: baseline evaluation (iteration 0) of the agent's current version."""
+    summary = evaluate_iteration(ctx, BASELINE_ITERATION, StageKey.AUTOMATED_EVALUATION)
+    unscored = f"; {summary.unscored} unscored" if summary.unscored else ""
+    return StageResult(
+        output_artifact=EVAL_RESULTS,
+        summary=f"{summary.passed}/{summary.total} passed ({summary.pass_rate:.0%}), mean score "
+        f"{summary.mean_score:.2f}{unscored}",
+    )
+
+
+def evaluate_iteration(ctx: JobContext, iteration: int, stage: StageKey) -> EvaluationSummary:
+    """Answer and score every case with the agent's *current* version; append results for ``iteration``.
+
+    Used by stage 06 (iteration 0) and by stage 08 after each targeted repair (1..3).
+    """
     settings = ctx.deps.settings
     run_id = ctx.run_id
-    stage = StageKey.AUTOMATED_EVALUATION
     evaluations = EvaluationRepository(ctx.session)
     if evaluations.results(run_id, iteration):
         raise ExecutionError(f"Iteration {iteration} has already been evaluated; results are append-only.")
@@ -289,9 +303,4 @@ def run_automated_evaluation_stage(ctx: JobContext, *, iteration: int = BASELINE
         stage=stage, level=EventLevel.INFO if summary.meets_acceptance else EventLevel.WARNING,
         payload=summary.model_dump(mode="json"),
     )
-    unscored = f"; {summary.unscored} unscored" if summary.unscored else ""
-    return StageResult(
-        output_artifact=EVAL_RESULTS,
-        summary=f"{summary.passed}/{summary.total} passed ({summary.pass_rate:.0%}), mean score "
-        f"{summary.mean_score:.2f}{unscored}",
-    )
+    return summary

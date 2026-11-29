@@ -43,7 +43,7 @@ from __future__ import annotations
 
 from app.models.enums import EvalCategory
 from app.schemas.evaluation import CaseScore, JudgeVerdict
-from app.services.evaluation.deterministic_checks import DeterministicReport
+from app.services.evaluation.deterministic_checks import DeterministicReport, FactCheck
 
 WEIGHTS = {"groundedness": 0.30, "correctness": 0.30, "completeness": 0.20, "citation_score": 0.20}
 GROUNDEDNESS = {"fully_supported": 1.0, "mostly_supported": 0.6, "unsupported": 0.0}
@@ -54,6 +54,12 @@ JUDGE_OVERRIDE_MIN_OVERLAP = 0.4
 UNSUPPORTED_NUMBER_CAP = 0.5
 MIN_GROUNDEDNESS = 0.5
 MIN_COMPLETENESS = 0.5
+
+
+def fact_covered(fact: FactCheck, judged: str) -> bool:
+    """Literal match, or a judge "stated" the answer's numbers and wording can back up."""
+    judge_accepts = judged == "stated" and not fact.missing_numbers and fact.word_overlap >= JUDGE_OVERRIDE_MIN_OVERLAP
+    return fact.matched or judge_accepts
 
 
 def _r(value: float) -> float:
@@ -108,9 +114,7 @@ def score_answer_case(
     literal_support = checks.fully_literally_supported
     covered = contradicted = 0
     for fact, judged in zip(checks.facts, fact_verdicts):
-        judge_accepts = (judged == "stated" and not fact.missing_numbers
-                         and fact.word_overlap >= JUDGE_OVERRIDE_MIN_OVERLAP)
-        if fact.matched or judge_accepts:
+        if fact_covered(fact, judged):
             covered += 1
         elif judged == "contradicted" and not literal_support:
             contradicted += 1

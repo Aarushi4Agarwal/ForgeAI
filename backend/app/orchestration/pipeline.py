@@ -43,12 +43,18 @@ def _handlers() -> dict[StageKey, StageHandler]:
         run_evaluation_generation_stage,
     )
     from app.orchestration.stages_impl.groundability import run_groundability_stage
+    from app.orchestration.stages_impl.optimization import (
+        run_failure_diagnosis_stage,
+        run_targeted_optimization_stage,
+    )
 
     return {
         StageKey.GROUNDABILITY_VALIDATION: run_groundability_stage,
         StageKey.AGENT_GENERATION: run_agent_generation_stage,
         StageKey.EVALUATION_GENERATION: run_evaluation_generation_stage,
         StageKey.AUTOMATED_EVALUATION: run_automated_evaluation_stage,
+        StageKey.FAILURE_DIAGNOSIS: run_failure_diagnosis_stage,
+        StageKey.TARGETED_OPTIMIZATION: run_targeted_optimization_stage,
     }
 
 

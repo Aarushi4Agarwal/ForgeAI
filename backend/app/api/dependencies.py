@@ -21,6 +21,7 @@ from app.repositories.agent_repository import AgentRepository
 from app.repositories.run_repository import RunRepository
 from app.schemas.ingestion import ChunkingConfig
 from app.services.evaluation.queries import EvaluationQueries
+from app.services.optimization.queries import OptimizationQueries
 from app.services.ingestion.document_service import DocumentService
 from app.services.ingestion.document_storage import DocumentStorage
 from app.services.llm.ollama_client import OllamaClient
@@ -129,6 +130,14 @@ def get_evaluation_queries(session: DbSession, artifacts: ArtifactManagerDep) ->
 
 
 EvaluationQueriesDep = Annotated[EvaluationQueries, Depends(get_evaluation_queries)]
+
+
+def get_optimization_queries(session: DbSession, artifacts: ArtifactManagerDep) -> OptimizationQueries:
+    session.expire_all()
+    return OptimizationQueries(session, artifacts)
+
+
+OptimizationQueriesDep = Annotated[OptimizationQueries, Depends(get_optimization_queries)]
 SearchServiceDep = Annotated[SearchService, Depends(get_search_service)]
 StateManagerDep = Annotated[RunStateManager, Depends(get_state_manager)]
 
