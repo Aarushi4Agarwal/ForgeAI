@@ -43,6 +43,10 @@ GROUNDED_SCOPE = "groundability/grounded_scope.json"
 AGENT_DEFINITION = "agent/agent_definition.json"  # always the current version
 AGENT_SYSTEM_PROMPT = "agent/system_prompt.txt"
 AGENT_VERSION_TEMPLATE = "agent/versions/v{version}.json"  # immutable history
+EVAL_SET = "evaluations/generated_eval_set.json"
+EVAL_RESULTS = "evaluations/evaluation_results.json"  # summaries of every iteration
+EVAL_ITERATION_TEMPLATE = "evaluations/iteration_{iteration}_results.json"  # immutable per iteration
+EVAL_PROGRESS = "evaluations/progress.json"  # live progress of the running evaluation
 
 # --- job names (stored in run.active_job) --------------------------------------
 JOB_INTAKE = "intake"
@@ -78,11 +82,12 @@ class JobContext:
     stage: StageKey | None = None
     extra: dict = field(default_factory=dict)
 
-    def generator(self) -> StructuredGenerator:
+    def generator(self, model: str | None = None) -> StructuredGenerator:
+        """Run-scoped generator; ``model`` overrides the agent model (e.g. the judge model)."""
         s = self.deps.settings
         recorder = RunCallRecorder(self.state, self.run_id, stage=self.stage, max_calls=s.max_llm_calls_per_run)
         return StructuredGenerator(
-            self.deps.llm, model=s.llm_model, recorder=recorder, temperature=s.llm_temperature,
+            self.deps.llm, model=model or s.llm_model, recorder=recorder, temperature=s.llm_temperature,
             seed=s.llm_seed, num_ctx=s.llm_num_ctx, max_retries=s.llm_max_retries,
         )
 

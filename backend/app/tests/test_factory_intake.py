@@ -12,7 +12,23 @@ import pytest
 from app.core.config import Settings, get_settings
 from app.main import app
 from app.services.llm.ollama_client import OllamaHealth
-from app.tests.fakes import AGENT_GENERATION, GROUNDABILITY, INTAKE, PERSONA, QUESTIONS, REQUIREMENTS, REQUIREMENTS_DOC
+from app.tests.fakes import (
+    AGENT_GENERATION,
+    AGENT_RUNTIME,
+    EVAL_GENERATION,
+    GROUNDABILITY,
+    INTAKE,
+    JUDGE,
+    OUT_OF_SCOPE,
+    PERSONA,
+    QUESTIONS,
+    REQUIREMENTS,
+    REQUIREMENTS_DOC,
+    agent_answerer,
+    eval_case_writer,
+    judge_grader,
+    out_of_scope_writer,
+)
 from app.tests.sample_files import CATALOGUE_CSV, make_pdf
 
 BRIEF = ("Build an assistant that answers HR policy questions for shore staff, explains leave policies "
@@ -28,8 +44,11 @@ ANSWERS = {"answers": [
 def settings(tmp_path):
     # Low thresholds: hashed test embeddings score lower than real ones, and we
     # want every topic to reach the (scripted) verifier.
-    return Settings(artifacts_dir=tmp_path / "artifacts", max_llm_calls_per_run=20,
-                    groundability_weak_score=0.01, groundability_strong_score=0.05)
+    # A small evaluation set keeps the flow fast; production requires >= 20 cases.
+    return Settings(artifacts_dir=tmp_path / "artifacts", max_llm_calls_per_run=60,
+                    groundability_weak_score=0.01, groundability_strong_score=0.05,
+                    eval_answerable_cases=2, eval_edge_cases=1, eval_multi_document_cases=1,
+                    eval_ambiguous_cases=1, eval_out_of_scope_cases=2, eval_min_cases=7)
 
 
 @pytest.fixture
@@ -55,10 +74,12 @@ VERDICTS = [  # one per must-answer topic in REQUIREMENTS_DOC
 ]
 
 
-def _script(llm, intake=None, requirements=None, verdicts=None, persona=None):
+def _script(llm, intake=None, requirements=None, verdicts=None, persona=None, eval_writer=None):
     llm.responses = {INTAKE: list(intake or [QUESTIONS]), REQUIREMENTS: list(requirements or [REQUIREMENTS_DOC]),
                      GROUNDABILITY: list(verdicts if verdicts is not None else VERDICTS),
-                     AGENT_GENERATION: list(persona or [PERSONA])}
+                     AGENT_GENERATION: list(persona or [PERSONA]),
+                     EVAL_GENERATION: eval_writer or eval_case_writer(), OUT_OF_SCOPE: out_of_scope_writer,
+                     AGENT_RUNTIME: agent_answerer, JUDGE: judge_grader}
 
 
 def _start(client, documents):
@@ -106,13 +127,18 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
     assert body["status"] == "running"
     assert _stage(body, "requirements_analysis")["status"] == "completed"
     assert _stage(body, "requirements_analysis")["output_artifact"] == "requirements/requirements.json"
-    # 4. approval starts the pipeline: stages 03 and 04 run, then it pauses at 05
+    # 4. approval starts the pipeline: stages 03-06 run, then it pauses before 07
     assert _stage(body, "groundability_validation")["status"] == "completed"
     assert _stage(body, "groundability_validation")["summary"].startswith("1 supported, 1 partial, 1 unsupported")
     assert _stage(body, "agent_generation")["status"] == "completed"
     assert _stage(body, "agent_generation")["output_artifact"] == "agent/agent_definition.json"
-    assert _stage(body, "evaluation_generation")["status"] == "pending"
+    assert _stage(body, "evaluation_generation")["status"] == "completed"
+    assert _stage(body, "evaluation_generation")["summary"].startswith("7 cases (2 answerable, 1 edge case, 1 multi document")
+    assert _stage(body, "automated_evaluation")["status"] == "completed"
+    assert _stage(body, "automated_evaluation")["output_artifact"] == "evaluations/evaluation_results.json"
+    assert _stage(body, "failure_diagnosis")["status"] == "pending"
     assert body["active_job"] is None and body["agent_id"].startswith("agt_")
+    assert body["initial_score"] is not None  # written from real results only
 
     ground = client.get(f"/api/factory/{run_id}/groundability").json()
     assert ground["status"] == "ready"
@@ -134,18 +160,26 @@ def test_full_intake_flow(client, documents, scripted_llm, settings):
                      "requirements/interview.json", "requirements/requirements_draft.json",
                      "requirements/requirements.json", "requirements/approval.json",
                      "groundability/coverage_report.json", "groundability/grounded_scope.json",
-                     "agent/agent_definition.json", "agent/system_prompt.txt", "agent/versions/v1.json"]:
+                     "agent/agent_definition.json", "agent/system_prompt.txt", "agent/versions/v1.json",
+                     "evaluations/generated_eval_set.json", "evaluations/evaluation_results.json",
+                     "evaluations/iteration_0_results.json", "evaluations/progress.json"]:
         assert (run_dir / relative).is_file(), relative
     llm_calls = [json.loads(line) for line in (run_dir / "logs/llm_calls.jsonl").read_text().splitlines()]
-    assert [c["prompt_name"] for c in llm_calls] == ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3 + ["agent_generation_prompt"]
+    # 5 case drafts + 1 out-of-scope call; 7 answers; 5 judge calls (the 2 clean refusals need no judge)
+    assert [c["prompt_name"] for c in llm_calls] == (
+        ["intake_prompt", "requirements_prompt"] + ["groundability_prompt"] * 3 + ["agent_generation_prompt"]
+        + ["eval_generation_prompt"] * 5 + ["eval_out_of_scope_prompt"] + ["agent_runtime_prompt"] * 7
+        + ["judge_prompt"] * 5
+    )
     assert llm_calls[0]["messages"][1]["content"].startswith("BRIEF:")
     usage = client.get(f"/api/factory/{run_id}/status").json()["usage"]
-    assert usage == {"llm_calls": 6, "prompt_tokens": 600, "completion_tokens": 300}
+    assert usage == {"llm_calls": 24, "prompt_tokens": 2400, "completion_tokens": 1200}
 
     events = [e["event_type"] for e in client.get(f"/api/factory/{run_id}/events").json()["items"]]
     for expected in ["run_created", "documents_attached", "stage_started", "llm_call", "interview_ready",
                      "interview_answered", "requirements_drafted", "requirements_approved", "topic_assessed",
-                     "tool_decision", "pipeline_paused"]:
+                     "tool_decision", "evaluation_plan", "case_generated", "evaluation_started", "case_answered",
+                     "case_evaluated", "evaluation_completed", "pipeline_paused"]:
         assert expected in events
 
 
@@ -251,7 +285,7 @@ def test_resume_requires_an_implemented_pending_stage(client, documents, scripte
     _script(scripted_llm)
     run_id = _start(client, documents).json()["id"]
     _approve(client, run_id)
-    # Paused before stage 05, which has no handler yet: nothing to resume.
+    # Paused before stage 07, which has no handler yet: nothing to resume.
     assert client.post(f"/api/factory/{run_id}/resume").status_code == 409
 
 
@@ -275,7 +309,8 @@ def test_run_paused_before_stage_04_resumes_into_agent_generation(client, docume
     assert _stage(body, "agent_generation")["status"] == "completed"
     assert _stage(body, "groundability_validation")["status"] == "completed"  # not re-run
     assert body["agent_id"].startswith("agt_") and body["active_job"] is None
-    assert client.post(f"/api/factory/{run_id}/resume").status_code == 409  # now paused before 05
+    assert _stage(body, "automated_evaluation")["status"] == "completed"  # 05 and 06 follow 04
+    assert client.post(f"/api/factory/{run_id}/resume").status_code == 409  # now paused before 07
 
 
 def test_agent_generation_failure_fails_stage_04_visibly(client, documents, scripted_llm):
@@ -315,3 +350,97 @@ def test_interrupted_jobs_are_failed_on_startup(client, documents, scripted_llm,
     body = client.get(f"/api/factory/{run_id}/status").json()
     assert body["status"] == "failed" and body["active_job"] is None
     assert "server stopped" in _stage(body, "requirements_analysis")["error_message"]
+
+
+# --- stages 05-06: evaluation -----------------------------------------------------------
+
+
+def test_evaluation_api_serves_overview_cases_and_filters(client, documents, scripted_llm):
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    assert client.get(f"/api/evaluations/{run_id}").json()["status"] == "not_started"
+    _approve(client, run_id)
+
+    overview = client.get(f"/api/evaluations/{run_id}").json()
+    assert overview["status"] == "evaluated" and overview["case_count"] == 7
+    assert overview["cases_by_category"] == {"answerable": 2, "edge_case": 1, "multi_document": 1,
+                                             "ambiguous": 1, "out_of_scope": 2}
+    latest = overview["latest"]
+    assert latest["iteration"] == 0 and latest["agent_version"] == 1 and latest["total"] == 7
+    assert latest["passed"] + latest["failed"] == 7 and latest["same_model_as_agent"] is True
+    assert overview["progress"] is None and len(overview["iterations"]) == 1
+    status = client.get(f"/api/factory/{run_id}/status").json()
+    assert status["initial_score"] == latest["mean_score"]
+
+    cases = client.get(f"/api/evaluations/{run_id}/cases").json()
+    assert cases["iteration"] == 0 and cases["total"] == 7
+    first = cases["items"][0]
+    assert first["case_key"] == "TC-001" and first["expected_sources"][0]["chunk_id"]
+    assert first["generation"]["method"] == "llm_from_passage" and first["generation"]["validation_checks"]
+    result = first["result"]
+    assert result["retrieved_evidence"] and {"cited", "expected", "text"} <= set(result["retrieved_evidence"][0])
+    assert result["deterministic_checks"]["judge"]["bias_controls"]["agent_identity_hidden"] is True
+    assert result["deterministic_checks"]["score_reasons"]
+
+    refusals = client.get(f"/api/evaluations/{run_id}/cases", params={"category": "out_of_scope"}).json()["items"]
+    assert len(refusals) == 2 and all(c["should_refuse"] and c["result"]["passed"] for c in refusals)
+    assert refusals[0]["result"]["judge_rationale"].startswith("Not judged")
+    failed = client.get(f"/api/evaluations/{run_id}/cases", params={"passed": "false"}).json()
+    passed = client.get(f"/api/evaluations/{run_id}/cases", params={"passed": "true"}).json()
+    assert failed["total"] == latest["failed"] and passed["total"] == latest["passed"]
+    assert client.get(f"/api/evaluations/{run_id}/cases", params={"iteration": 1}).json()["items"][0]["result"] is None
+    assert client.get(f"/api/evaluations/{run_id}/cases", params={"category": "bogus"}).status_code == 422
+    assert client.get("/api/evaluations/run_19990101_000000_000000").status_code == 404
+
+
+def test_evaluation_generation_failure_fails_stage_05_visibly(client, documents, scripted_llm):
+    junk = {"question": "What is the pension rate?", "expected_answer": "It is 9 percent.", "expected_facts": ["9 percent"]}
+    _script(scripted_llm, eval_writer=lambda messages: junk)
+    run_id = _start(client, documents).json()["id"]
+    body = _approve(client, run_id)
+    assert body["status"] == "failed"
+    stage = _stage(body, "evaluation_generation")
+    assert stage["status"] == "failed" and "produced no valid case" in stage["error_message"]
+    overview = client.get(f"/api/evaluations/{run_id}").json()
+    assert overview["status"] == "failed" and overview["case_count"] == 0
+    assert body["initial_score"] is None  # no score without results
+
+
+def test_judge_failure_marks_the_case_unscored_instead_of_guessing(client, documents, scripted_llm):
+    _script(scripted_llm)
+    scripted_llm.responses[JUDGE] = lambda messages: "not json"
+    run_id = _start(client, documents).json()["id"]
+    body = _approve(client, run_id)
+    assert _stage(body, "automated_evaluation")["status"] == "completed"
+    latest = client.get(f"/api/evaluations/{run_id}").json()["latest"]
+    assert latest["unscored"] == 5 and latest["passed"] == 2  # only the two clean refusals needed no judge
+    unscored = client.get(f"/api/evaluations/{run_id}/cases", params={"category": "answerable"}).json()["items"][0]
+    assert unscored["result"]["final_score"] == 0.0 and unscored["result"]["deterministic_checks"]["unscored"]
+    assert "Unscored" in unscored["result"]["deterministic_checks"]["score_reasons"][0]
+
+
+def test_run_paused_before_stage_05_resumes_into_evaluation(client, documents, scripted_llm, monkeypatch):
+    """A run created by the Milestone 07 build (no stage 05/06 handlers) continues after an upgrade."""
+    import app.orchestration.pipeline as pipeline
+    from app.models.enums import StageKey
+
+    real_handlers = pipeline._handlers
+    monkeypatch.setattr(pipeline, "_handlers", lambda: {
+        k: v for k, v in real_handlers().items()
+        if k not in (StageKey.EVALUATION_GENERATION, StageKey.AUTOMATED_EVALUATION)})
+    _script(scripted_llm)
+    run_id = _start(client, documents).json()["id"]
+    paused = _approve(client, run_id)
+    assert _stage(paused, "agent_generation")["status"] == "completed"
+    assert _stage(paused, "evaluation_generation")["status"] == "pending"
+    agent_id = paused["agent_id"]
+
+    monkeypatch.setattr(pipeline, "_handlers", real_handlers)
+    resumed = client.post(f"/api/factory/{run_id}/resume")
+    assert resumed.status_code == 202
+    body = resumed.json()
+    assert _stage(body, "evaluation_generation")["status"] == "completed"
+    assert _stage(body, "automated_evaluation")["status"] == "completed"
+    assert body["agent_id"] == agent_id  # stage 04 not re-run
+    assert client.get(f"/api/evaluations/{run_id}").json()["status"] == "evaluated"
+    assert client.post(f"/api/factory/{run_id}/resume").status_code == 409

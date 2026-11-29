@@ -38,11 +38,17 @@ StageHandler = Callable[[JobContext], StageResult]
 def _handlers() -> dict[StageKey, StageHandler]:
     # Imported lazily so stage modules can import orchestration helpers freely.
     from app.orchestration.stages_impl.agent_generation import run_agent_generation_stage
+    from app.orchestration.stages_impl.evaluation import (
+        run_automated_evaluation_stage,
+        run_evaluation_generation_stage,
+    )
     from app.orchestration.stages_impl.groundability import run_groundability_stage
 
     return {
         StageKey.GROUNDABILITY_VALIDATION: run_groundability_stage,
         StageKey.AGENT_GENERATION: run_agent_generation_stage,
+        StageKey.EVALUATION_GENERATION: run_evaluation_generation_stage,
+        StageKey.AUTOMATED_EVALUATION: run_automated_evaluation_stage,
     }
 
 

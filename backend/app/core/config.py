@@ -67,6 +67,20 @@ class Settings(BaseSettings):
     groundability_top_k: int = 5
     groundability_evidence_for_verifier: int = 3
 
+    # --- Evaluation (stages 05-06) -------------------------------------------
+    # Cases per category. The defaults sum to 20, the minimum the factory
+    # requires (``eval_min_cases``); generation stops with an error below it.
+    eval_answerable_cases: int = 6
+    eval_edge_cases: int = 3
+    eval_multi_document_cases: int = 3
+    eval_ambiguous_cases: int = 3
+    eval_out_of_scope_cases: int = 5
+    eval_min_cases: int = 20
+    eval_case_pass_threshold: float = 0.7  # final score a case needs to pass
+    eval_acceptance_pass_rate: float = 0.8  # share of passing cases for certification (stage 09)
+    agent_max_answer_tokens: int = 400  # hard cap on generated answer length
+    judge_max_tokens: int = 300
+
     # --- Tools (agent runtime) ----------------------------------------------
     tool_timezone: str = "UTC"  # IANA name used by the current_date tool
     tool_http_timeout_seconds: float = 10.0

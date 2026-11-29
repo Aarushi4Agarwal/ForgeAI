@@ -20,6 +20,7 @@ from app.orchestration.state_manager import RunStateManager
 from app.repositories.agent_repository import AgentRepository
 from app.repositories.run_repository import RunRepository
 from app.schemas.ingestion import ChunkingConfig
+from app.services.evaluation.queries import EvaluationQueries
 from app.services.ingestion.document_service import DocumentService
 from app.services.ingestion.document_storage import DocumentStorage
 from app.services.llm.ollama_client import OllamaClient
@@ -122,6 +123,12 @@ def get_state_manager(session: DbSession, artifacts: ArtifactManagerDep) -> RunS
     return RunStateManager(session, artifacts)
 
 
+def get_evaluation_queries(session: DbSession, artifacts: ArtifactManagerDep) -> EvaluationQueries:
+    session.expire_all()  # results are committed by the background job's own session
+    return EvaluationQueries(session, artifacts)
+
+
+EvaluationQueriesDep = Annotated[EvaluationQueries, Depends(get_evaluation_queries)]
 SearchServiceDep = Annotated[SearchService, Depends(get_search_service)]
 StateManagerDep = Annotated[RunStateManager, Depends(get_state_manager)]
 

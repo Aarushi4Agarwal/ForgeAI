@@ -27,7 +27,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.core.exceptions import LLMOutputError
 from app.services.llm.prompts import RenderedPrompt
-from app.services.llm.types import ChatMessage, LLMClient
+from app.services.llm.types import ChatMessage, LLMClient, LLMResponse
 
 T = TypeVar("T", bound=BaseModel)
 MAX_ERRORS_FED_BACK = 5
@@ -166,3 +166,25 @@ class StructuredGenerator:
             f"The model returned invalid '{prompt.name}' output {self.max_retries + 1} times.",
             details={"prompt": prompt.name, "last_errors": last_error},
         )
+
+    def generate_text(self, prompt: RenderedPrompt, *, max_tokens: int) -> LLMResponse:
+        """Free-text generation (agent answers), with the same budget and logging.
+
+        ``max_tokens`` maps to Ollama's ``num_predict`` so a rambling answer
+        cannot stall the run. An empty answer is an error, never a silent pass.
+        """
+        messages = [ChatMessage(role="system", content=prompt.system), ChatMessage(role="user", content=prompt.user)]
+        self.recorder.before_call()
+        response = self.client.chat(messages, model=self.model, options={**self.options, "num_predict": max_tokens})
+        error = None if response.content.strip() else "empty response"
+        self.recorder.record(
+            LLMCallRecord(
+                ts=datetime.now(timezone.utc), prompt_name=prompt.name, prompt_version=prompt.version,
+                model=response.model, attempt=1, ok=error is None, error=error,
+                duration_ms=response.duration_ms, prompt_tokens=response.prompt_tokens,
+                completion_tokens=response.completion_tokens, messages=list(messages), raw_response=response.content,
+            )
+        )
+        if error:
+            raise LLMOutputError(f"The model returned an empty '{prompt.name}' response.", details={"prompt": prompt.name})
+        return response
