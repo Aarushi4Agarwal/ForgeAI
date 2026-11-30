@@ -44,6 +44,7 @@ class CsvLookupOutput(BaseModel):
     total_matches: int
     rows: list[CsvRow]
     truncated: bool
+    note: str | None = None  # e.g. the column filter was dropped because it matched nothing
 
 
 def load_csv(path: Path) -> pd.DataFrame:
@@ -74,21 +75,36 @@ class CsvLookupTool(Tool):
             )
 
         needle = arguments.query.casefold()
-        matches: list[CsvRow] = []
-        for source in sources:
-            frame = load_csv(source.path)
+        frames = [(source, load_csv(source.path)) for source in sources]
+        for source, frame in frames:
             if arguments.column is not None and arguments.column not in frame.columns:
                 raise ToolError(f"Column '{arguments.column}' not in {source.filename}. Columns: {', '.join(frame.columns)}.")
-            columns = [arguments.column] if arguments.column else list(frame.columns)
-            for index, record in frame.iterrows():
-                cells = [str(record[c]).strip().casefold() for c in columns]
-                hit = any(c == needle for c in cells) if arguments.match == "equals" else any(needle in c for c in cells)
-                if hit:
-                    matches.append(CsvRow(filename=source.filename, row=int(index) + 1, values={k: str(v) for k, v in record.items()}))
+
+        def search(column: str | None) -> list[CsvRow]:
+            found = []
+            for source, frame in frames:
+                columns = [column] if column else list(frame.columns)
+                for index, record in frame.iterrows():
+                    cells = [str(record[c]).strip().casefold() for c in columns]
+                    hit = any(c == needle for c in cells) if arguments.match == "equals" else any(needle in c for c in cells)
+                    if hit:
+                        found.append(CsvRow(filename=source.filename, row=int(index) + 1,
+                                            values={k: str(v) for k, v in record.items()}))
+            return found
+
+        matches, note = search(arguments.column), None
+        # Small models often pass the column they want to *read* ("criticality") instead of the one to
+        # *search* (the part number lives in "part_number"). Rather than report "no match", search every
+        # column and say so, so the agent never treats a wrong filter as "the part does not exist".
+        if not matches and arguments.column is not None:
+            matches = search(None)
+            note = (f"No row has '{arguments.query}' in column '{arguments.column}'; searched all columns instead "
+                    f"({len(matches)} match{'es' if len(matches) != 1 else ''}).")
 
         return CsvLookupOutput(
             query=arguments.query,
             total_matches=len(matches),
             rows=matches[: arguments.max_rows],
             truncated=len(matches) > arguments.max_rows,
+            note=note,
         )

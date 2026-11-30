@@ -148,3 +148,29 @@ def test_unsupported_topics_leave_the_answerable_scope_and_become_restrictions()
     assert "Benefits" not in scope.answerable_topics
     assert any("do not cover 'Benefits'" in r for r in scope.restrictions)
     assert scope.restrictions[0] == REQUIREMENTS_DOC["groundability_constraints"][0]  # requester rules kept first
+
+
+# --- Milestone 12: table rule (CSV columns) ------------------------------------------------
+
+
+def test_topics_naming_a_csv_column_match_it_and_others_do_not():
+    from app.schemas.ingestion import Chunk
+    from app.services.groundability.table_columns import match_column, table_columns
+
+    rows = ("part_number: ND-FI-4410; supplier: Baltic Marine Supply AS; unit_price_usd: 412.50; lead_time_days: 21; "
+            "min_order_qty: 4; criticality: critical; oem: yes; equipment: Main engine")
+    columns = table_columns([Chunk(chunk_id="doc_0123456789ab:0000", document_id="doc_0123456789ab", index=0,
+                                   filename="parts.csv", text=f"{rows}\n{rows}", kind="row", row_start=1, row_end=2)])
+    assert columns[("parts.csv", "lead_time_days")] == 2
+    expected = {  # topics phrased by the requirements model in the real ship-spares demo
+        "Lead times in days": "lead_time_days", "Unit prices in USD": "unit_price_usd",
+        "Minimum order quantities": "min_order_qty", "Criticality levels": "criticality", "OEM status": "oem",
+        "Supplier names": "supplier", "Part numbers": "part_number",
+        "Price": "unit_price_usd", "Lead time": "lead_time_days", "Criticality": "criticality",
+    }
+    for topic, column in expected.items():
+        match = match_column(topic, columns)
+        assert match is not None and match.column == column, topic
+    for topic in ["Equipment maintenance intervals", "Catalogue specifications", "Supplier lead times and warranty",
+                  "Approval thresholds", "USD", "Days", "Price comparison between suppliers"]:
+        assert match_column(topic, columns) is None, topic

@@ -1,0 +1,33 @@
+{
+  "iteration": 1,
+  "diagnoses": [
+    {
+      "case_key": "TC-001",
+      "iteration": 1,
+      "question": "Can staff on probation carry over unused annual leave?",
+      "category": "wrong_refusal",
+      "secondary": [
+        "hallucination",
+        "prompt_defect"
+      ],
+      "decided_by": "declined although the expected source was retrieved",
+      "evidence": [
+        "Expected source hr_handbook.docx (§ 3. Carry Over) was retrieved as passage [1] (score 0.69) and cited.",
+        "The answer declines or reports missing information (cue: don't cover).",
+        "Format defects: cites sources on a refusal."
+      ],
+      "missing_evidence": [
+        "'Staff on probation may not carry over leave.': stated in retrieved passage [1] hr_handbook.docx, but not in the answer."
+      ],
+      "repairs": [
+        "check_passages_before_gap",
+        "tighten_grounding",
+        "citation_format"
+      ],
+      "root_cause": "The assistant provided a refusal without addressing the question and did not cite the relevant information from the retrieved passage. The answer did not mention the specific rule about staff on probation not being able to carry over leave, which is stated in the retrieved passage.",
+      "recommended_repair": "Ensure the assistant includes the relevant information from the retrieved passage [1] in the answer, such as 'Staff on probation may not carry over leave.'",
+      "explained_by": "critic_llm",
+      "critic_error": null
+    }
+  ]
+}

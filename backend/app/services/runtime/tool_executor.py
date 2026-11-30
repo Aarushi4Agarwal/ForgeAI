@@ -23,7 +23,7 @@ whole answer, and no tool result is ever invented.
 from __future__ import annotations
 
 import json
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import BaseModel, Field, create_model
 
@@ -32,22 +32,47 @@ from app.schemas.runtime import ChatTurn, ToolCallTrace, ToolPlanTrace
 from app.services.llm.prompts import render_prompt
 from app.services.llm.structured import StructuredGenerator
 from app.services.tools.base import ToolContext
-from app.services.tools.csv_lookup import load_csv
+from app.services.tools.csv_lookup import CsvLookupInput, load_csv
 from app.services.tools.registry import ToolRegistry
 
 PLANNER_PROMPT = "tool_planner_prompt"
 MAX_RESULT_CHARS = 1500  # a tool result is given to the model as a source; keep it bounded
 
 
-def plan_schema(registry: ToolRegistry, allowed: list[str], max_calls: int) -> type[BaseModel]:
+def csv_input_model(context: ToolContext) -> type[BaseModel]:
+    """``CsvLookupInput`` whose ``column`` and ``filename`` can only name the agent's real CSV columns/files.
+
+    In the ship-spares demo the planner invented columns ('unit_price_usd, criticality',
+    'max_order_amount'), so 6 lookups failed. With these literals in the JSON schema,
+    constrained decoding cannot produce a column that does not exist.
+    """
+    columns: list[str] = []
+    for source in context.csv_sources:
+        try:
+            columns += [c for c in load_csv(source.path).columns if c not in columns]
+        except Exception:  # unreadable CSV: keep the free-text field, the tool reports the error
+            return CsvLookupInput
+    files = [s.filename for s in context.csv_sources]
+    if not columns or not files:
+        return CsvLookupInput
+    return create_model(
+        "CsvLookupPlanInput", __base__=CsvLookupInput,
+        column=(Optional[Literal[tuple(columns)]], Field(None, description="Column to search in (optional).")),  # type: ignore[valid-type]
+        filename=(Optional[Literal[tuple(files)]], Field(None, description="CSV file to search (optional).")),  # type: ignore[valid-type]
+    )
+
+
+def plan_schema(registry: ToolRegistry, allowed: list[str], max_calls: int,
+                context: ToolContext | None = None) -> type[BaseModel]:
     """A ToolPlan model whose calls can only be the allowed tools, with their own argument models."""
     variants = []
     for tool_id in allowed:
         tool = registry.get(tool_id)
+        arguments = csv_input_model(context) if tool_id == "csv_lookup" and context else tool.input_model
         variants.append(create_model(
             f"Call_{tool_id}",
             tool_id=(Literal[tool_id], ...),  # type: ignore[valid-type]
-            arguments=(tool.input_model, ...),
+            arguments=(arguments, ...),
         ))
     call_type: Any = variants[0] if len(variants) == 1 else Annotated[Union[tuple(variants)], Field(discriminator="tool_id")]
     return create_model(
@@ -94,7 +119,7 @@ class ToolExecutor:
              history: list[ChatTurn]) -> tuple[ToolPlanTrace, list[tuple[str, dict[str, Any]]]]:
         if not self.allowed:
             return ToolPlanTrace(planned=False, reason="This agent has no tools."), []
-        schema = plan_schema(self.registry, self.allowed, self.max_calls)
+        schema = plan_schema(self.registry, self.allowed, self.max_calls, self.context)
         prompt = render_prompt(
             PLANNER_PROMPT, purpose=purpose, tools=describe_tools(self.registry, self.allowed, self.context),
             history=format_history(history), question=question, max_calls=str(self.max_calls),

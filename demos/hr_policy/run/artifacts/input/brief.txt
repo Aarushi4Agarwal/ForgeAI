@@ -1,0 +1,1 @@
+Build an assistant that answers HR policy questions for shore staff, explains leave policies, attendance requirements, employee benefits, and escalation procedures. It must not invent policies or provide unsupported employment commitments.

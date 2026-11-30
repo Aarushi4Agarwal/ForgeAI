@@ -40,6 +40,12 @@ _MARKER = re.compile(r"\s*\[(\d+(?:\s*[,;]\s*\d+)*)\]")
 _PLACEHOLDER = re.compile(r"\s*\[n\]", re.IGNORECASE)
 # "...answer. Sources: [1]" written inline (not on its own line, so split_sources misses it)
 _TRAILING_SOURCES = re.compile(r"\s*\b(?:sources?|references?)\s*:\s*(?:\[\d+(?:\s*[,;]\s*\d+)*\]\s*)*$", re.IGNORECASE)
+# "[1] · p.6" / "[5] · § 1": a location fragment the model wrote after a marker (the canonical list has it)
+_LOCATION_ECHO = re.compile(r"(\[\d+(?:\s*[,;]\s*\d+)*\])\s*·\s*(?:p\.\s?\d+|§\s?[\w.]*\d[\w.]*|chunk\s\d+|rows?\s\d+(?:[–-]\d+)?)")
+# Section filler from the system prompt that the model echoes as a line of its own ("None identified.")
+_FILLER_LINE = re.compile(r"^\s*[-*]?\s*(?:none identified|none beyond the rules below|none)\.?\s*$", re.IGNORECASE | re.MULTILINE)
+# ...or as the first sentence of the answer ("None. The documents available to me don't cover this...")
+_FILLER_LEAD = re.compile(r"^\s*(?:none identified|none beyond the rules below|none)\.\s+(?=\S)", re.IGNORECASE)
 UNSUPPORTED = 0.4  # cited source covers less than this share of the claim's words...
 SUPPORTED = 0.6  # ...while another source covers at least this share (and all its numbers)
 
@@ -105,8 +111,45 @@ def verify_citations(body: str, sources: list[SourceRef]) -> tuple[str, list[tup
     return "".join(out), repointed
 
 
+_CANNED_FILLER = {"it", "this", "that", "the", "a", "an", "so"}
+
+
+def canned_pattern(message: str) -> re.Pattern[str]:
+    """The fixed message, tolerating dropped small words and curly apostrophes.
+
+    The model repeats canned messages almost verbatim ("...so I can't answer reliably" for
+    "...so I can't answer it reliably"); both demos showed this.
+    """
+    parts = []
+    for token in re.findall(r"[\w'’]+", message):
+        escaped = "".join("['’]" if ch in "'’" else re.escape(ch) for ch in token)
+        parts.append(rf"(?:{escaped}\W+)?" if token.lower() in _CANNED_FILLER else rf"{escaped}\W*")
+    return re.compile("".join(parts), re.IGNORECASE)
+
+
 def strip_all_markers(body: str) -> str:
-    return _PLACEHOLDER.sub("", _MARKER.sub("", body)).strip()
+    return tidy(_PLACEHOLDER.sub("", _MARKER.sub("", body)))
+
+
+def tidy(body: str) -> str:
+    """Punctuation left behind by removed markers or fragments: " , ,", " .", blank runs."""
+    body = re.sub(r"[ \t]+([,;.])", r"\1", body)
+    body = re.sub(r"(?:\s*[,;])+\s*$", "", body)
+    body = re.sub(r"^[ \t]*[,;][ \t]*", "", body, flags=re.MULTILINE)
+    body = re.sub(r"\]\s*·\s*\[", "] [", body)  # "[1] · [3]": separators between markers
+    body = re.sub(r"\n{3,}", "\n\n", body)
+    return body.strip()
+
+
+def strip_location_echoes(body: str, sources: list[SourceRef]) -> str:
+    """Remove a source's location written right after a marker ("[1] § Approved Supplier Profiles"),
+    or after a "·" anywhere (a refusal ending "... answer. · § 1. Working Hours and Breaks", HR demo)."""
+    locations = {s.location for s in sources if s.location}
+    locations |= {loc.split(" · ", 1)[1] for loc in locations if " · " in loc}  # "p.1 · § 1. X" -> "§ 1. X"
+    for location in sorted(locations, key=len, reverse=True):
+        body = re.sub(r"(\[\d+(?:\s*[,;]\s*\d+)*\])\s*(?:·\s*)?" + re.escape(location), r"\1", body)
+        body = re.sub(r"\s*·\s*" + re.escape(location), "", body)
+    return body
 
 
 def render_sources(sources: list[SourceRef], cited: list[int]) -> str:
@@ -118,13 +161,27 @@ def finalise(raw: str, sources: list[SourceRef], definition: AgentDefinition) ->
     body, _model_sources = split_sources(raw.strip())
     for source in sources:  # labels the model copied into the text: the rendered list has them
         body = body.replace(source.label, "")
+    body = _LOCATION_ECHO.sub(r"\1", body)
+    body = strip_location_echoes(body, sources)
+    body = _FILLER_LEAD.sub("", _FILLER_LINE.sub("", body))
     body, cited, removed = clean_markers(body, len(sources))
     body = _TRAILING_SOURCES.sub("", body).strip()
     body, repointed = verify_citations(body, sources)
     if repointed:
         body, cited, _ = clean_markers(body, len(sources))
+    body = tidy(body)
 
     refusal = detect_refusal(body, definition)
+    # A cited answer with the canned not-covered sentence appended ("...20 days [1]. The documents
+    # available to me don't cover this, so I can't answer it reliably.") contradicts itself; the
+    # sentence refers to the whole question, so it is removed and the removal reported.
+    appended_decline = False
+    message = definition.refusal_policy.not_covered_message
+    if refusal == "not_covered_message" and cited:
+        without = tidy(canned_pattern(message).sub("", body))
+        if len(strip_all_markers(without).split()) >= 8:
+            body, appended_decline = without, True
+            refusal = detect_refusal(body, definition)
     # "Not covered" while citing a passage contradicts itself: the cited passage was retrieved because it
     # is relevant, so the claim is probably a wrong refusal (seen with qwen2.5:3b on "Who approves
     # expenses above 500 USD?" while citing the travel policy that states it).
@@ -141,6 +198,9 @@ def finalise(raw: str, sources: list[SourceRef], definition: AgentDefinition) ->
     checks = [ContractCheck(name="answer_present", passed=bool(body), detail=f"{words} words in the answer body.")]
     violations = [] if body else ["The answer was empty."]
 
+    if appended_decline:
+        checks.append(ContractCheck(name="decline_consistent", passed=True,
+                                    detail="Removed the not-covered sentence the model appended to a cited answer."))
     if contradictory:
         markers = ", ".join(f"[{n}]" for n in contradicted_markers)
         checks.append(ContractCheck(

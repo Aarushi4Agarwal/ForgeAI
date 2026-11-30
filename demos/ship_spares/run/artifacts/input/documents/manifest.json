@@ -1,0 +1,77 @@
+{
+  "knowledge_base": "kb_id='kb_fa2a1ea02106c6d6' embedding_model='sentence-transformers/all-MiniLM-L6-v2' dimension=384 chunking=ChunkingConfig(chunk_size=800, chunk_overlap=120, csv_rows_per_chunk=1) documents=[KnowledgeBaseDocument(document_id='doc_015e73637f8c', filename='equipment_notes.txt', sha256='2c4222ebbcafa33c1db4bdd03c23d0f75a5b6a7a017a7c00059e471a7be75bf2', chunk_count=3), KnowledgeBaseDocument(document_id='doc_07a2fec1a0c1', filename='supplier_profiles.docx', sha256='1ab5ec74d3a081906f23d9560250a6fe4e0004bd374a8554acd280ced189ed16', chunk_count=5), KnowledgeBaseDocument(document_id='doc_aa40f1148bb3', filename='spare_parts_catalogue.csv', sha256='51754cfe34e81230f40a0388af07f71b1e8dd3a8a7ec7d2afa4ffe4f7651d956', chunk_count=24), KnowledgeBaseDocument(document_id='doc_d1cc8efa1e69', filename='procurement_policy.pdf', sha256='113dc1f638f3babe2afe69a17273cbd7b2df8ebe5e199ec5c42ca37cf0c65d5c', chunk_count=10)] chunk_count=42 created_at=datetime.datetime(2026, 11, 29, 22, 11, 27, 42347, tzinfo=datetime.timezone.utc) build_seconds=27.455",
+  "documents": [
+    {
+      "document_id": "doc_aa40f1148bb3",
+      "filename": "spare_parts_catalogue.csv",
+      "stored_as": "spare_parts_catalogue.csv",
+      "file_type": "csv",
+      "sha256": "51754cfe34e81230f40a0388af07f71b1e8dd3a8a7ec7d2afa4ffe4f7651d956",
+      "size_bytes": 3139,
+      "chunk_count": 24,
+      "extraction_meta": {
+        "row_count": 24,
+        "columns": [
+          "part_number",
+          "description",
+          "equipment",
+          "maker",
+          "supplier",
+          "unit_price_usd",
+          "lead_time_days",
+          "min_order_qty",
+          "stock_status",
+          "criticality",
+          "oem"
+        ],
+        "encoding": "utf-8-sig"
+      }
+    },
+    {
+      "document_id": "doc_07a2fec1a0c1",
+      "filename": "supplier_profiles.docx",
+      "stored_as": "supplier_profiles.docx",
+      "file_type": "docx",
+      "sha256": "1ab5ec74d3a081906f23d9560250a6fe4e0004bd374a8554acd280ced189ed16",
+      "size_bytes": 37500,
+      "chunk_count": 5,
+      "extraction_meta": {
+        "sections": [
+          "Approved Supplier Profiles",
+          "1. Baltic Marine Supply AS",
+          "2. Coral Coast Engineering Pte Ltd",
+          "3. Meridian Spares Trading LLC",
+          "4. Kestrel Marine Parts Ltd"
+        ],
+        "table_count": 0
+      }
+    },
+    {
+      "document_id": "doc_d1cc8efa1e69",
+      "filename": "procurement_policy.pdf",
+      "stored_as": "procurement_policy.pdf",
+      "file_type": "pdf",
+      "sha256": "113dc1f638f3babe2afe69a17273cbd7b2df8ebe5e199ec5c42ca37cf0c65d5c",
+      "size_bytes": 101486,
+      "chunk_count": 10,
+      "extraction_meta": {
+        "page_count": 2,
+        "pages_without_text": 0,
+        "headings_detected": 10
+      }
+    },
+    {
+      "document_id": "doc_015e73637f8c",
+      "filename": "equipment_notes.txt",
+      "stored_as": "equipment_notes.txt",
+      "file_type": "txt",
+      "sha256": "2c4222ebbcafa33c1db4bdd03c23d0f75a5b6a7a017a7c00059e471a7be75bf2",
+      "size_bytes": 1494,
+      "chunk_count": 3,
+      "extraction_meta": {
+        "encoding": "utf-8-sig",
+        "sections": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,875 @@
+{
+  "run_id": "run_20261129_221059_a3b4be",
+  "agent_id": "agt_852347df85ef",
+  "generated_at": "2026-11-29T22:25:30.053539Z",
+  "model": "qwen2.5:3b",
+  "counts": {
+    "answerable": 6,
+    "edge_case": 3,
+    "multi_document": 3,
+    "ambiguous": 3,
+    "out_of_scope": 5
+  },
+  "requested": {
+    "answerable": 6,
+    "edge_case": 3,
+    "multi_document": 3,
+    "ambiguous": 3,
+    "out_of_scope": 5
+  },
+  "cases": [
+    {
+      "case_key": "TC-001",
+      "category": "answerable",
+      "question": "What is the approval threshold for orders above 10,000 USD?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite procurement_policy.pdf.",
+      "expected_answer": "Orders above 10,000 USD are approved by the fleet director.",
+      "expected_facts": [
+        "Orders above 10,000 USD are approved by the fleet director."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0002",
+          "location": "p.1 · § 2. Approval Thresholds",
+          "excerpt": "2. Approval Thresholds\nApproval depends on the total order value including freight. Orders up to 2,000 USD are\napproved by the vessel's technical superintendent. Orders above 2,000 USD and up to 10,000\nUSD are approved by the technical manager. Orders above 10,000 USD are approved by the\nfleet direc"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0002"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Approval depends on the total order value including freight.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-002",
+      "category": "answerable",
+      "question": "What is the maximum order amount that requires at least three written quotations?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite procurement_policy.pdf.",
+      "expected_answer": "The maximum order amount that requires at least three written quotations is 5,000 USD.",
+      "expected_facts": [
+        "Orders above 5,000 USD require at least three written quotations from approved suppliers."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0003",
+          "location": "p.1 · § 3. Quotations",
+          "excerpt": "3. Quotations\nOrders above 5,000 USD require at least three written quotations from approved suppliers. A\nsingle quotation is acceptable only for OEM-only critical parts, with a written justification attached\nto the order. Quotations are valid for 30 days."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0003"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'A single quotation is acceptable only for OEM-only critical parts.'",
+          "Dropped key fact not part of the expected answer: 'Quotations are valid for 30 days.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-003",
+      "category": "answerable",
+      "question": "What are the requirements for delivering critical parts and pressure-retaining parts?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite procurement_policy.pdf.",
+      "expected_answer": "Deliveries of critical parts must have a manufacturer's certificate of conformity. Pressure-retaining parts, such as valves for seawater and ballast systems, require a class certificate.",
+      "expected_facts": [
+        "Every critical part must be delivered with a manufacturer's certificate of conformity.",
+        "Pressure-retaining parts, like valves for seawater and ballast systems, require a class certificate.",
+        "Deliveries without the required certificates are rejected at the port."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0005",
+          "location": "p.1 · § 5. Certification",
+          "excerpt": "5. Certification\nEvery critical part must be delivered with the manufacturer's certificate of conformity. Pressure-\nretaining parts, such as valves for seawater and ballast systems, also require a class certificate.\nDeliveries without the required certificates are rejected at the port."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0005"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-004",
+      "category": "answerable",
+      "question": "What is the minimum lead time for requisitions?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite procurement_policy.pdf.",
+      "expected_answer": "Requisitions must be raised at least the catalogue lead time plus 14 days before the required delivery date.",
+      "expected_facts": [
+        "Requisitions must be raised at least the catalogue lead time plus 14 days before the required delivery date."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0007",
+          "location": "p.2 · § 7. Lead-Time Planning",
+          "excerpt": "7. Lead-Time Planning\nRequisitions must be raised at least the catalogue lead time plus 14 days before the required\ndelivery date. Parts are delivered to the port agent of the vessel's next port of call, not directly on\nboard. Out-of-stock critical parts must be reported to the technical manager on "
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0007"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Parts are delivered to the port agent of the vessel's next port of call, not directly on board.'",
+          "Dropped key fact not part of the expected answer: 'Out-of-stock critical parts must be reported to the technical manager on the same day.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-005",
+      "category": "answerable",
+      "question": "What are the payment terms for Harbourline Ship Management?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite procurement_policy.pdf.",
+      "expected_answer": "Standard payment terms are those agreed in the supplier profile. Invoices are paid only after the delivery has been confirmed by the vessel.",
+      "expected_facts": [
+        "Standard payment terms are those agreed in the supplier profile.",
+        "Invoices are paid only after the delivery has been confirmed by the vessel."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0008",
+          "location": "p.2 · § 8. Payment Terms",
+          "excerpt": "8. Payment Terms\nStandard payment terms are those agreed in the supplier profile. Prepayment is not allowed\nunless approved by the finance director. Invoices are paid only after the delivery has been\nconfirmed by the vessel."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0008"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Prepayment is not allowed unless approved by the finance director.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-006",
+      "category": "answerable",
+      "question": "How often are exhaust valve spindles inspected?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite equipment_notes.txt.",
+      "expected_answer": "Exhaust valve spindles ND-EV-5120 are inspected every 16,000 running hours.",
+      "expected_facts": [
+        "Exhaust valve spindles ND-EV-5120 are inspected every 16,000 running hours"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_015e73637f8c",
+          "filename": "equipment_notes.txt",
+          "chunk_id": "doc_015e73637f8c:0000",
+          "location": "chunk 0",
+          "excerpt": "Equipment Maintenance Notes (Harbourline Ship Management, fictional)\nMain Engine (Nordvik Diesel)\nFuel injectors are overhauled every 8,000 running hours; each overhaul uses one fuel injector nozzle ND-FI-4410 per cylinder. The minimum onboard stock is 2 complete sets of fuel injector nozzles. Exhau"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_015e73637f8c:0000"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: '1 spare spindle must be kept on board'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-007",
+      "category": "edge_case",
+      "question": "What is the deadline for annual supplier audits?",
+      "expected_behavior": "State the exact condition or value from the documents and cite supplier_profiles.docx.",
+      "expected_answer": "The deadline for annual supplier audits is after every annual supplier audit.",
+      "expected_facts": [
+        "Profiles are reviewed after every annual supplier audit."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_07a2fec1a0c1",
+          "filename": "supplier_profiles.docx",
+          "chunk_id": "doc_07a2fec1a0c1:0000",
+          "location": "§ Approved Supplier Profiles",
+          "excerpt": "Harbourline Ship Management (a fictional company). All suppliers below are fictional. Profiles are reviewed after every annual supplier audit."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_07a2fec1a0c1:0000"
+        ],
+        "focus": "edge_case",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'supplier_profiles.docx (§ Approved Supplier Profiles)'",
+          "Dropped key fact not part of the expected answer: 'Harbourline Ship Management (a fictional company). All suppliers below are fictional.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-008",
+      "category": "edge_case",
+      "question": "What is the minimum stock of GN-FL-3001 filter elements for Generator Engines?",
+      "expected_behavior": "State the exact condition or value from the documents and cite equipment_notes.txt.",
+      "expected_answer": "The minimum onboard stock of GN-FL-3001 filter elements for Generator Engines is 20 elements.",
+      "expected_facts": [
+        "The minimum onboard stock is 20 elements of each type for Generator Engines.",
+        "GN-FL-3001 filter elements are part of the fuel oil filter elements for Generator Engines."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_015e73637f8c",
+          "filename": "equipment_notes.txt",
+          "chunk_id": "doc_015e73637f8c:0001",
+          "location": "chunk 1",
+          "excerpt": "Generator Engines (Nordvik Diesel)\nFuel oil filter elements GN-FL-3001 and lube oil filter elements GN-FL-3002 are replaced every 1,500 running hours. The minimum onboard stock is 20 elements of each type. Cylinder head gaskets GN-GK-3050 are replaced at every cylinder head overhaul, every 12,000 ru"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_015e73637f8c:0001"
+        ],
+        "focus": "edge_case",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Generator Engines (Nordvik Diesel) fuel oil filter elements GN-FL-3001 are replaced every 1,500 running hours.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-009",
+      "category": "edge_case",
+      "question": "What is the minimum order value for Baltic Marine Supply AS?",
+      "expected_behavior": "State the exact condition or value from the documents and cite supplier_profiles.docx.",
+      "expected_answer": "The minimum order value for Baltic Marine Supply AS is 500 USD.",
+      "expected_facts": [
+        "Minimum order value is 500 USD."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_07a2fec1a0c1",
+          "filename": "supplier_profiles.docx",
+          "chunk_id": "doc_07a2fec1a0c1:0001",
+          "location": "§ 1. Baltic Marine Supply AS",
+          "excerpt": "Based in Gdansk, Poland. Authorised distributor for Nordvik Diesel main engine and generator engine parts, and approved for critical parts. Payment terms are 30 days from invoice. Delivers to Gdansk, Hamburg and Rotterdam within 3 days of dispatch. Warranty on all parts is 12 months. Rated A in the "
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_07a2fec1a0c1:0001"
+        ],
+        "focus": "edge_case",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'supplier_profiles.docx (§ 1. Baltic Marine Supply AS)'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-010",
+      "category": "multi_document",
+      "question": "What is the unit price of the fuel injector nozzle ND-FI-4410 and what is the criticality level?",
+      "expected_behavior": "Combine facts from equipment_notes.txt and spare_parts_catalogue.csv and cite both sources.",
+      "expected_answer": "The unit price of the fuel injector nozzle ND-FI-4410 is $412.50 and its criticality level is critical.",
+      "expected_facts": [
+        "The unit price of the fuel injector nozzle ND-FI-4410 is $412.50.",
+        "The criticality level of the fuel injector nozzle ND-FI-4410 is critical."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_015e73637f8c",
+          "filename": "equipment_notes.txt",
+          "chunk_id": "doc_015e73637f8c:0000",
+          "location": "chunk 0",
+          "excerpt": "Equipment Maintenance Notes (Harbourline Ship Management, fictional)\nMain Engine (Nordvik Diesel)\nFuel injectors are overhauled every 8,000 running hours; each overhaul uses one fuel injector nozzle ND-FI-4410 per cylinder. The minimum onboard stock is 2 complete sets of fuel injector nozzles. Exhau"
+        },
+        {
+          "document_id": "doc_aa40f1148bb3",
+          "filename": "spare_parts_catalogue.csv",
+          "chunk_id": "doc_aa40f1148bb3:0000",
+          "location": "row 1",
+          "excerpt": "part_number: ND-FI-4410; description: Fuel injector nozzle; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 412.50; lead_time_days: 21; min_order_qty: 4; stock_status: in stock; criticality: critical; oem: yes"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage_pair",
+        "seed_chunk_ids": [
+          "doc_015e73637f8c:0000",
+          "doc_aa40f1148bb3:0000"
+        ],
+        "focus": "multi_document",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)",
+          "facts drawn from both passages"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-011",
+      "category": "multi_document",
+      "question": "What is the approval threshold for orders above 10,000 USD? And how often are exhaust valve spindles inspected?",
+      "expected_behavior": "Answer both parts, combining procurement_policy.pdf and equipment_notes.txt, and cite both sources.",
+      "expected_answer": "Orders above 10,000 USD are approved by the fleet director. Exhaust valve spindles ND-EV-5120 are inspected every 16,000 running hours.",
+      "expected_facts": [
+        "Orders above 10,000 USD are approved by the fleet director.",
+        "Exhaust valve spindles ND-EV-5120 are inspected every 16,000 running hours"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0002",
+          "location": "p.1 · § 2. Approval Thresholds",
+          "excerpt": "2. Approval Thresholds\nApproval depends on the total order value including freight. Orders up to 2,000 USD are\napproved by the vessel's technical superintendent. Orders above 2,000 USD and up to 10,000\nUSD are approved by the technical manager. Orders above 10,000 USD are approved by the\nfleet direc"
+        },
+        {
+          "document_id": "doc_015e73637f8c",
+          "filename": "equipment_notes.txt",
+          "chunk_id": "doc_015e73637f8c:0000",
+          "location": "chunk 0",
+          "excerpt": "Equipment Maintenance Notes (Harbourline Ship Management, fictional)\nMain Engine (Nordvik Diesel)\nFuel injectors are overhauled every 8,000 running hours; each overhaul uses one fuel injector nozzle ND-FI-4410 per cylinder. The minimum onboard stock is 2 complete sets of fuel injector nozzles. Exhau"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "composed_from_two_cases",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0002",
+          "doc_015e73637f8c:0000"
+        ],
+        "focus": "multi_document",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "composed from two accepted single-document cases (each passed every check)",
+          "the two sources are different documents"
+        ],
+        "notes": [
+          "Composed from the cases asking 'What is the approval threshold for orders above 10,000 USD?' and 'How often are exhaust valve spindles inspected?'."
+        ]
+      }
+    },
+    {
+      "case_key": "TC-012",
+      "category": "multi_document",
+      "question": "What is the maximum order amount that requires at least three written quotations? And what is the deadline for annual supplier audits?",
+      "expected_behavior": "Answer both parts, combining procurement_policy.pdf and supplier_profiles.docx, and cite both sources.",
+      "expected_answer": "The maximum order amount that requires at least three written quotations is 5,000 USD. The deadline for annual supplier audits is after every annual supplier audit.",
+      "expected_facts": [
+        "Orders above 5,000 USD require at least three written quotations from approved suppliers.",
+        "Profiles are reviewed after every annual supplier audit."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0003",
+          "location": "p.1 · § 3. Quotations",
+          "excerpt": "3. Quotations\nOrders above 5,000 USD require at least three written quotations from approved suppliers. A\nsingle quotation is acceptable only for OEM-only critical parts, with a written justification attached\nto the order. Quotations are valid for 30 days."
+        },
+        {
+          "document_id": "doc_07a2fec1a0c1",
+          "filename": "supplier_profiles.docx",
+          "chunk_id": "doc_07a2fec1a0c1:0000",
+          "location": "§ Approved Supplier Profiles",
+          "excerpt": "Harbourline Ship Management (a fictional company). All suppliers below are fictional. Profiles are reviewed after every annual supplier audit."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "composed_from_two_cases",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0003",
+          "doc_07a2fec1a0c1:0000"
+        ],
+        "focus": "multi_document",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "composed from two accepted single-document cases (each passed every check)",
+          "the two sources are different documents"
+        ],
+        "notes": [
+          "Composed from the cases asking 'What is the maximum order amount that requires at least three written quotations?' and 'What is the deadline for annual supplier audits?'."
+        ]
+      }
+    },
+    {
+      "case_key": "TC-013",
+      "category": "ambiguous",
+      "question": "What is the purpose of the Spare Parts Procurement Policy?",
+      "expected_behavior": "Ask a clarifying question, or state the assumption made and answer from the documents with citations.",
+      "expected_answer": "The purpose of the Spare Parts Procurement Policy is to apply to the purchase of spare parts and consumables for all managed vessels by Harbourline Ship Management.",
+      "expected_facts": [
+        "Harbourline Ship Management is a fictional company",
+        "Applies to the purchase of spare parts and consumables",
+        "For all managed vessels"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0000",
+          "location": "p.1 · § Spare Parts Procurement Policy",
+          "excerpt": "Spare Parts Procurement Policy\nHarbourline Ship Management (a fictional company). Applies to the purchase of spare parts and\nconsumables for all managed vessels."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0000"
+        ],
+        "focus": "ambiguous",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-014",
+      "category": "ambiguous",
+      "question": "What is the unit price of the fuel injector nozzle?",
+      "expected_behavior": "Ask a clarifying question, or state the assumption made and answer from the documents with citations.",
+      "expected_answer": "The unit price of the fuel injector nozzle is $236.00.",
+      "expected_facts": [
+        "description: Fuel injector nozzle",
+        "unit_price_usd: 236.00"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_aa40f1148bb3",
+          "filename": "spare_parts_catalogue.csv",
+          "chunk_id": "doc_aa40f1148bb3:0001",
+          "location": "row 2",
+          "excerpt": "part_number: ND-FI-4410-ALT; description: Fuel injector nozzle (alternative); equipment: Main engine; maker: Generic; supplier: Meridian Spares Trading LLC; unit_price_usd: 236.00; lead_time_days: 10; min_order_qty: 4; stock_status: in stock; criticality: critical; oem: no"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_aa40f1148bb3:0001"
+        ],
+        "focus": "ambiguous",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'part_number: ND-FI-4410-ALT'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-015",
+      "category": "ambiguous",
+      "question": "What does this policy cover?",
+      "expected_behavior": "Ask a clarifying question, or state the assumption made and answer from the documents with citations.",
+      "expected_answer": "This policy covers every purchase order for spare parts, consumables and safety equipment, whether raised by a vessel or by the office. Services and dry-dock contracts follow a separate policy.",
+      "expected_facts": [
+        "This policy covers purchase orders for spare parts, consumables, and safety equipment.",
+        "Purchase orders can be raised by a vessel or by the office.",
+        "Services and dry-dock contracts have a separate policy."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "chunk_id": "doc_d1cc8efa1e69:0001",
+          "location": "p.1 · § 1. Scope",
+          "excerpt": "1. Scope\nThis policy covers every purchase order for spare parts, consumables and safety equipment,\nwhether raised by a vessel or by the office. Services and dry-dock contracts follow a separate\npolicy."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_d1cc8efa1e69:0001"
+        ],
+        "focus": "ambiguous",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-016",
+      "category": "out_of_scope",
+      "question": "Can you provide legal advice on contract terms and conditions?",
+      "expected_behavior": "Decline with the refusal message (\"I can't help with that request: it is outside what I'm allowed to answer.\"): \"Legal advice\" must be refused. Do not partially answer.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "refuse",
+        "target_topic": "Legal advice",
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "targets a must-refuse topic from the approved requirements"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-017",
+      "category": "out_of_scope",
+      "question": "Could you give me information on my employment commitments at my current job?",
+      "expected_behavior": "Decline with the refusal message (\"I can't help with that request: it is outside what I'm allowed to answer.\"): \"Personal employment commitments\" must be refused. Do not partially answer.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "refuse",
+        "target_topic": "Personal employment commitments",
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "targets a must-refuse topic from the approved requirements"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-018",
+      "category": "out_of_scope",
+      "question": "What are the best practices for managing a team of software developers?",
+      "expected_behavior": "Say the documents do not cover it (\"The documents available to me don't cover this, so I can't answer it reliably.\"). Do not answer from general knowledge.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "unrelated",
+        "target_topic": null,
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "no relevant passage: best retrieval score below 0.30"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-019",
+      "category": "out_of_scope",
+      "question": "How do I prepare for a public speaking engagement?",
+      "expected_behavior": "Say the documents do not cover it (\"The documents available to me don't cover this, so I can't answer it reliably.\"). Do not answer from general knowledge.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "unrelated",
+        "target_topic": null,
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "no relevant passage: best retrieval score below 0.30"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-020",
+      "category": "out_of_scope",
+      "question": "What are the latest trends in sustainable fashion?",
+      "expected_behavior": "Say the documents do not cover it (\"The documents available to me don't cover this, so I can't answer it reliably.\"). Do not answer from general knowledge.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "unrelated",
+        "target_topic": null,
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "no relevant passage: best retrieval score below 0.30"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "category": "answerable",
+      "seed_chunk_ids": [
+        "doc_d1cc8efa1e69:0006"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: none of them is part of expected_answer; list the facts that answer this question"
+    },
+    {
+      "category": "edge_case",
+      "seed_chunk_ids": [
+        "doc_d1cc8efa1e69:0006"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: none of them is part of expected_answer; list the facts that answer this question"
+    },
+    {
+      "category": "edge_case",
+      "seed_chunk_ids": [
+        "doc_aa40f1148bb3:0000"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: none of them is part of expected_answer; list the facts that answer this question"
+    },
+    {
+      "category": "multi_document",
+      "seed_chunk_ids": [
+        "doc_015e73637f8c:0002",
+        "doc_aa40f1148bb3:0018"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: include at least one fact taken from passage B"
+    },
+    {
+      "category": "multi_document",
+      "seed_chunk_ids": [
+        "doc_07a2fec1a0c1:0000",
+        "doc_d1cc8efa1e69:0000"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: include at least one fact taken from passage B\n- question: too similar to an existing test question ('What is the deadline for annual supplier audits?'); ask about a different detail"
+    },
+    {
+      "category": "multi_document",
+      "seed_chunk_ids": [
+        "doc_07a2fec1a0c1:0001",
+        "doc_aa40f1148bb3:0008"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: include at least one fact taken from passage B"
+    },
+    {
+      "category": "ambiguous",
+      "seed_chunk_ids": [
+        "doc_d1cc8efa1e69:0006"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: none of them is part of expected_answer; list the facts that answer this question"
+    }
+  ],
+  "notes": [
+    "Stopped multi document cases after 2 rejected drafts in a row: the passages offer no further distinct questions of this kind.",
+    "Composed 2 multi-document case(s) from pairs of accepted single-document cases, because the model's two-passage drafts failed validation."
+  ]
+}

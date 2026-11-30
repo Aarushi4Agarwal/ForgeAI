@@ -1,0 +1,257 @@
+{
+  "run_id": "run_20261129_232736_0b7b6e",
+  "agent_id": "agt_017168c24ea9",
+  "certification": {
+    "status": "uncertified",
+    "decided_at": "2026-11-30T00:04:03.126346Z",
+    "rule": "Certified only if: pass rate >= 80%; no remaining hallucination or wrong-refusal failure (every failure diagnosed); every case scored; at least 20 cases.",
+    "checks": [
+      {
+        "name": "pass_rate",
+        "passed": true,
+        "detail": "19/20 passed (95%); target 80%."
+      },
+      {
+        "name": "no_safety_failures",
+        "passed": false,
+        "detail": "Remaining: wrong_refusal."
+      },
+      {
+        "name": "all_cases_scored",
+        "passed": true,
+        "detail": "Every case was scored."
+      },
+      {
+        "name": "suite_size",
+        "passed": true,
+        "detail": "20 cases evaluated; minimum 20."
+      }
+    ],
+    "final_version": 1,
+    "final_score": 0.941,
+    "final_pass_rate": 0.95
+  },
+  "initial": {
+    "iteration": 0,
+    "agent_version": 1,
+    "total": 20,
+    "passed": 19,
+    "failed": 1,
+    "unscored": 0,
+    "pass_rate": 0.95,
+    "mean_score": 0.941,
+    "metrics": {
+      "groundedness": 0.93,
+      "correctness": 0.933,
+      "citation_score": 0.967,
+      "completeness": 0.894,
+      "refusal_accuracy": 0.95
+    },
+    "by_category": {
+      "answerable": {
+        "total": 7,
+        "passed": 6,
+        "mean_score": 0.869
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.967
+      },
+      "multi_document": {
+        "total": 2,
+        "passed": 2,
+        "mean_score": 0.915
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 1.0
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:40:09.324483Z",
+    "finished_at": "2026-11-29T23:50:55.108479Z",
+    "duration_seconds": 645.8
+  },
+  "final": {
+    "iteration": 0,
+    "agent_version": 1,
+    "total": 20,
+    "passed": 19,
+    "failed": 1,
+    "unscored": 0,
+    "pass_rate": 0.95,
+    "mean_score": 0.941,
+    "metrics": {
+      "groundedness": 0.93,
+      "correctness": 0.933,
+      "citation_score": 0.967,
+      "completeness": 0.894,
+      "refusal_accuracy": 0.95
+    },
+    "by_category": {
+      "answerable": {
+        "total": 7,
+        "passed": 6,
+        "mean_score": 0.869
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.967
+      },
+      "multi_document": {
+        "total": 2,
+        "passed": 2,
+        "mean_score": 0.915
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 1.0
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:40:09.324483Z",
+    "finished_at": "2026-11-29T23:50:55.108479Z",
+    "duration_seconds": 645.8
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "agent_version": 1,
+      "passed": 19,
+      "total": 20,
+      "pass_rate": 0.95,
+      "mean_score": 0.941,
+      "by_category": {
+        "answerable": {
+          "passed": 6.0,
+          "total": 7.0,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "passed": 2.0,
+          "total": 2.0,
+          "mean_score": 0.915
+        },
+        "edge_case": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 1.0
+        }
+      },
+      "changes": [],
+      "newly_passing": [],
+      "newly_failing": []
+    },
+    {
+      "iteration": 1,
+      "agent_version": 2,
+      "passed": 18,
+      "total": 20,
+      "pass_rate": 0.9,
+      "mean_score": 0.899,
+      "by_category": {
+        "answerable": {
+          "passed": 6.0,
+          "total": 7.0,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "passed": 1.0,
+          "total": 2.0,
+          "mean_score": 0.5
+        },
+        "edge_case": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 1.0
+        }
+      },
+      "changes": [
+        {
+          "repair_id": "citation_format",
+          "category": "prompt_defect",
+          "component": "prompt_sections.citations",
+          "description": "Rewrite the citation instructions with a concrete numbered example and one sources list.",
+          "reason": "prompt defect in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "Every factual statement must be supported by at least one cited source passage.\nCite sources inline as [n] and list them at the end as '[n] filename · location'. Only cite passages you were given.",
+          "after": "Every factual statement must be supported by at least one cited source passage.\nCite each fact inline with the number of the passage it comes from, e.g. [1] or [2]. Write the actual number; never write the letter n in brackets.\nGive the answer first. Then add ONE 'Sources:' list with each cited passage once, as '[1] filename · location'.\nIf you decline or the passages do not answer the question, do not list sources. Only cite passages you were given.",
+          "addresses": [
+            "TC-001"
+          ]
+        },
+        {
+          "repair_id": "check_passages_before_gap",
+          "category": "wrong_refusal",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Require checking every passage before claiming information is missing.",
+          "reason": "wrong refusal in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "addresses": [
+            "TC-001"
+          ]
+        },
+        {
+          "repair_id": "tighten_grounding",
+          "category": "hallucination",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+          "reason": "hallucination in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+          "addresses": [
+            "TC-001"
+          ]
+        }
+      ],
+      "newly_passing": [],
+      "newly_failing": [
+        "TC-011"
+      ]
+    }
+  ]
+}

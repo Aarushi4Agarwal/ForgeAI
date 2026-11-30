@@ -1,0 +1,1 @@
+Build an assistant that helps procurement staff identify ship spare parts, compare supplier information, check catalogue specifications, and explain procurement constraints using the available documents.

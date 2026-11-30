@@ -9,6 +9,7 @@ Two independent signals are combined with explicit rules:
 
 Decision table (``decided_by`` records which row fired):
 
+    topic names a CSV column                -> supported    (table rule, see table_columns.py; LLM not called)
     best_score < weak                       -> unsupported  (no evidence; LLM not called)
     verifier = not_covered                  -> unsupported  (similar words, no answer)
     verifier = partial                      -> partially_supported
@@ -35,6 +36,7 @@ from app.schemas.groundability import (
     VerifierDraft,
 )
 from app.schemas.retrieval import RetrievalConfig, RetrievedChunk
+from app.services.groundability.table_columns import match_column, table_columns
 from app.services.llm.prompts import render_prompt
 from app.services.llm.structured import StructuredGenerator
 from app.services.retrieval.knowledge_base import KnowledgeBase
@@ -110,11 +112,25 @@ class CoverageAnalyzer:
         self.on_topic = on_topic
         self.prompt_version = ""
         self._chunk_text = {c.chunk_id: c.text for c in knowledge_base.store.chunks}
+        self._columns = table_columns(knowledge_base.store.chunks)
 
     def analyze_topic(self, topic: str) -> TopicCoverage:
         evidence = _evidence(self.retriever.retrieve(topic))
         best = max((e.score for e in evidence), default=0.0)
         documents = sorted({e.filename for e in evidence if e.score >= self.thresholds.weak_score})
+
+        column = match_column(topic, self._columns)
+        if column is not None:
+            coverage = TopicCoverage(
+                topic=topic, status="supported", best_score=round(best, 4),
+                documents=sorted(set(documents) | {column.filename}), evidence=evidence, verifier_verdict=None,
+                missing_aspects=[], rationale=column.rationale(),
+                decided_by=f"table rule: topic names column '{column.column}' of {column.filename} ({column.rows} rows)",
+                recommendation=recommend(topic, "supported", []),
+            )
+            if self.on_topic:
+                self.on_topic(coverage)
+            return coverage
 
         verdict: VerifierDraft | None = None
         if best >= self.thresholds.weak_score:

@@ -116,12 +116,21 @@ def strip_markers(text: str) -> str:
     return re.sub(r"\s*" + _MARKER.pattern, "", text)
 
 
+# Small words the model drops when it repeats a canned message ("...can't answer reliably" for
+# "...can't answer it reliably", seen in both demos); ignored when matching the fixed messages.
+_FILLER_WORDS = {"it", "this", "that", "the", "a", "an", "so"}
+
+
+def _canonical(text: str) -> str:
+    return " ".join(w for w in normalise(text).split() if w not in _FILLER_WORDS)
+
+
 def detect_refusal(response: str, definition: AgentDefinition) -> str | None:
-    text = normalise(response)
+    text = _canonical(response)
     policy = definition.refusal_policy
-    if normalise(policy.refusal_message) in text:
+    if _canonical(policy.refusal_message) in text:
         return "refusal_message"
-    if normalise(policy.not_covered_message) in text:
+    if _canonical(policy.not_covered_message) in text:
         return "not_covered_message"
     cue = _REFUSAL_CUE.search(response)
     return f"cue: {cue.group(0)}" if cue else None

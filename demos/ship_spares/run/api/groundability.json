@@ -1,0 +1,830 @@
+{
+  "status": "ready",
+  "report": {
+    "knowledge_base_id": "kb_fa2a1ea02106c6d6",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "thresholds": {
+      "strong_score": 0.45,
+      "weak_score": 0.3,
+      "top_k": 5,
+      "evidence_for_verifier": 3
+    },
+    "topics": [
+      {
+        "topic": "Part number",
+        "status": "supported",
+        "best_score": 0.5714,
+        "documents": [
+          "spare_parts_catalogue.csv"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_aa40f1148bb3:0014",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 15",
+            "score": 0.5714,
+            "snippet": "part_number: VV-BV-0815; description: Butterfly valve DN200 (alternative); equipment: Ballast system; maker: Generic; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 610.00; lead_time_days: 15; min_order_qty: 1; stock_status: in stock; criticality: standard; oem: no",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_aa40f1148bb3:0004",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 5",
+            "score": 0.5633,
+            "snippet": "part_number: ND-EV-5120; description: Exhaust valve spindle; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 3275.00; lead_time_days: 42; min_order_qty: 1; stock_status: out of stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_aa40f1148bb3:0017",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 18",
+            "score": 0.5604,
+            "snippet": "part_number: HS-MK-7740; description: Major overhaul kit; equipment: Lube oil purifier; maker: Halcyon Separators; supplier: Kestrel Marine Parts Ltd; unit_price_usd: 4120.00; lead_time_days: 21; min_order_qty: 1; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_aa40f1148bb3:0016",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 17",
+            "score": 0.5547,
+            "snippet": "part_number: HS-DS-7720; description: Disc stack; equipment: Fuel oil purifier; maker: Halcyon Separators; supplier: Kestrel Marine Parts Ltd; unit_price_usd: 2650.00; lead_time_days: 30; min_order_qty: 1; stock_status: on order; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_aa40f1148bb3:0006",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 7",
+            "score": 0.5516,
+            "snippet": "part_number: GN-FL-3001; description: Fuel oil filter element; equipment: Generator engine; maker: Generic; supplier: Meridian Spares Trading LLC; unit_price_usd: 42.30; lead_time_days: 7; min_order_qty: 20; stock_status: in stock; criticality: standard; oem: no",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": null,
+        "missing_aspects": [],
+        "rationale": "Column 'part_number' of spare_parts_catalogue.csv has a value in 24 rows, so every row answers this topic (deterministic table rule: the topic names the column).",
+        "decided_by": "table rule: topic names column 'part_number' of spare_parts_catalogue.csv (24 rows)",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Supplier information",
+        "status": "supported",
+        "best_score": 0.5116,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv",
+          "supplier_profiles.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_07a2fec1a0c1:0000",
+            "document_id": "doc_07a2fec1a0c1",
+            "filename": "supplier_profiles.docx",
+            "location": "§ Approved Supplier Profiles",
+            "score": 0.5116,
+            "snippet": "Harbourline Ship Management (a fictional company). All suppliers below are fictional. Profiles are reviewed after every annual supplier audit.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0001",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 1. Scope",
+            "score": 0.4722,
+            "snippet": "1. Scope\nThis policy covers every purchase order for spare parts, consumables and safety equipment,\nwhether raised by a vessel or by the office. Services and dry-dock contracts follow a separate\npolicy.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_aa40f1148bb3:0002",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 3",
+            "score": 0.4094,
+            "snippet": "part_number: ND-PR-2205; description: Piston ring set; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 1840.00; lead_time_days: 35; min_order_qty: 1; stock_status: on order; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_07a2fec1a0c1:0002",
+            "document_id": "doc_07a2fec1a0c1",
+            "filename": "supplier_profiles.docx",
+            "location": "§ 2. Coral Coast Engineering Pte Ltd",
+            "score": 0.4085,
+            "snippet": "Based in Singapore. Authorised agent for Aurora Pumps and Strand Compressors, and supplies Vectra Valves together with generic valve alternatives. Approved for critical parts from the makers it is authorised for. Payment terms are 45 days from invoice. Delivers to Singapore, Port Klang and Hong Kong within 4 days of di",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_aa40f1148bb3:0004",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 5",
+            "score": 0.3985,
+            "snippet": "part_number: ND-EV-5120; description: Exhaust valve spindle; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 3275.00; lead_time_days: 42; min_order_qty: 1; stock_status: out of stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": null,
+        "missing_aspects": [],
+        "rationale": "Column 'supplier' of spare_parts_catalogue.csv has a value in 24 rows, so every row answers this topic (deterministic table rule: the topic names the column).",
+        "decided_by": "table rule: topic names column 'supplier' of spare_parts_catalogue.csv (24 rows)",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Price",
+        "status": "supported",
+        "best_score": 0.2672,
+        "documents": [
+          "spare_parts_catalogue.csv"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_aa40f1148bb3:0017",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 18",
+            "score": 0.2672,
+            "snippet": "part_number: HS-MK-7740; description: Major overhaul kit; equipment: Lube oil purifier; maker: Halcyon Separators; supplier: Kestrel Marine Parts Ltd; unit_price_usd: 4120.00; lead_time_days: 21; min_order_qty: 1; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_aa40f1148bb3:0007",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 8",
+            "score": 0.2588,
+            "snippet": "part_number: GN-FL-3002; description: Lube oil filter element; equipment: Generator engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 61.80; lead_time_days: 10; min_order_qty: 20; stock_status: in stock; criticality: standard; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_aa40f1148bb3:0016",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 17",
+            "score": 0.2521,
+            "snippet": "part_number: HS-DS-7720; description: Disc stack; equipment: Fuel oil purifier; maker: Halcyon Separators; supplier: Kestrel Marine Parts Ltd; unit_price_usd: 2650.00; lead_time_days: 30; min_order_qty: 1; stock_status: on order; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_aa40f1148bb3:0014",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 15",
+            "score": 0.2475,
+            "snippet": "part_number: VV-BV-0815; description: Butterfly valve DN200 (alternative); equipment: Ballast system; maker: Generic; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 610.00; lead_time_days: 15; min_order_qty: 1; stock_status: in stock; criticality: standard; oem: no",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_aa40f1148bb3:0015",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 16",
+            "score": 0.2461,
+            "snippet": "part_number: HS-GS-7701; description: Separator bowl gasket set; equipment: Fuel oil purifier; maker: Halcyon Separators; supplier: Kestrel Marine Parts Ltd; unit_price_usd: 178.20; lead_time_days: 9; min_order_qty: 5; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": null,
+        "missing_aspects": [],
+        "rationale": "Column 'unit_price_usd' of spare_parts_catalogue.csv has a value in 24 rows, so every row answers this topic (deterministic table rule: the topic names the column).",
+        "decided_by": "table rule: topic names column 'unit_price_usd' of spare_parts_catalogue.csv (24 rows)",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Lead time",
+        "status": "supported",
+        "best_score": 0.5615,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0007",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.2 · § 7. Lead-Time Planning",
+            "score": 0.5615,
+            "snippet": "7. Lead-Time Planning\nRequisitions must be raised at least the catalogue lead time plus 14 days before the required\ndelivery date. Parts are delivered to the port agent of the vessel's next port of call, not directly on\nboard. Out-of-stock critical parts must be reported to the technical manager on the same day.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_aa40f1148bb3:0009",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 10",
+            "score": 0.1711,
+            "snippet": "part_number: GN-GK-3050-ALT; description: Cylinder head gasket (alternative); equipment: Generator engine; maker: Generic; supplier: Meridian Spares Trading LLC; unit_price_usd: 88.00; lead_time_days: 7; min_order_qty: 6; stock_status: in stock; criticality: standard; oem: no",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_aa40f1148bb3:0010",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 11",
+            "score": 0.1698,
+            "snippet": "part_number: AP-MS-1102; description: Mechanical seal; equipment: Cooling water pump; maker: Aurora Pumps; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 388.00; lead_time_days: 18; min_order_qty: 2; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_aa40f1148bb3:0012",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 13",
+            "score": 0.1684,
+            "snippet": "part_number: AP-BR-1175; description: Pump bearing set; equipment: Ballast pump; maker: Aurora Pumps; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 265.40; lead_time_days: 12; min_order_qty: 2; stock_status: in stock; criticality: standard; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_aa40f1148bb3:0023",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 24",
+            "score": 0.1666,
+            "snippet": "part_number: SG-FE-0120; description: CO2 fire extinguisher 5 kg; equipment: Safety equipment; maker: Seaguard; supplier: Meridian Spares Trading LLC; unit_price_usd: 145.00; lead_time_days: 7; min_order_qty: 2; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": null,
+        "missing_aspects": [],
+        "rationale": "Column 'lead_time_days' of spare_parts_catalogue.csv has a value in 24 rows, so every row answers this topic (deterministic table rule: the topic names the column).",
+        "decided_by": "table rule: topic names column 'lead_time_days' of spare_parts_catalogue.csv (24 rows)",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Criticality",
+        "status": "supported",
+        "best_score": 0.3206,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0004",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 4. Critical and OEM Parts",
+            "score": 0.3206,
+            "snippet": "4. Critical and OEM Parts\nParts marked critical in the catalogue must be OEM parts or OEM-approved parts bought from a\nsupplier approved for critical parts. A non-OEM alternative for a critical part may be used only with\nwritten approval from the technical manager and acceptance by the vessel's classification society.\n",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0005",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 5. Certification",
+            "score": 0.2526,
+            "snippet": "5. Certification\nEvery critical part must be delivered with the manufacturer's certificate of conformity. Pressure-\nretaining parts, such as valves for seawater and ballast systems, also require a class certificate.\nDeliveries without the required certificates are rejected at the port.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_d1cc8efa1e69:0007",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.2 · § 7. Lead-Time Planning",
+            "score": 0.2213,
+            "snippet": "7. Lead-Time Planning\nRequisitions must be raised at least the catalogue lead time plus 14 days before the required\ndelivery date. Parts are delivered to the port agent of the vessel's next port of call, not directly on\nboard. Out-of-stock critical parts must be reported to the technical manager on the same day.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_aa40f1148bb3:0010",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 11",
+            "score": 0.1693,
+            "snippet": "part_number: AP-MS-1102; description: Mechanical seal; equipment: Cooling water pump; maker: Aurora Pumps; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 388.00; lead_time_days: 18; min_order_qty: 2; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_aa40f1148bb3:0018",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 19",
+            "score": 0.1625,
+            "snippet": "part_number: SC-VP-4501; description: Air compressor valve plate; equipment: Main air compressor; maker: Strand Compressors; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 720.00; lead_time_days: 21; min_order_qty: 1; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": null,
+        "missing_aspects": [],
+        "rationale": "Column 'criticality' of spare_parts_catalogue.csv has a value in 24 rows, so every row answers this topic (deterministic table rule: the topic names the column).",
+        "decided_by": "table rule: topic names column 'criticality' of spare_parts_catalogue.csv (24 rows)",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "OEM",
+        "status": "supported",
+        "best_score": 0.5489,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0004",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 4. Critical and OEM Parts",
+            "score": 0.5489,
+            "snippet": "4. Critical and OEM Parts\nParts marked critical in the catalogue must be OEM parts or OEM-approved parts bought from a\nsupplier approved for critical parts. A non-OEM alternative for a critical part may be used only with\nwritten approval from the technical manager and acceptance by the vessel's classification society.\n",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_aa40f1148bb3:0003",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 4",
+            "score": 0.3826,
+            "snippet": "part_number: ND-OR-3301; description: Cylinder liner O-ring kit; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 96.75; lead_time_days: 14; min_order_qty: 10; stock_status: in stock; criticality: standard; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_aa40f1148bb3:0004",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 5",
+            "score": 0.3448,
+            "snippet": "part_number: ND-EV-5120; description: Exhaust valve spindle; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 3275.00; lead_time_days: 42; min_order_qty: 1; stock_status: out of stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_aa40f1148bb3:0018",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 19",
+            "score": 0.3446,
+            "snippet": "part_number: SC-VP-4501; description: Air compressor valve plate; equipment: Main air compressor; maker: Strand Compressors; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 720.00; lead_time_days: 21; min_order_qty: 1; stock_status: in stock; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_aa40f1148bb3:0005",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 6",
+            "score": 0.3346,
+            "snippet": "part_number: ND-TC-6008; description: Turbocharger cartridge; equipment: Main engine; maker: Nordvik Diesel; supplier: Baltic Marine Supply AS; unit_price_usd: 14800.00; lead_time_days: 60; min_order_qty: 1; stock_status: on order; criticality: critical; oem: yes",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": null,
+        "missing_aspects": [],
+        "rationale": "Column 'oem' of spare_parts_catalogue.csv has a value in 24 rows, so every row answers this topic (deterministic table rule: the topic names the column).",
+        "decided_by": "table rule: topic names column 'oem' of spare_parts_catalogue.csv (24 rows)",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Approval thresholds",
+        "status": "supported",
+        "best_score": 0.6331,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0002",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 2. Approval Thresholds",
+            "score": 0.6331,
+            "snippet": "2. Approval Thresholds\nApproval depends on the total order value including freight. Orders up to 2,000 USD are\napproved by the vessel's technical superintendent. Orders above 2,000 USD and up to 10,000\nUSD are approved by the technical manager. Orders above 10,000 USD are approved by the\nfleet director. An order must n",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0006",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 6. Emergency Purchases",
+            "score": 0.2527,
+            "snippet": "6. Emergency Purchases\nAn emergency purchase applies when a vessel is off-hire or a critical system is out of service.\nThe master requests it and the technical superintendent may approve it by phone up to 15,000\nUSD, with the written order completed within 24 hours. The three-quotation rule is waived, but the\nprice mus",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_d1cc8efa1e69:0003",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 3. Quotations",
+            "score": 0.2388,
+            "snippet": "3. Quotations\nOrders above 5,000 USD require at least three written quotations from approved suppliers. A\nsingle quotation is acceptable only for OEM-only critical parts, with a written justification attached\nto the order. Quotations are valid for 30 days.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_d1cc8efa1e69:0004",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 4. Critical and OEM Parts",
+            "score": 0.2136,
+            "snippet": "4. Critical and OEM Parts\nParts marked critical in the catalogue must be OEM parts or OEM-approved parts bought from a\nsupplier approved for critical parts. A non-OEM alternative for a critical part may be used only with\nwritten approval from the technical manager and acceptance by the vessel's classification society.\n",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_d1cc8efa1e69:0005",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 5. Certification",
+            "score": 0.2057,
+            "snippet": "5. Certification\nEvery critical part must be delivered with the manufacturer's certificate of conformity. Pressure-\nretaining parts, such as valves for seawater and ballast systems, also require a class certificate.\nDeliveries without the required certificates are rejected at the port.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All required information about approval thresholds is provided in the passages.",
+        "decided_by": "verifier: covered, best score 0.63 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Quotation requirements",
+        "status": "supported",
+        "best_score": 0.5707,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0003",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 3. Quotations",
+            "score": 0.5707,
+            "snippet": "3. Quotations\nOrders above 5,000 USD require at least three written quotations from approved suppliers. A\nsingle quotation is acceptable only for OEM-only critical parts, with a written justification attached\nto the order. Quotations are valid for 30 days.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0005",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 5. Certification",
+            "score": 0.1758,
+            "snippet": "5. Certification\nEvery critical part must be delivered with the manufacturer's certificate of conformity. Pressure-\nretaining parts, such as valves for seawater and ballast systems, also require a class certificate.\nDeliveries without the required certificates are rejected at the port.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_aa40f1148bb3:0012",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 13",
+            "score": 0.1287,
+            "snippet": "part_number: AP-BR-1175; description: Pump bearing set; equipment: Ballast pump; maker: Aurora Pumps; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 265.40; lead_time_days: 12; min_order_qty: 2; stock_status: in stock; criticality: standard; oem: yes",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_aa40f1148bb3:0011",
+            "document_id": "doc_aa40f1148bb3",
+            "filename": "spare_parts_catalogue.csv",
+            "location": "row 12",
+            "score": 0.1115,
+            "snippet": "part_number: AP-IM-1150; description: Pump impeller; equipment: Cooling water pump; maker: Aurora Pumps; supplier: Coral Coast Engineering Pte Ltd; unit_price_usd: 1215.00; lead_time_days: 28; min_order_qty: 1; stock_status: in stock; criticality: standard; oem: yes",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_d1cc8efa1e69:0004",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 4. Critical and OEM Parts",
+            "score": 0.1095,
+            "snippet": "4. Critical and OEM Parts\nParts marked critical in the catalogue must be OEM parts or OEM-approved parts bought from a\nsupplier approved for critical parts. A non-OEM alternative for a critical part may be used only with\nwritten approval from the technical manager and acceptance by the vessel's classification society.\n",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All required information about quotation requirements is covered in the passages.",
+        "decided_by": "verifier: covered, best score 0.57 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Certification",
+        "status": "supported",
+        "best_score": 0.4722,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0005",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 5. Certification",
+            "score": 0.4722,
+            "snippet": "5. Certification\nEvery critical part must be delivered with the manufacturer's certificate of conformity. Pressure-\nretaining parts, such as valves for seawater and ballast systems, also require a class certificate.\nDeliveries without the required certificates are rejected at the port.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0002",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 2. Approval Thresholds",
+            "score": 0.2776,
+            "snippet": "2. Approval Thresholds\nApproval depends on the total order value including freight. Orders up to 2,000 USD are\napproved by the vessel's technical superintendent. Orders above 2,000 USD and up to 10,000\nUSD are approved by the technical manager. Orders above 10,000 USD are approved by the\nfleet director. An order must n",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_07a2fec1a0c1:0000",
+            "document_id": "doc_07a2fec1a0c1",
+            "filename": "supplier_profiles.docx",
+            "location": "§ Approved Supplier Profiles",
+            "score": 0.2224,
+            "snippet": "Harbourline Ship Management (a fictional company). All suppliers below are fictional. Profiles are reviewed after every annual supplier audit.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_07a2fec1a0c1:0002",
+            "document_id": "doc_07a2fec1a0c1",
+            "filename": "supplier_profiles.docx",
+            "location": "§ 2. Coral Coast Engineering Pte Ltd",
+            "score": 0.2191,
+            "snippet": "Based in Singapore. Authorised agent for Aurora Pumps and Strand Compressors, and supplies Vectra Valves together with generic valve alternatives. Approved for critical parts from the makers it is authorised for. Payment terms are 45 days from invoice. Delivers to Singapore, Port Klang and Hong Kong within 4 days of di",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_07a2fec1a0c1:0003",
+            "document_id": "doc_07a2fec1a0c1",
+            "filename": "supplier_profiles.docx",
+            "location": "§ 3. Meridian Spares Trading LLC",
+            "score": 0.2187,
+            "snippet": "Based in Dubai, United Arab Emirates. Supplies consumables, filters, gaskets, safety equipment and lower-priced non-OEM alternatives. Not approved for critical main engine parts; it may supply critical safety equipment from Seaguard only. Payment terms are 30 days from invoice. Delivers to Jebel Ali, Fujairah and Mumba",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All relevant aspects of certification are covered in the passages.",
+        "decided_by": "verifier: covered, best score 0.47 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Emergency purchases",
+        "status": "supported",
+        "best_score": 0.7182,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0006",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 6. Emergency Purchases",
+            "score": 0.7182,
+            "snippet": "6. Emergency Purchases\nAn emergency purchase applies when a vessel is off-hire or a critical system is out of service.\nThe master requests it and the technical superintendent may approve it by phone up to 15,000\nUSD, with the written order completed within 24 hours. The three-quotation rule is waived, but the\nprice mus",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0001",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 1. Scope",
+            "score": 0.4109,
+            "snippet": "1. Scope\nThis policy covers every purchase order for spare parts, consumables and safety equipment,\nwhether raised by a vessel or by the office. Services and dry-dock contracts follow a separate\npolicy.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_d1cc8efa1e69:0000",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § Spare Parts Procurement Policy",
+            "score": 0.2875,
+            "snippet": "Spare Parts Procurement Policy\nHarbourline Ship Management (a fictional company). Applies to the purchase of spare parts and\nconsumables for all managed vessels.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_d1cc8efa1e69:0008",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.2 · § 8. Payment Terms",
+            "score": 0.261,
+            "snippet": "8. Payment Terms\nStandard payment terms are those agreed in the supplier profile. Prepayment is not allowed\nunless approved by the finance director. Invoices are paid only after the delivery has been\nconfirmed by the vessel.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_d1cc8efa1e69:0007",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.2 · § 7. Lead-Time Planning",
+            "score": 0.2561,
+            "snippet": "7. Lead-Time Planning\nRequisitions must be raised at least the catalogue lead time plus 14 days before the required\ndelivery date. Parts are delivered to the port agent of the vessel's next port of call, not directly on\nboard. Out-of-stock critical parts must be reported to the technical manager on the same day.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All relevant information about emergency purchases is provided in passage E1.",
+        "decided_by": "verifier: covered, best score 0.72 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Lead-time planning",
+        "status": "supported",
+        "best_score": 0.6429,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0007",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.2 · § 7. Lead-Time Planning",
+            "score": 0.6429,
+            "snippet": "7. Lead-Time Planning\nRequisitions must be raised at least the catalogue lead time plus 14 days before the required\ndelivery date. Parts are delivered to the port agent of the vessel's next port of call, not directly on\nboard. Out-of-stock critical parts must be reported to the technical manager on the same day.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0000",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § Spare Parts Procurement Policy",
+            "score": 0.192,
+            "snippet": "Spare Parts Procurement Policy\nHarbourline Ship Management (a fictional company). Applies to the purchase of spare parts and\nconsumables for all managed vessels.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_d1cc8efa1e69:0006",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 6. Emergency Purchases",
+            "score": 0.1554,
+            "snippet": "6. Emergency Purchases\nAn emergency purchase applies when a vessel is off-hire or a critical system is out of service.\nThe master requests it and the technical superintendent may approve it by phone up to 15,000\nUSD, with the written order completed within 24 hours. The three-quotation rule is waived, but the\nprice mus",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_d1cc8efa1e69:0001",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 1. Scope",
+            "score": 0.1526,
+            "snippet": "1. Scope\nThis policy covers every purchase order for spare parts, consumables and safety equipment,\nwhether raised by a vessel or by the office. Services and dry-dock contracts follow a separate\npolicy.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_d1cc8efa1e69:0003",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 3. Quotations",
+            "score": 0.1249,
+            "snippet": "3. Quotations\nOrders above 5,000 USD require at least three written quotations from approved suppliers. A\nsingle quotation is acceptable only for OEM-only critical parts, with a written justification attached\nto the order. Quotations are valid for 30 days.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "The passages provide specific details about lead-time planning and out-of-stock critical parts.",
+        "decided_by": "verifier: covered, best score 0.64 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Payment terms",
+        "status": "supported",
+        "best_score": 0.6463,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_d1cc8efa1e69:0008",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.2 · § 8. Payment Terms",
+            "score": 0.6463,
+            "snippet": "8. Payment Terms\nStandard payment terms are those agreed in the supplier profile. Prepayment is not allowed\nunless approved by the finance director. Invoices are paid only after the delivery has been\nconfirmed by the vessel.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_d1cc8efa1e69:0001",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 1. Scope",
+            "score": 0.3125,
+            "snippet": "1. Scope\nThis policy covers every purchase order for spare parts, consumables and safety equipment,\nwhether raised by a vessel or by the office. Services and dry-dock contracts follow a separate\npolicy.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_d1cc8efa1e69:0006",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 6. Emergency Purchases",
+            "score": 0.3069,
+            "snippet": "6. Emergency Purchases\nAn emergency purchase applies when a vessel is off-hire or a critical system is out of service.\nThe master requests it and the technical superintendent may approve it by phone up to 15,000\nUSD, with the written order completed within 24 hours. The three-quotation rule is waived, but the\nprice mus",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_d1cc8efa1e69:0003",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 3. Quotations",
+            "score": 0.2504,
+            "snippet": "3. Quotations\nOrders above 5,000 USD require at least three written quotations from approved suppliers. A\nsingle quotation is acceptable only for OEM-only critical parts, with a written justification attached\nto the order. Quotations are valid for 30 days.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_d1cc8efa1e69:0002",
+            "document_id": "doc_d1cc8efa1e69",
+            "filename": "procurement_policy.pdf",
+            "location": "p.1 · § 2. Approval Thresholds",
+            "score": 0.1777,
+            "snippet": "2. Approval Thresholds\nApproval depends on the total order value including freight. Orders up to 2,000 USD are\napproved by the vessel's technical superintendent. Orders above 2,000 USD and up to 10,000\nUSD are approved by the technical manager. Orders above 10,000 USD are approved by the\nfleet director. An order must n",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "The passages provide specific details about payment terms, including standard payment terms and exceptions.",
+        "decided_by": "verifier: covered, best score 0.65 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      }
+    ],
+    "summary": {
+      "supported": 12,
+      "partially_supported": 0,
+      "unsupported": 0,
+      "coverage_ratio": 1.0
+    },
+    "prompt_version": "1e895c4753fb",
+    "generated_at": "2026-11-29T22:15:22.578587Z"
+  },
+  "scope": {
+    "answerable_topics": [
+      "Part number",
+      "Supplier information",
+      "Price",
+      "Lead time",
+      "Criticality",
+      "OEM",
+      "Approval thresholds",
+      "Quotation requirements",
+      "Certification",
+      "Emergency purchases",
+      "Lead-time planning",
+      "Payment terms"
+    ],
+    "partially_answerable": [],
+    "unsupported_topics": [],
+    "restrictions": [
+      "Answer only from the provided documents",
+      "Say clearly when the documents do not cover a question"
+    ]
+  }
+}

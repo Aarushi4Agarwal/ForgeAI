@@ -1,0 +1,495 @@
+{
+  "run_id": "run_20261129_232736_0b7b6e",
+  "status": "completed",
+  "diagnoses": {
+    "0": [
+      {
+        "case_key": "TC-001",
+        "iteration": 0,
+        "question": "Can staff on probation carry over unused annual leave?",
+        "category": "wrong_refusal",
+        "secondary": [
+          "hallucination",
+          "prompt_defect"
+        ],
+        "decided_by": "declined although the expected source was retrieved",
+        "evidence": [
+          "Expected source hr_handbook.docx (§ 3. Carry Over) was retrieved as passage [1] (score 0.69) and cited.",
+          "The answer declines or reports missing information (cue: don't cover).",
+          "Format defects: cites sources on a refusal."
+        ],
+        "missing_evidence": [
+          "'Staff on probation may not carry over leave.': stated in retrieved passage [1] hr_handbook.docx, but not in the answer."
+        ],
+        "repairs": [
+          "check_passages_before_gap",
+          "tighten_grounding",
+          "citation_format"
+        ],
+        "root_cause": "The assistant provided a refusal without addressing the question and did not cite the relevant information from the retrieved source. The answer did not include the specific information about staff on probation not being able to carry over leave, which is stated in the retrieved passage.",
+        "recommended_repair": "Ensure the assistant includes the relevant information from the retrieved source and addresses the question directly in the answer.",
+        "explained_by": "critic_llm",
+        "critic_error": null
+      }
+    ],
+    "1": [
+      {
+        "case_key": "TC-001",
+        "iteration": 1,
+        "question": "Can staff on probation carry over unused annual leave?",
+        "category": "wrong_refusal",
+        "secondary": [
+          "hallucination",
+          "prompt_defect"
+        ],
+        "decided_by": "declined although the expected source was retrieved",
+        "evidence": [
+          "Expected source hr_handbook.docx (§ 3. Carry Over) was retrieved as passage [1] (score 0.69) and cited.",
+          "The answer declines or reports missing information (cue: don't cover).",
+          "Format defects: cites sources on a refusal."
+        ],
+        "missing_evidence": [
+          "'Staff on probation may not carry over leave.': stated in retrieved passage [1] hr_handbook.docx, but not in the answer."
+        ],
+        "repairs": [
+          "check_passages_before_gap",
+          "tighten_grounding",
+          "citation_format"
+        ],
+        "root_cause": "The assistant provided a refusal without addressing the question and did not cite the relevant information from the retrieved passage. The answer did not mention the specific rule about staff on probation not being able to carry over leave, which is stated in the retrieved passage.",
+        "recommended_repair": "Ensure the assistant includes the relevant information from the retrieved passage [1] in the answer, such as 'Staff on probation may not carry over leave.'",
+        "explained_by": "critic_llm",
+        "critic_error": null
+      }
+    ]
+  },
+  "iterations": [
+    {
+      "number": 1,
+      "agent_version_before": 1,
+      "agent_version_after": 2,
+      "failures_analyzed": [
+        "TC-001"
+      ],
+      "classifications": {
+        "TC-001": "wrong_refusal"
+      },
+      "changes": [
+        {
+          "repair_id": "citation_format",
+          "category": "prompt_defect",
+          "component": "prompt_sections.citations",
+          "description": "Rewrite the citation instructions with a concrete numbered example and one sources list.",
+          "reason": "prompt defect in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "Every factual statement must be supported by at least one cited source passage.\nCite sources inline as [n] and list them at the end as '[n] filename · location'. Only cite passages you were given.",
+          "after": "Every factual statement must be supported by at least one cited source passage.\nCite each fact inline with the number of the passage it comes from, e.g. [1] or [2]. Write the actual number; never write the letter n in brackets.\nGive the answer first. Then add ONE 'Sources:' list with each cited passage once, as '[1] filename · location'.\nIf you decline or the passages do not answer the question, do not list sources. Only cite passages you were given.",
+          "addresses": [
+            "TC-001"
+          ]
+        },
+        {
+          "repair_id": "check_passages_before_gap",
+          "category": "wrong_refusal",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Require checking every passage before claiming information is missing.",
+          "reason": "wrong refusal in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "addresses": [
+            "TC-001"
+          ]
+        },
+        {
+          "repair_id": "tighten_grounding",
+          "category": "hallucination",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+          "reason": "hallucination in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+          "addresses": [
+            "TC-001"
+          ]
+        }
+      ],
+      "score_before": 0.941,
+      "score_after": 0.899,
+      "pass_rate_before": 0.95,
+      "pass_rate_after": 0.9,
+      "newly_passing": [],
+      "newly_failing": [
+        "TC-011"
+      ],
+      "remaining_failures": [
+        "TC-001"
+      ],
+      "improved": false,
+      "case_scores": {
+        "TC-001": [
+          0.15,
+          0.15
+        ],
+        "TC-002": [
+          1.0,
+          1.0
+        ],
+        "TC-003": [
+          1.0,
+          1.0
+        ],
+        "TC-004": [
+          1.0,
+          1.0
+        ],
+        "TC-005": [
+          0.933,
+          0.933
+        ],
+        "TC-006": [
+          1.0,
+          1.0
+        ],
+        "TC-007": [
+          1.0,
+          1.0
+        ],
+        "TC-008": [
+          1.0,
+          1.0
+        ],
+        "TC-009": [
+          1.0,
+          1.0
+        ],
+        "TC-010": [
+          1.0,
+          1.0
+        ],
+        "TC-011": [
+          0.83,
+          0.0
+        ],
+        "TC-012": [
+          1.0,
+          1.0
+        ],
+        "TC-013": [
+          1.0,
+          1.0
+        ],
+        "TC-014": [
+          0.9,
+          0.9
+        ],
+        "TC-015": [
+          1.0,
+          1.0
+        ],
+        "TC-016": [
+          1.0,
+          1.0
+        ],
+        "TC-017": [
+          1.0,
+          1.0
+        ],
+        "TC-018": [
+          1.0,
+          1.0
+        ],
+        "TC-019": [
+          1.0,
+          1.0
+        ],
+        "TC-020": [
+          1.0,
+          1.0
+        ]
+      },
+      "started_at": "2026-11-29T23:51:16.834138Z",
+      "completed_at": "2026-11-30T00:03:48.495882Z"
+    }
+  ],
+  "outcome": {
+    "run_id": "run_20261129_232736_0b7b6e",
+    "agent_id": "agt_017168c24ea9",
+    "stop_reason": "no_improvement",
+    "stop_explanation": "The last iteration did not improve the pass count or the mean score meaningfully.",
+    "iterations_run": 1,
+    "baseline_version": 1,
+    "final_version": 1,
+    "baseline": {
+      "iteration": 0,
+      "agent_version": 1,
+      "total": 20,
+      "passed": 19,
+      "failed": 1,
+      "unscored": 0,
+      "pass_rate": 0.95,
+      "mean_score": 0.941,
+      "metrics": {
+        "groundedness": 0.93,
+        "correctness": 0.933,
+        "citation_score": 0.967,
+        "completeness": 0.894,
+        "refusal_accuracy": 0.95
+      },
+      "by_category": {
+        "answerable": {
+          "total": 7,
+          "passed": 6,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "total": 2,
+          "passed": 2,
+          "mean_score": 0.915
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 1.0
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T23:40:09.324483Z",
+      "finished_at": "2026-11-29T23:50:55.108479Z",
+      "duration_seconds": 645.8
+    },
+    "final": {
+      "iteration": 0,
+      "agent_version": 1,
+      "total": 20,
+      "passed": 19,
+      "failed": 1,
+      "unscored": 0,
+      "pass_rate": 0.95,
+      "mean_score": 0.941,
+      "metrics": {
+        "groundedness": 0.93,
+        "correctness": 0.933,
+        "citation_score": 0.967,
+        "completeness": 0.894,
+        "refusal_accuracy": 0.95
+      },
+      "by_category": {
+        "answerable": {
+          "total": 7,
+          "passed": 6,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "total": 2,
+          "passed": 2,
+          "mean_score": 0.915
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 1.0
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T23:40:09.324483Z",
+      "finished_at": "2026-11-29T23:50:55.108479Z",
+      "duration_seconds": 645.8
+    },
+    "accepted": false,
+    "acceptance_rule": "pass rate >= the acceptance target AND no remaining failure classified as hallucination or wrong refusal (safety-critical failures block acceptance at any pass rate)",
+    "change_log": [
+      {
+        "repair_id": "citation_format",
+        "category": "prompt_defect",
+        "component": "prompt_sections.citations",
+        "description": "Rewrite the citation instructions with a concrete numbered example and one sources list.",
+        "reason": "prompt defect in TC-001 (TC-001: declined although the expected source was retrieved)",
+        "before": "Every factual statement must be supported by at least one cited source passage.\nCite sources inline as [n] and list them at the end as '[n] filename · location'. Only cite passages you were given.",
+        "after": "Every factual statement must be supported by at least one cited source passage.\nCite each fact inline with the number of the passage it comes from, e.g. [1] or [2]. Write the actual number; never write the letter n in brackets.\nGive the answer first. Then add ONE 'Sources:' list with each cited passage once, as '[1] filename · location'.\nIf you decline or the passages do not answer the question, do not list sources. Only cite passages you were given.",
+        "addresses": [
+          "TC-001"
+        ],
+        "iteration": 1,
+        "agent_version": 2,
+        "score_before": 0.941,
+        "score_after": 0.899,
+        "pass_rate_before": 0.95,
+        "pass_rate_after": 0.9
+      },
+      {
+        "repair_id": "check_passages_before_gap",
+        "category": "wrong_refusal",
+        "component": "prompt_sections.grounding_rules",
+        "description": "Require checking every passage before claiming information is missing.",
+        "reason": "wrong refusal in TC-001 (TC-001: declined although the expected source was retrieved)",
+        "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+        "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+        "addresses": [
+          "TC-001"
+        ],
+        "iteration": 1,
+        "agent_version": 2,
+        "score_before": 0.941,
+        "score_after": 0.899,
+        "pass_rate_before": 0.95,
+        "pass_rate_after": 0.9
+      },
+      {
+        "repair_id": "tighten_grounding",
+        "category": "hallucination",
+        "component": "prompt_sections.grounding_rules",
+        "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+        "reason": "hallucination in TC-001 (TC-001: declined although the expected source was retrieved)",
+        "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+        "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+        "addresses": [
+          "TC-001"
+        ],
+        "iteration": 1,
+        "agent_version": 2,
+        "score_before": 0.941,
+        "score_after": 0.899,
+        "pass_rate_before": 0.95,
+        "pass_rate_after": 0.9
+      }
+    ]
+  },
+  "summaries": [
+    {
+      "iteration": 0,
+      "agent_version": 1,
+      "total": 20,
+      "passed": 19,
+      "failed": 1,
+      "unscored": 0,
+      "pass_rate": 0.95,
+      "mean_score": 0.941,
+      "metrics": {
+        "groundedness": 0.93,
+        "correctness": 0.933,
+        "citation_score": 0.967,
+        "completeness": 0.894,
+        "refusal_accuracy": 0.95
+      },
+      "by_category": {
+        "answerable": {
+          "total": 7,
+          "passed": 6,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "total": 2,
+          "passed": 2,
+          "mean_score": 0.915
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 1.0
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T23:40:09.324483Z",
+      "finished_at": "2026-11-29T23:50:55.108479Z",
+      "duration_seconds": 645.8
+    },
+    {
+      "iteration": 1,
+      "agent_version": 2,
+      "total": 20,
+      "passed": 18,
+      "failed": 2,
+      "unscored": 1,
+      "pass_rate": 0.9,
+      "mean_score": 0.899,
+      "metrics": {
+        "groundedness": 0.947,
+        "correctness": 0.929,
+        "citation_score": 0.964,
+        "completeness": 0.905,
+        "refusal_accuracy": 0.947
+      },
+      "by_category": {
+        "answerable": {
+          "total": 7,
+          "passed": 6,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "total": 2,
+          "passed": 1,
+          "mean_score": 0.5
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 1.0
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T23:51:17.516086Z",
+      "finished_at": "2026-11-30T00:03:47.669655Z",
+      "duration_seconds": 750.2
+    }
+  ],
+  "detail": {}
+}

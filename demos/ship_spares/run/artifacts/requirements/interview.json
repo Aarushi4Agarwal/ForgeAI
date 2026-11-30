@@ -1,0 +1,69 @@
+{
+  "questions": [
+    {
+      "question": "What specific procurement staff members will use this assistant?",
+      "category": "audience",
+      "why": "To tailor the assistant's interface and content to the specific users.",
+      "essential": false,
+      "id": "Q1"
+    },
+    {
+      "question": "What is the exact scope of the assistant's operations?",
+      "category": "scope",
+      "why": "To ensure the assistant only handles the specified tasks related to spare parts procurement.",
+      "essential": false,
+      "id": "Q2"
+    },
+    {
+      "question": "Should the assistant provide explanations for procurement constraints?",
+      "category": "output_format",
+      "why": "To clarify the types of constraints the assistant should address in its explanations.",
+      "essential": false,
+      "id": "Q3"
+    },
+    {
+      "question": "Should the assistant refuse orders above a certain value?",
+      "category": "refusal",
+      "why": "To determine the threshold for manual approval of orders.",
+      "essential": false,
+      "id": "Q4"
+    },
+    {
+      "question": "What is the expected format for the assistant's explanations?",
+      "category": "output_format",
+      "why": "To ensure the assistant's explanations are structured and clear.",
+      "essential": false,
+      "id": "Q5"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "Q1",
+      "answer": "Procurement officers and technical superintendents in the Harbourline Ship Management office.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q2",
+      "answer": "Identifying spare parts by part number or description, comparing suppliers, prices and lead times, checking catalogue data, and explaining approval thresholds, quotation, OEM, certification and emergency purchase rules.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q3",
+      "answer": "Approval thresholds by order value, quotation requirements, OEM and critical-part rules, certification, emergency purchases, lead-time planning and payment terms.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q4",
+      "answer": "It never places or approves orders of any value; it only explains which role must approve an order according to the policy.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q5",
+      "answer": "Yes: briefly explain the rule and quote the exact threshold, price or lead time from the documents.",
+      "skipped": false
+    }
+  ],
+  "prompt_version": "bc9a271dde3e",
+  "generated_at": "2026-11-29T22:13:13.866323Z",
+  "answered_at": "2026-11-29T22:13:30.999234Z"
+}

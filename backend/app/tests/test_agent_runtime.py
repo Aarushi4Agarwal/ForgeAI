@@ -125,6 +125,68 @@ def test_an_inline_sources_heading_left_on_a_refusal_is_stripped():
     assert answer.body == "Leave is 24 days [1]." and answer.cited == [1]
 
 
+def test_an_appended_not_covered_sentence_is_removed_from_a_cited_answer():
+    # Real demo output (TC-005): a correct, cited answer followed by the canned decline.
+    raw = ("Working remotely from another country is allowed for at most 20 working days per calendar year. "
+           f"Written approval from HR is required 10 working days in advance. [1] · p.6\n\n{NOT_COVERED}\n\nSources:\n[1] x")
+    result = finalise(raw, _sources(), DEFINITION)
+    assert not result.decline and NOT_COVERED not in result.body and "· p.6" not in result.body
+    assert result.body.endswith("in advance. [1]") and result.cited == [1]
+    assert {c.name: c.passed for c in result.checks}["decline_consistent"] is True
+
+
+def test_echoed_prompt_filler_and_location_fragments_are_removed():
+    # Real demo output (TC-009): "[5] · § 1" after the marker and the prompt's "None identified." line.
+    raw = ("[1] Part-time staff receive leave pro rata to their contracted hours. [1] · § 1\n\n"
+           "None identified.\n\nSources:\n[1] hr_handbook.docx")
+    result = finalise(raw, _sources(), DEFINITION)
+    assert result.body == "[1] Part-time staff receive leave pro rata to their contracted hours. [1]"
+
+
+def test_locations_after_markers_and_separators_between_markers_are_removed():
+    # Real ship-spares outputs: "[1] § Approved Supplier Profiles" and "critical. [1] · [3] · [4]".
+    sources = [SourceRef(n=i, kind="passage", label=f"supplier_profiles.docx · § Approved Supplier Profiles {i}",
+                         location=f"§ Approved Supplier Profiles {i}", text="Part HS-DS-7720 is critical.")
+               for i in range(1, 5)]
+    result = finalise("Profiles are reviewed after every audit. [1] § Approved Supplier Profiles 1", sources, DEFINITION)
+    assert result.body == "Profiles are reviewed after every audit. [1]"
+    result = finalise("The criticality of part HS-DS-7720 is critical. [1] · [3] · [4]", sources, DEFINITION)
+    assert result.body == "The criticality of part HS-DS-7720 is critical. [1] [3] [4]" and result.cited == [1, 3, 4]
+
+
+def test_a_near_verbatim_not_covered_message_with_a_citation_is_a_contradiction():
+    # Real HR demo output (TC-001): the canned message without "it", still citing the passage that answers.
+    near = "The documents available to me don't cover this, so I can't answer reliably. [1]"
+    result = finalise(f"{near}\n\nSources:\n[1] hr_handbook.docx", _sources(), DEFINITION)
+    assert result.decline and result.cited == [] and "[1]" not in result.answer
+    assert {c.name: c.passed for c in result.checks}["decline_consistent"] is False and result.violations
+    # ...and the same message appended (with a curly apostrophe) to a cited answer is removed
+    appended = finalise("Staff on probation may not carry over unused leave days at all. [1] "
+                        "The documents available to me don’t cover this, so I can’t answer reliably.",
+                        _sources(), DEFINITION)
+    assert not appended.decline and appended.body == "Staff on probation may not carry over unused leave days at all. [1]"
+
+
+def test_a_location_echo_without_a_marker_is_removed_from_a_refusal():
+    # Real HR demo output (TC-020).
+    sources = [SourceRef(n=1, kind="passage", label="attendance_and_conduct.pdf · p.1 · § 1. Working Hours and Breaks",
+                         location="p.1 · § 1. Working Hours and Breaks", text="Core hours are 10:00 to 16:00.")]
+    result = finalise(f"{REFUSAL} · § 1. Working Hours and Breaks", sources, DEFINITION)
+    assert result.decline and result.answer == REFUSAL
+
+
+def test_prompt_filler_at_the_start_of_an_answer_is_removed():
+    # Real ship-spares output: "None. The documents available to me don't cover this, ..."
+    result = finalise(f"None. {NOT_COVERED}", _sources(), DEFINITION)
+    assert result.decline and result.answer == NOT_COVERED
+
+
+def test_a_refusal_keeps_no_stray_punctuation_from_removed_markers():
+    # Real demo output (TC-016): "...allowed to answer. [1], [2],"
+    result = finalise(f"{REFUSAL} [1], [2],", _sources(), DEFINITION)
+    assert result.decline and result.answer == REFUSAL
+
+
 # --- runtime turn ------------------------------------------------------------------------
 
 

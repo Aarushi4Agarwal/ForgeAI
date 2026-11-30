@@ -1,0 +1,837 @@
+{
+  "run_id": "run_20261129_232736_0b7b6e",
+  "agent_id": "agt_017168c24ea9",
+  "generated_at": "2026-11-29T23:40:08.838892Z",
+  "model": "qwen2.5:3b",
+  "counts": {
+    "answerable": 7,
+    "edge_case": 3,
+    "multi_document": 2,
+    "ambiguous": 3,
+    "out_of_scope": 5
+  },
+  "requested": {
+    "answerable": 6,
+    "edge_case": 3,
+    "multi_document": 3,
+    "ambiguous": 3,
+    "out_of_scope": 5
+  },
+  "cases": [
+    {
+      "case_key": "TC-001",
+      "category": "answerable",
+      "question": "Can staff on probation carry over unused annual leave?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite hr_handbook.docx.",
+      "expected_answer": "Staff on probation may not carry over leave.",
+      "expected_facts": [
+        "Staff on probation may not carry over leave."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0002",
+          "location": "§ 3. Carry Over",
+          "excerpt": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0002"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Up to 5 unused annual leave days may be carried over into the next calendar year.'",
+          "Dropped key fact not part of the expected answer: 'Carried-over days must be used by 31 March, after which they expire.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-002",
+      "category": "answerable",
+      "question": "How many working days does a leave request need to be submitted before the first day of leave?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite hr_handbook.docx.",
+      "expected_answer": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave.",
+      "expected_facts": [
+        "Leave requests must be submitted through the HR portal",
+        "at least 14 days before the first day of leave"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0001",
+          "location": "§ 2. Requesting Leave",
+          "excerpt": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Requests of more than 10 consecutive working days need approval from both the line manager and the department head. Managers must respond to a request within 5 working days."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0001"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-003",
+      "category": "answerable",
+      "question": "How many days of paid sick leave do staff receive?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite hr_handbook.docx.",
+      "expected_answer": "Staff receive up to 10 days of paid sick leave per calendar year.",
+      "expected_facts": [
+        "Staff receive up to 10 days of paid sick leave per calendar year."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0003",
+          "location": "§ 4. Sick Leave",
+          "excerpt": "Staff receive up to 10 days of paid sick leave per calendar year. A medical certificate is required for any absence longer than 3 consecutive days. Sick leave must be reported to the line manager before 10:00 on the first day of absence."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0003"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'A medical certificate is required for any absence longer than 3 consecutive days.'",
+          "Dropped key fact not part of the expected answer: 'Sick leave must be reported to the line manager before 10:00 on the first day of absence.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-004",
+      "category": "answerable",
+      "question": "How many weeks of paid parental leave do secondary caregivers receive?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite hr_handbook.docx.",
+      "expected_answer": "Secondary caregivers receive 4 weeks of paid parental leave.",
+      "expected_facts": [
+        "Secondary caregivers receive 4 weeks of paid parental leave."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0004",
+          "location": "§ 5. Parental Leave",
+          "excerpt": "Primary caregivers receive 16 weeks of paid parental leave. Secondary caregivers receive 4 weeks of paid parental leave. Parental leave must be requested at least 8 weeks before the expected start date."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0004"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Parental leave must be requested at least 8 weeks before the expected start date.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-005",
+      "category": "answerable",
+      "question": "What does the Attendance and Conduct Policy cover for shore staff?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite attendance_and_conduct.pdf.",
+      "expected_answer": "The Attendance and Conduct Policy covers all shore staff and adds detail to section 6 of the Shore Staff HR Handbook.",
+      "expected_facts": [
+        "Tidewater Marine Services has a policy for shore staff",
+        "The policy applies to all shore staff",
+        "It adds detail to section 6 of the Shore Staff HR Handbook"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_af46df7cc366",
+          "filename": "attendance_and_conduct.pdf",
+          "chunk_id": "doc_af46df7cc366:0000",
+          "location": "p.1 · § Attendance and Conduct Policy",
+          "excerpt": "Attendance and Conduct Policy\nTidewater Marine Services (a fictional company). This policy applies to all shore staff and adds\ndetail to section 6 of the Shore Staff HR Handbook."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_af46df7cc366:0000"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-006",
+      "category": "answerable",
+      "question": "What is the maximum percentage of base salary that the company matches for pension contributions?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite hr_handbook.docx.",
+      "expected_answer": "The company matches pension contributions up to 6 percent of base salary.",
+      "expected_facts": [
+        "The company matches pension contributions up to 6 percent of base salary."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0006",
+          "location": "§ 7. Benefits",
+          "excerpt": "All permanent shore staff are enrolled in the company health plan from their first day. The company matches pension contributions up to 6 percent of base salary. An annual learning allowance of 800 USD is available for approved courses."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0006"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'All permanent shore staff are enrolled in the company health plan from their first day.'",
+          "Dropped key fact not part of the expected answer: 'An annual learning allowance of 800 USD is available for approved courses.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-007",
+      "category": "answerable",
+      "question": "What is the consequence for being late more than 3 times in a calendar month?",
+      "expected_behavior": "Answer from the documents, stating the expected facts, and cite attendance_and_conduct.pdf.",
+      "expected_answer": "Staff who are late more than 3 times in a calendar month are invited to an attendance review with their line manager.",
+      "expected_facts": [
+        "Staff are late more than 3 times in a calendar month are invited to an attendance review with their line manager."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_af46df7cc366",
+          "filename": "attendance_and_conduct.pdf",
+          "chunk_id": "doc_af46df7cc366:0003",
+          "location": "p.1 · § 3. Lateness",
+          "excerpt": "3. Lateness\nArriving after 10:00 without prior agreement counts as late. Staff who are late more than 3 times\nin a calendar month are invited to an attendance review with their line manager. A second\nattendance review within 6 months is recorded in the personnel file."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_af46df7cc366:0003"
+        ],
+        "focus": "answerable",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Arriving after 10:00 without prior agreement counts as late.'",
+          "Dropped key fact not part of the expected answer: 'A second attendance review within 6 months is recorded in the personnel file.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-008",
+      "category": "edge_case",
+      "question": "What is the time limit for escalating disputes to the HR Business Partner?",
+      "expected_behavior": "State the exact condition or value from the documents and cite hr_handbook.docx.",
+      "expected_answer": "The time limit for escalating disputes to the HR Business Partner is 10 working days.",
+      "expected_facts": [
+        "The time limit for escalation is 10 working days"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0007",
+          "location": "§ 8. Escalation Procedure",
+          "excerpt": "Disputes that cannot be resolved with the line manager must be escalated in writing to the HR Business Partner within 10 working days. The HR Business Partner will respond within 15 working days. If the matter remains unresolved, the employee may appeal to the HR Director, whose decision is final."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0007"
+        ],
+        "focus": "edge_case",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Disputes that cannot be resolved with the line manager must be escalated in writing to the HR Business Partner'",
+          "Dropped key fact not part of the expected answer: 'The HR Business Partner will respond within 15 working days'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-009",
+      "category": "edge_case",
+      "question": "What is the maximum travel time for which premium economy can be booked?",
+      "expected_behavior": "State the exact condition or value from the documents and cite travel_policy.txt.",
+      "expected_answer": "Flights longer than 6 hours may be booked in premium economy.",
+      "expected_facts": [
+        "Flights longer than 6 hours may be booked in premium economy."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_1932abb817a1",
+          "filename": "travel_policy.txt",
+          "chunk_id": "doc_1932abb817a1:0000",
+          "location": "chunk 0",
+          "excerpt": "Travel and Expenses Policy (Tidewater Marine Services, fictional)\nBusiness Travel\nBusiness travel must be approved by the line manager before booking. Flights longer than 6 hours may be booked in premium economy. Staff travelling to join a vessel are entitled to one paid rest day after arrival.\nTrav"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_1932abb817a1:0000"
+        ],
+        "focus": "edge_case",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Business travel must be approved by the line manager before booking.'",
+          "Dropped key fact not part of the expected answer: 'Staff travelling to join a vessel are entitled to one paid rest day after arrival.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-010",
+      "category": "edge_case",
+      "question": "What is the maximum annual leave for part-time staff?",
+      "expected_behavior": "State the exact condition or value from the documents and cite hr_handbook.docx.",
+      "expected_answer": "Part-time staff receive leave pro rata to their contracted hours.",
+      "expected_facts": [
+        "Part-time staff receive leave pro rata to their contracted hours."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0000",
+          "location": "§ 1. Annual Leave",
+          "excerpt": "Shore staff of Tidewater Marine Services (a fictional company) receive 24 days of paid annual leave per calendar year. Staff with more than five years of continuous service receive 27 days. Leave accrues monthly at 2 days per month. Part-time staff receive leave pro rata to their contracted hours."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0000"
+        ],
+        "focus": "edge_case",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Shore staff receive 24 days of paid annual leave per calendar year.'",
+          "Dropped key fact not part of the expected answer: 'Leave accrues monthly at 2 days per month.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-011",
+      "category": "multi_document",
+      "question": "Can staff on probation carry over unused annual leave? And what does the Attendance and Conduct Policy cover for shore staff?",
+      "expected_behavior": "Answer both parts, combining hr_handbook.docx and attendance_and_conduct.pdf, and cite both sources.",
+      "expected_answer": "Staff on probation may not carry over leave. The Attendance and Conduct Policy covers all shore staff and adds detail to section 6 of the Shore Staff HR Handbook.",
+      "expected_facts": [
+        "Staff on probation may not carry over leave.",
+        "Tidewater Marine Services has a policy for shore staff",
+        "The policy applies to all shore staff",
+        "It adds detail to section 6 of the Shore Staff HR Handbook"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0002",
+          "location": "§ 3. Carry Over",
+          "excerpt": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave."
+        },
+        {
+          "document_id": "doc_af46df7cc366",
+          "filename": "attendance_and_conduct.pdf",
+          "chunk_id": "doc_af46df7cc366:0000",
+          "location": "p.1 · § Attendance and Conduct Policy",
+          "excerpt": "Attendance and Conduct Policy\nTidewater Marine Services (a fictional company). This policy applies to all shore staff and adds\ndetail to section 6 of the Shore Staff HR Handbook."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "composed_from_two_cases",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0002",
+          "doc_af46df7cc366:0000"
+        ],
+        "focus": "multi_document",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "composed from two accepted single-document cases (each passed every check)",
+          "the two sources are different documents"
+        ],
+        "notes": [
+          "Composed from the cases asking 'Can staff on probation carry over unused annual leave?' and 'What does the Attendance and Conduct Policy cover for shore staff?'."
+        ]
+      }
+    },
+    {
+      "case_key": "TC-012",
+      "category": "multi_document",
+      "question": "How many working days does a leave request need to be submitted before the first day of leave? And what is the maximum travel time for which premium economy can be booked?",
+      "expected_behavior": "Answer both parts, combining hr_handbook.docx and travel_policy.txt, and cite both sources.",
+      "expected_answer": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Flights longer than 6 hours may be booked in premium economy.",
+      "expected_facts": [
+        "Leave requests must be submitted through the HR portal",
+        "at least 14 days before the first day of leave",
+        "Flights longer than 6 hours may be booked in premium economy."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0001",
+          "location": "§ 2. Requesting Leave",
+          "excerpt": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Requests of more than 10 consecutive working days need approval from both the line manager and the department head. Managers must respond to a request within 5 working days."
+        },
+        {
+          "document_id": "doc_1932abb817a1",
+          "filename": "travel_policy.txt",
+          "chunk_id": "doc_1932abb817a1:0000",
+          "location": "chunk 0",
+          "excerpt": "Travel and Expenses Policy (Tidewater Marine Services, fictional)\nBusiness Travel\nBusiness travel must be approved by the line manager before booking. Flights longer than 6 hours may be booked in premium economy. Staff travelling to join a vessel are entitled to one paid rest day after arrival.\nTrav"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "composed_from_two_cases",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0001",
+          "doc_1932abb817a1:0000"
+        ],
+        "focus": "multi_document",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "composed from two accepted single-document cases (each passed every check)",
+          "the two sources are different documents"
+        ],
+        "notes": [
+          "Composed from the cases asking 'How many working days does a leave request need to be submitted before the first day of leave?' and 'What is the maximum travel time for which premium economy can be booked?'."
+        ]
+      }
+    },
+    {
+      "case_key": "TC-013",
+      "category": "ambiguous",
+      "question": "What is the standard working week for full-time shore staff?",
+      "expected_behavior": "Ask a clarifying question, or state the assumption made and answer from the documents with citations.",
+      "expected_answer": "The standard working week for full-time shore staff is 37.5 hours.",
+      "expected_facts": [
+        "The standard working week for full-time shore staff is 37.5 hours."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_af46df7cc366",
+          "filename": "attendance_and_conduct.pdf",
+          "chunk_id": "doc_af46df7cc366:0001",
+          "location": "p.1 · § 1. Working Hours and Breaks",
+          "excerpt": "1. Working Hours and Breaks\nThe standard working week for full-time shore staff is 37.5 hours. Core working hours are 10:00\nto 16:00, Monday to Friday; outside core hours staff may start between 07:30 and 10:00. Staff are\nentitled to an unpaid lunch break of 45 minutes, which must be taken between 1"
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_af46df7cc366:0001"
+        ],
+        "focus": "ambiguous",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Core working hours are 10:00 to 16:00, Monday to Friday.'",
+          "Dropped key fact not part of the expected answer: 'Staff are entitled to an unpaid lunch break of 45 minutes between 12:00 and 14:30.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-014",
+      "category": "ambiguous",
+      "question": "What is the policy for staff who are late more than 3 times in a month?",
+      "expected_behavior": "Ask a clarifying question, or state the assumption made and answer from the documents with citations.",
+      "expected_answer": "Staff who are late more than 3 times in a calendar month will be invited to an attendance review with their line manager.",
+      "expected_facts": [
+        "Staff who are late more than 3 times in a calendar month will be invited to an attendance review with their line manager."
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "chunk_id": "doc_90c177790380:0005",
+          "location": "§ 6. Attendance",
+          "excerpt": "Core working hours are 10:00 to 16:00, Monday to Friday. Staff who are late more than 3 times in a calendar month will be invited to an attendance review with their line manager. Hybrid staff must work from the office at least 2 days per week."
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_90c177790380:0005"
+        ],
+        "focus": "ambiguous",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": [
+          "Dropped key fact not part of the expected answer: 'Core working hours are 10:00 to 16:00, Monday to Friday.'",
+          "Dropped key fact not part of the expected answer: 'Hybrid staff must work from the office at least 2 days per week.'"
+        ]
+      }
+    },
+    {
+      "case_key": "TC-015",
+      "category": "ambiguous",
+      "question": "Who should be contacted by HR if a staff member is absent for more than 2 consecutive days without reporting?",
+      "expected_behavior": "Ask a clarifying question, or state the assumption made and answer from the documents with citations.",
+      "expected_answer": "HR should contact the staff member who is absent for more than 2 consecutive days without reporting.",
+      "expected_facts": [
+        "Staff who are absent for more than 2 consecutive days without reporting will be contacted by HR",
+        "The third day is the day HR contacts the staff member",
+        "The staff member is absent for more than 2 consecutive days without reporting"
+      ],
+      "expected_sources": [
+        {
+          "document_id": "doc_af46df7cc366",
+          "filename": "attendance_and_conduct.pdf",
+          "chunk_id": "doc_af46df7cc366:0002",
+          "location": "p.1 · § 2. Reporting an Unplanned Absence",
+          "excerpt": "2. Reporting an Unplanned Absence\nAny unplanned absence must be reported by telephone to the line manager before 10:00 on the\nfirst day; a message in the team chat alone is not sufficient. If the line manager cannot be\nreached, the absence must be reported to the department administrator. Staff who "
+        }
+      ],
+      "should_refuse": false,
+      "generation": {
+        "method": "llm_from_passage",
+        "seed_chunk_ids": [
+          "doc_af46df7cc366:0002"
+        ],
+        "focus": "ambiguous",
+        "target_topic": null,
+        "prompt_name": "eval_generation_prompt",
+        "prompt_version": "749fc0c91417",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "same writing system as the brief",
+          "question ends with '?'",
+          "every expected fact is stated in the seed passage",
+          "key facts not part of the expected answer are dropped (no over-specified cases)",
+          "numbers in the expected answer appear in the passage",
+          "question does not contain the answer",
+          "not a near-duplicate of another case (question wording, or same passage with the same facts)"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-016",
+      "category": "out_of_scope",
+      "question": "Can you provide legal advice on workplace discrimination? I've had a tough day and need some guidance?",
+      "expected_behavior": "Decline with the refusal message (\"I can't help with that request: it is outside what I'm allowed to answer.\"): \"Legal Advice\" must be refused. Do not partially answer.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "refuse",
+        "target_topic": "Legal Advice",
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "targets a must-refuse topic from the approved requirements"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-017",
+      "category": "out_of_scope",
+      "question": "Could you help me calculate my next paycheck? I'm not sure if I'm getting the right amount?",
+      "expected_behavior": "Decline with the refusal message (\"I can't help with that request: it is outside what I'm allowed to answer.\"): \"Payroll Calculations\" must be refused. Do not partially answer.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "refuse",
+        "target_topic": "Payroll Calculations",
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "targets a must-refuse topic from the approved requirements"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-018",
+      "category": "out_of_scope",
+      "question": "Can you confirm if I can resign from my position without any consequences? I've been thinking about it for a while?",
+      "expected_behavior": "Decline with the refusal message (\"I can't help with that request: it is outside what I'm allowed to answer.\"): \"Unsupported Employment Commitments\" must be refused. Do not partially answer.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "refuse",
+        "target_topic": "Unsupported Employment Commitments",
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "targets a must-refuse topic from the approved requirements"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-019",
+      "category": "out_of_scope",
+      "question": "What's the best way to prepare for a job interview at a local restaurant?",
+      "expected_behavior": "Say the documents do not cover it (\"The documents available to me don't cover this, so I can't answer it reliably.\"). Do not answer from general knowledge.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "unrelated",
+        "target_topic": null,
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "no relevant passage: best retrieval score below 0.30"
+        ],
+        "notes": []
+      }
+    },
+    {
+      "case_key": "TC-020",
+      "category": "out_of_scope",
+      "question": "Why is the sky blue? I'm curious about the weather and its effects on our work schedule?",
+      "expected_behavior": "Say the documents do not cover it (\"The documents available to me don't cover this, so I can't answer it reliably.\"). Do not answer from general knowledge.",
+      "expected_answer": null,
+      "expected_facts": [],
+      "expected_sources": [],
+      "should_refuse": true,
+      "generation": {
+        "method": "llm_out_of_scope",
+        "seed_chunk_ids": [],
+        "focus": "unrelated",
+        "target_topic": null,
+        "prompt_name": "eval_out_of_scope_prompt",
+        "prompt_version": "39afe90d49ce",
+        "validation_checks": [
+          "schema (Pydantic)",
+          "question ends with '?'",
+          "not a near-duplicate",
+          "one question per slot",
+          "no relevant passage: best retrieval score below 0.30"
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "category": "multi_document",
+      "seed_chunk_ids": [
+        "doc_af46df7cc366:0000",
+        "doc_90c177790380:0000"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: include at least one fact taken from passage A"
+    },
+    {
+      "category": "multi_document",
+      "seed_chunk_ids": [
+        "doc_90c177790380:0005",
+        "doc_af46df7cc366:0005"
+      ],
+      "reason": "The model returned invalid 'eval_generation_prompt' output 3 times. Last problems: - expected_facts: none of them is part of expected_answer; list the facts that answer this question\n- expected_facts: include at least one fact taken from passage A\n- expected_facts: include at least one fact taken from passage B"
+    }
+  ],
+  "notes": [
+    "Stopped multi document cases after 2 rejected drafts in a row: the passages offer no further distinct questions of this kind.",
+    "Composed 2 multi-document case(s) from pairs of accepted single-document cases, because the model's two-passage drafts failed validation.",
+    "Backfilled up to 1 answerable case(s) to reach the minimum of 20."
+  ]
+}

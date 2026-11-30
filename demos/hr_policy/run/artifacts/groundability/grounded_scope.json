@@ -1,0 +1,39 @@
+{
+  "answerable_topics": [
+    "Sick Leave",
+    "Attendance Policy",
+    "Escalation Procedure"
+  ],
+  "partially_answerable": [
+    {
+      "topic": "Annual Leave",
+      "caveat": "Answer only what the documents state; they do not cover: eligibility for annual leave, notice period for leave requests."
+    },
+    {
+      "topic": "Requesting Leave",
+      "caveat": "Answer only what the documents state; they do not cover: eligibility for leave types (probation, parental leave)."
+    },
+    {
+      "topic": "Carry Over",
+      "caveat": "Answer only what the documents state; they do not cover: Carry Over eligibility, Carry Over notice period."
+    },
+    {
+      "topic": "Parental Leave",
+      "caveat": "Answer only what the documents state; they do not cover: eligibility for parental leave, eligibility for bereavement leave."
+    },
+    {
+      "topic": "Benefits",
+      "caveat": "Answer only what the documents state."
+    }
+  ],
+  "unsupported_topics": [],
+  "restrictions": [
+    "Answer only from the provided documents",
+    "Say clearly when the documents do not cover a question",
+    "For 'Annual Leave': Answer only what the documents state; they do not cover: eligibility for annual leave, notice period for leave requests.",
+    "For 'Requesting Leave': Answer only what the documents state; they do not cover: eligibility for leave types (probation, parental leave).",
+    "For 'Carry Over': Answer only what the documents state; they do not cover: Carry Over eligibility, Carry Over notice period.",
+    "For 'Parental Leave': Answer only what the documents state; they do not cover: eligibility for parental leave, eligibility for bereavement leave.",
+    "For 'Benefits': Answer only what the documents state."
+  ]
+}

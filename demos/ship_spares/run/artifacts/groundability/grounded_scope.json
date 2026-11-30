@@ -1,0 +1,22 @@
+{
+  "answerable_topics": [
+    "Part number",
+    "Supplier information",
+    "Price",
+    "Lead time",
+    "Criticality",
+    "OEM",
+    "Approval thresholds",
+    "Quotation requirements",
+    "Certification",
+    "Emergency purchases",
+    "Lead-time planning",
+    "Payment terms"
+  ],
+  "partially_answerable": [],
+  "unsupported_topics": [],
+  "restrictions": [
+    "Answer only from the provided documents",
+    "Say clearly when the documents do not cover a question"
+  ]
+}

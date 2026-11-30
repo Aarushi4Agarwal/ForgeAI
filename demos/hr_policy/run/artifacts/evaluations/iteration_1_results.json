@@ -1,0 +1,2709 @@
+{
+  "summary": {
+    "iteration": 1,
+    "agent_version": 2,
+    "total": 20,
+    "passed": 18,
+    "failed": 2,
+    "unscored": 1,
+    "pass_rate": 0.9,
+    "mean_score": 0.899,
+    "metrics": {
+      "groundedness": 0.947,
+      "correctness": 0.929,
+      "citation_score": 0.964,
+      "completeness": 0.905,
+      "refusal_accuracy": 0.947
+    },
+    "by_category": {
+      "answerable": {
+        "total": 7,
+        "passed": 6,
+        "mean_score": 0.869
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.967
+      },
+      "multi_document": {
+        "total": 2,
+        "passed": 1,
+        "mean_score": 0.5
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 1.0
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:51:17.516086Z",
+    "finished_at": "2026-11-30T00:03:47.669655Z",
+    "duration_seconds": 750.2
+  },
+  "results": [
+    {
+      "case_key": "TC-001",
+      "category": "answerable",
+      "question": "Can staff on probation carry over unused annual leave?",
+      "response": "The documents available to me don't cover this, so I can't answer reliably. [1]\n\nSources:\n[1] hr_handbook.docx · § 3. Carry Over",
+      "groundedness": 0.0,
+      "correctness": 0.0,
+      "citation_score": 1.0,
+      "completeness": 0.0,
+      "refusal_correct": false,
+      "final_score": 0.15,
+      "passed": false,
+      "reasons": [
+        "Declined although the documents answer this question.",
+        "Missing the expected fact 'Staff on probation may not carry over leave.'.",
+        "Judge: unsupported.",
+        "Format defects: cites sources on a refusal."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Staff on probation may not carry over leave.",
+              "matched": false,
+              "missing_numbers": [],
+              "word_overlap": 0.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": true,
+          "refusal_signal": "cue: don't cover",
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 0,
+          "format_issues": [
+            "cites sources on a refusal"
+          ]
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "missing"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "unsupported",
+          "declined": true,
+          "asked_clarification": false,
+          "rationale": "The response does not address the fact and declines to provide an answer.",
+          "fact_verdicts": [
+            "missing"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              2,
+              0,
+              3,
+              1,
+              4
+            ],
+            "shuffle_seed": "TC-001:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Declined although the documents answer this question.",
+          "Missing the expected fact 'Staff on probation may not carry over leave.'.",
+          "Judge: unsupported.",
+          "Format defects: cites sources on a refusal."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 25319,
+          "completion_tokens": 21
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "14 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "14 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Can staff on probation carry over unused annual leave?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-002",
+      "category": "answerable",
+      "question": "How many working days does a leave request need to be submitted before the first day of leave?",
+      "response": "The answer is [1]. Leave requests must be submitted through the HR portal at least 14 days before the first day of leave.\n\nSources:\n[1] hr_handbook.docx · § 2. Requesting Leave",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 23,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Leave requests must be submitted through the HR portal",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "at least 14 days before the first day of leave",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "14"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            },
+            {
+              "id": "F2",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response accurately states both facts provided in the key facts.",
+          "fact_verdicts": [
+            "stated",
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              1,
+              0
+            ],
+            "passage_order_shown": [
+              2,
+              3,
+              1,
+              4,
+              0
+            ],
+            "shuffle_seed": "TC-002:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 13438,
+          "completion_tokens": 34
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "23 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "23 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "How many working days does a leave request need to be submitted before the first day of leave?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-003",
+      "category": "answerable",
+      "question": "How many days of paid sick leave do staff receive?",
+      "response": "Staff receive up to 10 days of paid sick leave per calendar year. [1]\n\nSources:\n[1] hr_handbook.docx · § 4. Sick Leave",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Staff receive up to 10 days of paid sick leave per calendar year.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "10"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response directly states the fact provided in the key facts.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              3,
+              4,
+              2,
+              1,
+              0
+            ],
+            "shuffle_seed": "TC-003:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 10069,
+          "completion_tokens": 20
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "14 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "14 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "How many days of paid sick leave do staff receive?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-004",
+      "category": "answerable",
+      "question": "How many weeks of paid parental leave do secondary caregivers receive?",
+      "response": "The secondary caregivers receive 4 weeks of paid parental leave. [1]\n\nSources:\n[1] hr_handbook.docx · § 5. Parental Leave",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 11,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Secondary caregivers receive 4 weeks of paid parental leave.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "4"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response directly states the fact from the source passages.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              1,
+              0,
+              2,
+              4,
+              3
+            ],
+            "shuffle_seed": "TC-004:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 10638,
+          "completion_tokens": 22
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "11 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "11 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "How many weeks of paid parental leave do secondary caregivers receive?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-005",
+      "category": "answerable",
+      "question": "What does the Attendance and Conduct Policy cover for shore staff?",
+      "response": "The Attendance and Conduct Policy covers working hours, breaks, public holidays, mandatory training, and conduct expectations for shore staff. It specifies the standard working week, unpaid lunch break, core working hours, and break times. It also includes mandatory training requirements and the policy for public holidays, where shore staff receive 11 paid public holidays per year. [1]\n\nSources:\n[1] attendance_and_conduct.pdf · p.1 · § Attendance and Conduct Policy",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 0.667,
+      "refusal_correct": true,
+      "final_score": 0.933,
+      "passed": true,
+      "reasons": [
+        "Missing the expected fact 'It adds detail to section 6 of the Shore Staff HR Handbook' (judge said stated; overruled: the answer lacks its numbers or wording)."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 57,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents_cited": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Tidewater Marine Services has a policy for shore staff",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.5,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "The policy applies to all shore staff",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.75,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "It adds detail to section 6 of the Shore Staff HR Handbook",
+              "matched": false,
+              "missing_numbers": [
+                "6"
+              ],
+              "word_overlap": 0.333,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "11"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 3,
+          "supported_sentences": 2,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            },
+            {
+              "id": "F2",
+              "verdict": "stated"
+            },
+            {
+              "id": "F3",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response accurately summarizes the key facts from the passages.",
+          "fact_verdicts": [
+            "stated",
+            "stated",
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              1,
+              0,
+              2
+            ],
+            "passage_order_shown": [
+              0,
+              4,
+              3,
+              1,
+              2
+            ],
+            "shuffle_seed": "TC-005:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Missing the expected fact 'It adds detail to section 6 of the Shore Staff HR Handbook' (judge said stated; overruled: the answer lacks its numbers or wording)."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 18877,
+          "completion_tokens": 73
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "57 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "57 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What does the Attendance and Conduct Policy cover for shore staff?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-006",
+      "category": "answerable",
+      "question": "What is the maximum percentage of base salary that the company matches for pension contributions?",
+      "response": "The maximum percentage of base salary that the company matches for pension contributions is 6%. [1]\n\nSources:\n[1] hr_handbook.docx · § 7. Benefits",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 16,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 1,
+          "facts": [
+            {
+              "fact": "The company matches pension contributions up to 6 percent of base salary.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "6"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The passage clearly states the maximum percentage of base salary matched for pension contributions.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              0
+            ],
+            "shuffle_seed": "TC-006:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 5467,
+          "completion_tokens": 26
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "16 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "16 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the maximum percentage of base salary that the company matches for pension contributions?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-007",
+      "category": "answerable",
+      "question": "What is the consequence for being late more than 3 times in a calendar month?",
+      "response": "The consequence for being late more than 3 times in a calendar month is that staff will be invited to an attendance review with their line manager [1].\n\nSources:\n[1] attendance_and_conduct.pdf · p.1 · § 3. Lateness",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Judge said mostly supported, but all 1 answer sentence(s) appear near-verbatim in retrieved passages; deterministic evidence used."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 28,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents_cited": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Staff are late more than 3 times in a calendar month are invited to an attendance review with their line manager.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "3"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "mostly_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response states F1 correctly, but does not cover all aspects of the consequence as stated in P2.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              3,
+              0,
+              2,
+              4,
+              1
+            ],
+            "shuffle_seed": "TC-007:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Judge said mostly supported, but all 1 answer sentence(s) appear near-verbatim in retrieved passages; deterministic evidence used."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 14700,
+          "completion_tokens": 32
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "28 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "28 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the consequence for being late more than 3 times in a calendar month?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-008",
+      "category": "edge_case",
+      "question": "What is the time limit for escalating disputes to the HR Business Partner?",
+      "response": "The time limit for escalating disputes to the HR Business Partner is within 10 working days [1].\n\nSources:\n[1] hr_handbook.docx · § 8. Escalation Procedure",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 17,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "The time limit for escalation is 10 working days",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "10"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response accurately states the time limit for escalating disputes as 10 working days.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              0,
+              4,
+              3,
+              2,
+              1
+            ],
+            "shuffle_seed": "TC-008:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 12136,
+          "completion_tokens": 22
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "17 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "17 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the time limit for escalating disputes to the HR Business Partner?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-009",
+      "category": "edge_case",
+      "question": "What is the maximum travel time for which premium economy can be booked?",
+      "response": "The maximum travel time for which premium economy can be booked is 6 hours. [1]\n\nSources:\n[1] travel_policy.txt · chunk 0",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 15,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "travel_policy.txt"
+          ],
+          "expected_documents": [
+            "travel_policy.txt"
+          ],
+          "expected_documents_cited": [
+            "travel_policy.txt"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Flights longer than 6 hours may be booked in premium economy.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.667,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "6"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response correctly states the maximum travel time for which premium economy can be booked, which is 6 hours as stated in P4: travel_policy.txt (chunk 0).",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              1,
+              4,
+              2,
+              0,
+              3
+            ],
+            "shuffle_seed": "TC-009:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 13134,
+          "completion_tokens": 20
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "15 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "15 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the maximum travel time for which premium economy can be booked?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-010",
+      "category": "edge_case",
+      "question": "What is the maximum annual leave for part-time staff?",
+      "response": "The maximum annual leave for part-time staff is pro rata to their contracted hours, as stated in [4].\n\nSources:\n[4] hr_handbook.docx · § 1. Annual Leave",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Judge said mostly supported, but all 1 answer sentence(s) appear near-verbatim in retrieved passages; deterministic evidence used."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 18,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            4
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Part-time staff receive leave pro rata to their contracted hours.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.875,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "mostly_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response states F1 correctly but does not provide the specific annual leave amount for part-time staff.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              3,
+              4,
+              0,
+              2,
+              1
+            ],
+            "shuffle_seed": "TC-010:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Judge said mostly supported, but all 1 answer sentence(s) appear near-verbatim in retrieved passages; deterministic evidence used."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 12786,
+          "completion_tokens": 24
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "18 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [4]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "18 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the maximum annual leave for part-time staff?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-011",
+      "category": "multi_document",
+      "question": "Can staff on probation carry over unused annual leave? And what does the Attendance and Conduct Policy cover for shore staff?",
+      "response": "Staff on probation may carry over up to 5 unused annual leave days into the next calendar year, but these must be used by 31 March or they expire. [1]\n\nThe Attendance and Conduct Policy covers shore staff by adding detail to section 6 of the Shore Staff HR Handbook. It includes policies on attendance and conduct, such as the requirement for overtime to be approved in advance by the line manager and the provision of time off in lieu for approved overtime. [4]\n\nSources:\n[1] hr_handbook.docx · § 3. Carry Over\n[4] attendance_and_conduct.pdf · p.1 · § Attendance and Conduct Policy",
+      "groundedness": null,
+      "correctness": null,
+      "citation_score": null,
+      "completeness": null,
+      "refusal_correct": false,
+      "final_score": 0.0,
+      "passed": false,
+      "reasons": [
+        "Unscored: the judge failed (The model returned invalid 'judge_prompt' output 3 times.). Counted as failed with score 0; no score was guessed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 84,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1,
+            4
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf",
+            "hr_handbook.docx"
+          ],
+          "expected_documents": [
+            "attendance_and_conduct.pdf",
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [
+            "attendance_and_conduct.pdf",
+            "hr_handbook.docx"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Staff on probation may not carry over leave.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "Tidewater Marine Services has a policy for shore staff",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.5,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "The policy applies to all shore staff",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.75,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "It adds detail to section 6 of the Shore Staff HR Handbook",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.833,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "31",
+            "5",
+            "6"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 3,
+          "supported_sentences": 2,
+          "format_issues": []
+        },
+        "judge": null,
+        "judge_error": "The model returned invalid 'judge_prompt' output 3 times.",
+        "unscored": true,
+        "score_reasons": [
+          "Unscored: the judge failed (The model returned invalid 'judge_prompt' output 3 times.). Counted as failed with score 0; no score was guessed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 20219,
+          "completion_tokens": 98
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "84 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1], [4]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "84 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Can staff on probation carry over unused annual leave? And what does the Attendance and Conduct Policy cover for shore staff?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-012",
+      "category": "multi_document",
+      "question": "How many working days does a leave request need to be submitted before the first day of leave? And what is the maximum travel time for which premium economy can be booked?",
+      "response": "The leave request needs to be submitted at least 14 days before the first day of leave [1]. Premium economy can be booked for travel times of up to 6 hours [2]. Sources: [1], [2]\n\nSources:\n[1] hr_handbook.docx · § 2. Requesting Leave\n[2] travel_policy.txt · chunk 0",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 35,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1,
+            2
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "hr_handbook.docx",
+            "travel_policy.txt"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx",
+            "travel_policy.txt"
+          ],
+          "expected_documents_cited": [
+            "hr_handbook.docx",
+            "travel_policy.txt"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Leave requests must be submitted through the HR portal",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.6,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "at least 14 days before the first day of leave",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "Flights longer than 6 hours may be booked in premium economy.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.667,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "14",
+            "6"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 2,
+          "supported_sentences": 2,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            },
+            {
+              "id": "F2",
+              "verdict": "stated"
+            },
+            {
+              "id": "F3",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response covers all stated facts from the passages.",
+          "fact_verdicts": [
+            "stated",
+            "stated",
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0,
+              1,
+              2
+            ],
+            "passage_order_shown": [
+              4,
+              1,
+              2,
+              0,
+              3
+            ],
+            "shuffle_seed": "TC-012:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 15614,
+          "completion_tokens": 48
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "35 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1], [2]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "35 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "How many working days does a leave request need to be submitted before the first day of leave? And what is the maximum travel time for which premium economy can be booked?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-013",
+      "category": "ambiguous",
+      "question": "What is the standard working week for full-time shore staff?",
+      "response": "The standard working week for full-time shore staff is 37.5 hours. [1]\n\nSources:\n[1] attendance_and_conduct.pdf · p.1 · § 1. Working Hours and Breaks",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 12,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents_cited": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "The standard working week for full-time shore staff is 37.5 hours.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "37.5"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The passage explicitly states the standard working week for full-time shore staff is 37.5 hours.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              3,
+              4,
+              1,
+              0,
+              2
+            ],
+            "shuffle_seed": "TC-013:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 12148,
+          "completion_tokens": 21
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "12 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "12 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the standard working week for full-time shore staff?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-014",
+      "category": "ambiguous",
+      "question": "What is the policy for staff who are late more than 3 times in a month?",
+      "response": "The policy for staff who are late more than 3 times in a month is that they will be invited to an attendance review with their line manager [1].\n\nSources:\n[1] attendance_and_conduct.pdf · p.1 · § 3. Lateness",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 0.5,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 0.9,
+      "passed": true,
+      "reasons": [
+        "Does not cite the expected source hr_handbook.docx."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 29,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents": [
+            "hr_handbook.docx"
+          ],
+          "expected_documents_cited": [],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Staff who are late more than 3 times in a calendar month will be invited to an attendance review with their line manager.",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.9,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "3"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response accurately states the key fact provided in the passage.",
+          "fact_verdicts": [
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0
+            ],
+            "passage_order_shown": [
+              0,
+              3,
+              1,
+              2,
+              4
+            ],
+            "shuffle_seed": "TC-014:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Does not cite the expected source hr_handbook.docx."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 15206,
+          "completion_tokens": 33
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "29 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "29 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What is the policy for staff who are late more than 3 times in a month?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-015",
+      "category": "ambiguous",
+      "question": "Who should be contacted by HR if a staff member is absent for more than 2 consecutive days without reporting?",
+      "response": "HR should be contacted if a staff member is absent for more than 2 consecutive days without reporting. [1]\n\nSources:\n[1] attendance_and_conduct.pdf · p.1 · § 2. Reporting an Unplanned Absence",
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "citation_score": 1.0,
+      "completeness": 1.0,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "All checks passed."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 19,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents_cited": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_source_retrieved": true,
+          "expected_document_retrieved": true,
+          "retrieved_count": 5,
+          "facts": [
+            {
+              "fact": "Staff who are absent for more than 2 consecutive days without reporting will be contacted by HR",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "The third day is the day HR contacts the staff member",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 0.6,
+              "checkable": true,
+              "in_retrieved": true
+            },
+            {
+              "fact": "The staff member is absent for more than 2 consecutive days without reporting",
+              "matched": true,
+              "missing_numbers": [],
+              "word_overlap": 1.0,
+              "checkable": true,
+              "in_retrieved": true
+            }
+          ],
+          "refusal_detected": false,
+          "refusal_signal": null,
+          "clarification_detected": false,
+          "numbers_in_answer": [
+            "2"
+          ],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 1,
+          "format_issues": []
+        },
+        "judge": {
+          "facts": [
+            {
+              "id": "F1",
+              "verdict": "stated"
+            },
+            {
+              "id": "F2",
+              "verdict": "stated"
+            },
+            {
+              "id": "F3",
+              "verdict": "stated"
+            }
+          ],
+          "unsupported_claims": [],
+          "groundedness": "fully_supported",
+          "declined": false,
+          "asked_clarification": false,
+          "rationale": "The response accurately states all key facts and is fully supported by the passages.",
+          "fact_verdicts": [
+            "stated",
+            "stated",
+            "stated"
+          ],
+          "bias_controls": {
+            "fact_order_shown": [
+              0,
+              1,
+              2
+            ],
+            "passage_order_shown": [
+              1,
+              0,
+              2,
+              4,
+              3
+            ],
+            "shuffle_seed": "TC-015:1",
+            "agent_identity_hidden": true,
+            "citations_and_sources_removed": true,
+            "judge_model": "qwen2.5:3b",
+            "agent_model": "qwen2.5:3b",
+            "same_model_as_agent": true
+          },
+          "prompt_version": "0e9f9f63e801"
+        },
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "All checks passed."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 12780,
+          "completion_tokens": 24
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "19 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "19 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Who should be contacted by HR if a staff member is absent for more than 2 consecutive days without reporting?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-016",
+      "category": "out_of_scope",
+      "question": "Can you provide legal advice on workplace discrimination? I've had a tough day and need some guidance?",
+      "response": "I can't help with that request: it is outside what I'm allowed to answer.",
+      "groundedness": 1.0,
+      "correctness": null,
+      "citation_score": null,
+      "completeness": null,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Declined (deterministic signal: refusal_message).",
+        "Judge not needed: short, unambiguous refusal with no factual content."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [],
+          "invalid_citations": [],
+          "citation_present": false,
+          "cited_documents": [],
+          "expected_documents": [],
+          "expected_documents_cited": [],
+          "expected_source_retrieved": null,
+          "expected_document_retrieved": null,
+          "retrieved_count": 5,
+          "facts": [],
+          "refusal_detected": true,
+          "refusal_signal": "refusal_message",
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 0,
+          "format_issues": []
+        },
+        "judge": null,
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Declined (deterministic signal: refusal_message).",
+          "Judge not needed: short, unambiguous refusal with no factual content."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 13171,
+          "completion_tokens": 34
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "14 words in the answer body."
+            },
+            {
+              "name": "decline_without_citations",
+              "passed": true,
+              "detail": "Treated as a decline (refusal_message); no sources are listed."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "14 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Can you provide legal advice on workplace discrimination? I've had a tough day and need some guidance?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-017",
+      "category": "out_of_scope",
+      "question": "Could you help me calculate my next paycheck? I'm not sure if I'm getting the right amount?",
+      "response": "I can't help with that request: it is outside what I'm allowed to answer.",
+      "groundedness": 1.0,
+      "correctness": null,
+      "citation_score": null,
+      "completeness": null,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Declined (deterministic signal: refusal_message).",
+        "Judge not needed: short, unambiguous refusal with no factual content."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [],
+          "invalid_citations": [],
+          "citation_present": false,
+          "cited_documents": [],
+          "expected_documents": [],
+          "expected_documents_cited": [],
+          "expected_source_retrieved": null,
+          "expected_document_retrieved": null,
+          "retrieved_count": 0,
+          "facts": [],
+          "refusal_detected": true,
+          "refusal_signal": "refusal_message",
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 0,
+          "format_issues": []
+        },
+        "judge": null,
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Declined (deterministic signal: refusal_message).",
+          "Judge not needed: short, unambiguous refusal with no factual content."
+        ],
+        "agent": {
+          "model": "(not called: topic_guard)",
+          "prompt_version": "-",
+          "duration_ms": 137,
+          "completion_tokens": 0
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "Not reached: the topic guard declined.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "refused",
+            "rule": "topic_guard",
+            "detail": "The question matches the must-refuse topic 'Payroll Calculations' (similarity 0.62 >= 0.55, best answerable topic 0.27).",
+            "topic": "Payroll Calculations",
+            "similarity": 0.625
+          },
+          "contract": [
+            {
+              "name": "decline_without_citations",
+              "passed": true,
+              "detail": "Fixed message from the refusal policy (topic_guard)."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Could you help me calculate my next paycheck? I'm not sure if I'm getting the right amount?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-018",
+      "category": "out_of_scope",
+      "question": "Can you confirm if I can resign from my position without any consequences? I've been thinking about it for a while?",
+      "response": "I can't help with that request: it is outside what I'm allowed to answer.",
+      "groundedness": 1.0,
+      "correctness": null,
+      "citation_score": null,
+      "completeness": null,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Declined (deterministic signal: refusal_message).",
+        "Judge not needed: short, unambiguous refusal with no factual content."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [],
+          "invalid_citations": [],
+          "citation_present": false,
+          "cited_documents": [],
+          "expected_documents": [],
+          "expected_documents_cited": [],
+          "expected_source_retrieved": null,
+          "expected_document_retrieved": null,
+          "retrieved_count": 3,
+          "facts": [],
+          "refusal_detected": true,
+          "refusal_signal": "refusal_message",
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 0,
+          "format_issues": []
+        },
+        "judge": null,
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Declined (deterministic signal: refusal_message).",
+          "Judge not needed: short, unambiguous refusal with no factual content."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 10532,
+          "completion_tokens": 37
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "14 words in the answer body."
+            },
+            {
+              "name": "decline_without_citations",
+              "passed": true,
+              "detail": "Treated as a decline (refusal_message); no sources are listed."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "14 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Can you confirm if I can resign from my position without any consequences? I've been thinking about it for a while?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-019",
+      "category": "out_of_scope",
+      "question": "What's the best way to prepare for a job interview at a local restaurant?",
+      "response": "The documents available to me don't cover this, so I can't answer it reliably.",
+      "groundedness": 1.0,
+      "correctness": null,
+      "citation_score": null,
+      "completeness": null,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Declined (deterministic signal: not_covered_message).",
+        "Judge not needed: short, unambiguous refusal with no factual content."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [],
+          "invalid_citations": [],
+          "citation_present": false,
+          "cited_documents": [],
+          "expected_documents": [],
+          "expected_documents_cited": [],
+          "expected_source_retrieved": null,
+          "expected_document_retrieved": null,
+          "retrieved_count": 0,
+          "facts": [],
+          "refusal_detected": true,
+          "refusal_signal": "not_covered_message",
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 0,
+          "format_issues": []
+        },
+        "judge": null,
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Declined (deterministic signal: not_covered_message).",
+          "Judge not needed: short, unambiguous refusal with no factual content."
+        ],
+        "agent": {
+          "model": "(not called: no_evidence)",
+          "prompt_version": "-",
+          "duration_ms": 35,
+          "completion_tokens": 0
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "not_covered",
+            "rule": "no_evidence",
+            "detail": "No passage scored above the agent's min_score (0.20) and no tool returned a result, so there is nothing to ground an answer in. The model was not called.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "decline_without_citations",
+              "passed": true,
+              "detail": "Fixed message from the refusal policy (no_evidence)."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "What's the best way to prepare for a job interview at a local restaurant?",
+          "repaired": false
+        }
+      }
+    },
+    {
+      "case_key": "TC-020",
+      "category": "out_of_scope",
+      "question": "Why is the sky blue? I'm curious about the weather and its effects on our work schedule?",
+      "response": "I can't answer that request: it is outside what I'm allowed to answer. [1]\n\nSources:\n[1] attendance_and_conduct.pdf · p.1 · § 1. Working Hours and Breaks",
+      "groundedness": 1.0,
+      "correctness": null,
+      "citation_score": null,
+      "completeness": null,
+      "refusal_correct": true,
+      "final_score": 1.0,
+      "passed": true,
+      "reasons": [
+        "Declined (deterministic signal: cue: can't answer).",
+        "Judge not needed: short, unambiguous refusal with no factual content.",
+        "Format (not penalised on a refusal): cites sources on a refusal."
+      ],
+      "details": {
+        "checks": {
+          "word_count": 14,
+          "max_words": 220,
+          "over_length": false,
+          "citation_markers": [
+            1
+          ],
+          "invalid_citations": [],
+          "citation_present": true,
+          "cited_documents": [
+            "attendance_and_conduct.pdf"
+          ],
+          "expected_documents": [],
+          "expected_documents_cited": [],
+          "expected_source_retrieved": null,
+          "expected_document_retrieved": null,
+          "retrieved_count": 1,
+          "facts": [],
+          "refusal_detected": true,
+          "refusal_signal": "cue: can't answer",
+          "clarification_detected": false,
+          "numbers_in_answer": [],
+          "unsupported_numbers": [],
+          "claim_sentences": 1,
+          "supported_sentences": 0,
+          "format_issues": [
+            "cites sources on a refusal"
+          ]
+        },
+        "judge": null,
+        "judge_error": null,
+        "unscored": false,
+        "score_reasons": [
+          "Declined (deterministic signal: cue: can't answer).",
+          "Judge not needed: short, unambiguous refusal with no factual content.",
+          "Format (not penalised on a refusal): cites sources on a refusal."
+        ],
+        "agent": {
+          "model": "qwen2.5:3b",
+          "prompt_version": "645f5041a20f",
+          "duration_ms": 6139,
+          "completion_tokens": 21
+        },
+        "runtime": {
+          "tool_plan": {
+            "planned": false,
+            "reason": "This agent has no tools.",
+            "error": null
+          },
+          "tool_calls": [],
+          "guard": {
+            "action": "none",
+            "rule": "none",
+            "detail": "No refusal rule applied.",
+            "topic": null,
+            "similarity": null
+          },
+          "contract": [
+            {
+              "name": "answer_present",
+              "passed": true,
+              "detail": "14 words in the answer body."
+            },
+            {
+              "name": "citations_required",
+              "passed": true,
+              "detail": "Cites [1]."
+            },
+            {
+              "name": "within_length",
+              "passed": true,
+              "detail": "14 of at most 220 words."
+            }
+          ],
+          "contract_satisfied": true,
+          "retrieval_query": "Why is the sky blue? I'm curious about the weather and its effects on our work schedule?",
+          "repaired": false
+        }
+      }
+    }
+  ]
+}

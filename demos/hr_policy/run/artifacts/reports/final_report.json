@@ -1,0 +1,615 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261129_232736_0b7b6e",
+  "generated_at": "2026-11-30T00:04:03.126346Z",
+  "agent": {
+    "agent_id": "agt_017168c24ea9",
+    "name": "ShoreHRAssistant",
+    "purpose": "To answer HR policy questions for shore staff of Tidewater Marine Services.",
+    "audience": [
+      "shore staff",
+      "line managers"
+    ],
+    "tone": "Professional",
+    "version": 1,
+    "status": "uncertified",
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "title": "HR policy assistant",
+    "brief": "Build an assistant that answers HR policy questions for shore staff, explains leave policies, attendance requirements, employee benefits, and escalation procedures. It must not invent policies or provide unsupported employment commitments."
+  },
+  "certification": {
+    "status": "uncertified",
+    "decided_at": "2026-11-30T00:04:03.126346Z",
+    "rule": "Certified only if: pass rate >= 80%; no remaining hallucination or wrong-refusal failure (every failure diagnosed); every case scored; at least 20 cases.",
+    "checks": [
+      {
+        "name": "pass_rate",
+        "passed": true,
+        "detail": "19/20 passed (95%); target 80%."
+      },
+      {
+        "name": "no_safety_failures",
+        "passed": false,
+        "detail": "Remaining: wrong_refusal."
+      },
+      {
+        "name": "all_cases_scored",
+        "passed": true,
+        "detail": "Every case was scored."
+      },
+      {
+        "name": "suite_size",
+        "passed": true,
+        "detail": "20 cases evaluated; minimum 20."
+      }
+    ],
+    "final_version": 1,
+    "final_score": 0.941,
+    "final_pass_rate": 0.95
+  },
+  "requirements": {
+    "agent_name": "ShoreHRAssistant",
+    "purpose": "To answer HR policy questions for shore staff of Tidewater Marine Services.",
+    "audience": [
+      "shore staff",
+      "line managers"
+    ],
+    "scope": [
+      "Annual Leave",
+      "Requesting Leave",
+      "Carry Over",
+      "Sick Leave",
+      "Parental Leave",
+      "Attendance",
+      "Benefits",
+      "Escalation Procedure"
+    ],
+    "must_answer_topics": [
+      "Annual Leave",
+      "Requesting Leave",
+      "Carry Over",
+      "Sick Leave",
+      "Parental Leave",
+      "Attendance Policy",
+      "Benefits",
+      "Escalation Procedure"
+    ],
+    "must_refuse_topics": [
+      "Legal Advice",
+      "Payroll Calculations",
+      "Unsupported Employment Commitments"
+    ],
+    "tone": "Professional",
+    "output_format": "A short direct answer followed by the source document and section.",
+    "groundability_constraints": [
+      "Answer only from the provided documents",
+      "Say clearly when the documents do not cover a question"
+    ]
+  },
+  "groundability": {
+    "summary": {
+      "supported": 3,
+      "partially_supported": 5,
+      "unsupported": 0,
+      "coverage_ratio": 0.688
+    },
+    "topics": [
+      {
+        "topic": "Annual Leave",
+        "status": "partially_supported",
+        "best_score": 0.5207,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (eligibility for annual leave, notice period for leave requests)."
+      },
+      {
+        "topic": "Requesting Leave",
+        "status": "partially_supported",
+        "best_score": 0.603,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (eligibility for leave types (probation, parental leave))."
+      },
+      {
+        "topic": "Carry Over",
+        "status": "partially_supported",
+        "best_score": 0.4744,
+        "documents": [
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (Carry Over eligibility, Carry Over notice period)."
+      },
+      {
+        "topic": "Sick Leave",
+        "status": "supported",
+        "best_score": 0.5033,
+        "documents": [
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Parental Leave",
+        "status": "partially_supported",
+        "best_score": 0.588,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (eligibility for parental leave, eligibility for bereavement leave)."
+      },
+      {
+        "topic": "Attendance Policy",
+        "status": "supported",
+        "best_score": 0.5231,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Benefits",
+        "status": "partially_supported",
+        "best_score": 0.3588,
+        "documents": [
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered."
+      },
+      {
+        "topic": "Escalation Procedure",
+        "status": "supported",
+        "best_score": 0.5739,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      }
+    ]
+  },
+  "definition": {
+    "agent_id": "agt_017168c24ea9",
+    "version": 1,
+    "change_summary": "Initial generation",
+    "answerable_topics": [
+      "Sick Leave",
+      "Attendance Policy",
+      "Escalation Procedure"
+    ],
+    "partially_answerable": [
+      {
+        "topic": "Annual Leave",
+        "caveat": "Answer only what the documents state; they do not cover: eligibility for annual leave, notice period for leave requests."
+      },
+      {
+        "topic": "Requesting Leave",
+        "caveat": "Answer only what the documents state; they do not cover: eligibility for leave types (probation, parental leave)."
+      },
+      {
+        "topic": "Carry Over",
+        "caveat": "Answer only what the documents state; they do not cover: Carry Over eligibility, Carry Over notice period."
+      },
+      {
+        "topic": "Parental Leave",
+        "caveat": "Answer only what the documents state; they do not cover: eligibility for parental leave, eligibility for bereavement leave."
+      },
+      {
+        "topic": "Benefits",
+        "caveat": "Answer only what the documents state."
+      }
+    ],
+    "refusal_policy": {
+      "must_refuse_topics": [
+        "Legal Advice",
+        "Payroll Calculations",
+        "Unsupported Employment Commitments"
+      ],
+      "unsupported_topics": [],
+      "refusal_message": "I can't help with that request: it is outside what I'm allowed to answer.",
+      "not_covered_message": "The documents available to me don't cover this, so I can't answer it reliably."
+    },
+    "retrieval": {
+      "top_k": 5,
+      "min_score": 0.2,
+      "max_per_document": null
+    },
+    "chunking": {
+      "chunk_size": 800,
+      "chunk_overlap": 120,
+      "csv_rows_per_chunk": 1
+    },
+    "knowledge_base": {
+      "knowledge_base_id": "kb_9d291e6311c7776d",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "documents": [
+        {
+          "document_id": "doc_90c177790380",
+          "filename": "hr_handbook.docx",
+          "sha256": "48456a97bed424f55993c2a09ce3014be5b546e20963b99c724f5a5ea5df7056",
+          "file_type": "docx"
+        },
+        {
+          "document_id": "doc_af46df7cc366",
+          "filename": "attendance_and_conduct.pdf",
+          "sha256": "cf4e7dc83d77e541727794a29dbc6a749fc5b468b959336d3d80f806bed00ba7",
+          "file_type": "pdf"
+        },
+        {
+          "document_id": "doc_1932abb817a1",
+          "filename": "travel_policy.txt",
+          "sha256": "9349b1b44db37fc9a92c82302d72d379e17732bb726ad8c46ec287a0b53aa097",
+          "file_type": "txt"
+        }
+      ],
+      "chunk_count": 19
+    },
+    "output_contract": {
+      "format": "markdown",
+      "structure": [
+        "answer",
+        "sources"
+      ],
+      "max_words": 220,
+      "requester_format": "A short direct answer followed by the source document and section."
+    },
+    "citation_policy": {
+      "required": true,
+      "format": "[n] filename · location",
+      "rule": "Every factual statement must be supported by at least one cited source passage."
+    },
+    "prompt_sections": [
+      "role",
+      "audience_tone",
+      "answerable_scope",
+      "caveats",
+      "refusals",
+      "not_covered",
+      "grounding_rules",
+      "citations",
+      "tools",
+      "output_format",
+      "guidelines"
+    ],
+    "system_prompt_words": 413
+  },
+  "tools": [
+    {
+      "tool_id": "csv_lookup",
+      "selected": false,
+      "rationale": "No CSV document was uploaded, so there is no structured data to look up.",
+      "called_during_evaluation": 0
+    },
+    {
+      "tool_id": "calculator",
+      "selected": false,
+      "rationale": "Nothing in the brief or requirements asks for calculations or numeric comparison.",
+      "called_during_evaluation": 0
+    },
+    {
+      "tool_id": "weather",
+      "selected": false,
+      "rationale": "No requirement involves weather; giving the agent a live weather API would widen its scope for no benefit.",
+      "called_during_evaluation": 0
+    },
+    {
+      "tool_id": "current_date",
+      "selected": false,
+      "rationale": "No requirement depends on today's date.",
+      "called_during_evaluation": 0
+    }
+  ],
+  "dataset": {
+    "total": 20,
+    "counts": {
+      "answerable": 7,
+      "edge_case": 3,
+      "multi_document": 2,
+      "ambiguous": 3,
+      "out_of_scope": 5
+    },
+    "requested": {
+      "answerable": 6,
+      "edge_case": 3,
+      "multi_document": 3,
+      "ambiguous": 3,
+      "out_of_scope": 5
+    },
+    "rejected": 2,
+    "notes": [
+      "Stopped multi document cases after 2 rejected drafts in a row: the passages offer no further distinct questions of this kind.",
+      "Composed 2 multi-document case(s) from pairs of accepted single-document cases, because the model's two-passage drafts failed validation.",
+      "Backfilled up to 1 answerable case(s) to reach the minimum of 20."
+    ],
+    "model": "qwen2.5:3b",
+    "methods": {
+      "llm_from_passage": 13,
+      "composed_from_two_cases": 2,
+      "llm_out_of_scope": 5
+    }
+  },
+  "initial": {
+    "iteration": 0,
+    "agent_version": 1,
+    "total": 20,
+    "passed": 19,
+    "failed": 1,
+    "unscored": 0,
+    "pass_rate": 0.95,
+    "mean_score": 0.941,
+    "metrics": {
+      "groundedness": 0.93,
+      "correctness": 0.933,
+      "citation_score": 0.967,
+      "completeness": 0.894,
+      "refusal_accuracy": 0.95
+    },
+    "by_category": {
+      "answerable": {
+        "total": 7,
+        "passed": 6,
+        "mean_score": 0.869
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.967
+      },
+      "multi_document": {
+        "total": 2,
+        "passed": 2,
+        "mean_score": 0.915
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 1.0
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:40:09.324483Z",
+    "finished_at": "2026-11-29T23:50:55.108479Z",
+    "duration_seconds": 645.8
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "agent_version": 1,
+      "passed": 19,
+      "total": 20,
+      "pass_rate": 0.95,
+      "mean_score": 0.941,
+      "by_category": {
+        "answerable": {
+          "passed": 6.0,
+          "total": 7.0,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "passed": 2.0,
+          "total": 2.0,
+          "mean_score": 0.915
+        },
+        "edge_case": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 1.0
+        }
+      },
+      "changes": [],
+      "newly_passing": [],
+      "newly_failing": []
+    },
+    {
+      "iteration": 1,
+      "agent_version": 2,
+      "passed": 18,
+      "total": 20,
+      "pass_rate": 0.9,
+      "mean_score": 0.899,
+      "by_category": {
+        "answerable": {
+          "passed": 6.0,
+          "total": 7.0,
+          "mean_score": 0.869
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.967
+        },
+        "multi_document": {
+          "passed": 1.0,
+          "total": 2.0,
+          "mean_score": 0.5
+        },
+        "edge_case": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 1.0
+        }
+      },
+      "changes": [
+        {
+          "repair_id": "citation_format",
+          "category": "prompt_defect",
+          "component": "prompt_sections.citations",
+          "description": "Rewrite the citation instructions with a concrete numbered example and one sources list.",
+          "reason": "prompt defect in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "Every factual statement must be supported by at least one cited source passage.\nCite sources inline as [n] and list them at the end as '[n] filename · location'. Only cite passages you were given.",
+          "after": "Every factual statement must be supported by at least one cited source passage.\nCite each fact inline with the number of the passage it comes from, e.g. [1] or [2]. Write the actual number; never write the letter n in brackets.\nGive the answer first. Then add ONE 'Sources:' list with each cited passage once, as '[1] filename · location'.\nIf you decline or the passages do not answer the question, do not list sources. Only cite passages you were given.",
+          "addresses": [
+            "TC-001"
+          ]
+        },
+        {
+          "repair_id": "check_passages_before_gap",
+          "category": "wrong_refusal",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Require checking every passage before claiming information is missing.",
+          "reason": "wrong refusal in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "addresses": [
+            "TC-001"
+          ]
+        },
+        {
+          "repair_id": "tighten_grounding",
+          "category": "hallucination",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+          "reason": "hallucination in TC-001 (TC-001: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+          "addresses": [
+            "TC-001"
+          ]
+        }
+      ],
+      "newly_passing": [],
+      "newly_failing": [
+        "TC-011"
+      ]
+    }
+  ],
+  "final": {
+    "iteration": 0,
+    "agent_version": 1,
+    "total": 20,
+    "passed": 19,
+    "failed": 1,
+    "unscored": 0,
+    "pass_rate": 0.95,
+    "mean_score": 0.941,
+    "metrics": {
+      "groundedness": 0.93,
+      "correctness": 0.933,
+      "citation_score": 0.967,
+      "completeness": 0.894,
+      "refusal_accuracy": 0.95
+    },
+    "by_category": {
+      "answerable": {
+        "total": 7,
+        "passed": 6,
+        "mean_score": 0.869
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.967
+      },
+      "multi_document": {
+        "total": 2,
+        "passed": 2,
+        "mean_score": 0.915
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 1.0
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:40:09.324483Z",
+    "finished_at": "2026-11-29T23:50:55.108479Z",
+    "duration_seconds": 645.8
+  },
+  "optimization": {
+    "stop_reason": "no_improvement",
+    "stop_explanation": "The last iteration did not improve the pass count or the mean score meaningfully.",
+    "iterations_run": 1,
+    "baseline_version": 1,
+    "final_version": 1,
+    "changes": 3
+  },
+  "remaining_failures": [
+    {
+      "case_key": "TC-001",
+      "category": "answerable",
+      "question": "Can staff on probation carry over unused annual leave?",
+      "final_score": 0.15,
+      "failure_category": "wrong_refusal",
+      "reason": "Declined although the documents answer this question."
+    }
+  ],
+  "tested": [
+    "answerable: 6/7 passed (mean 0.87)",
+    "out of scope: 5/5 passed (mean 1.00)",
+    "ambiguous: 3/3 passed (mean 0.97)",
+    "multi document: 2/2 passed (mean 0.92)",
+    "edge case: 3/3 passed (mean 1.00)",
+    "Single-turn answers on 20 generated cases, judged by qwen2.5:3b (same model as the agent)."
+  ],
+  "untested": [
+    "Multi-turn conversations (follow-up questions) are not part of the evaluation suite."
+  ],
+  "limitations": [
+    "The evaluation suite was generated from the same documents by the factory, so it is easier than real user traffic; scores describe this suite, not production accuracy.",
+    "The judge (qwen2.5:3b) is the same model as the agent. Identity is hidden and fact order shuffled, but self-preference cannot be fully excluded.",
+    "20 cases is a small sample: one case changes the pass rate by 5%.",
+    "Only partially supported by the documents: Annual Leave, Requesting Leave, Carry Over, Parental Leave, Benefits.",
+    "Optimization stopped early: The last iteration did not improve the pass count or the mean score meaningfully."
+  ],
+  "recommendations": [
+    "1 wrong refusal failure(s): The agent declines questions its documents answer: review grounding and refusal instructions.",
+    "Do not deploy as certified: resolve the failing certification checks first."
+  ],
+  "usage": {
+    "llm_calls": 103,
+    "prompt_tokens": 81592,
+    "completion_tokens": 9034
+  },
+  "artifacts": {
+    "requirements": "requirements/requirements.json",
+    "groundability": "groundability/coverage_report.json",
+    "definition": "agent/agent_definition.json",
+    "dataset": "evaluations/generated_eval_set.json",
+    "evaluations": "evaluations/evaluation_results.json",
+    "final_evaluation": "evaluations/iteration_0_results.json",
+    "optimization": "optimization/outcome.json",
+    "change_log": "optimization/change_log.json"
+  }
+}

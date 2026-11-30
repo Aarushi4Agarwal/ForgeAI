@@ -1,0 +1,25 @@
+part_number,description,equipment,maker,supplier,unit_price_usd,lead_time_days,min_order_qty,stock_status,criticality,oem
+ND-FI-4410,Fuel injector nozzle,Main engine,Nordvik Diesel,Baltic Marine Supply AS,412.50,21,4,in stock,critical,yes
+ND-FI-4410-ALT,Fuel injector nozzle (alternative),Main engine,Generic,Meridian Spares Trading LLC,236.00,10,4,in stock,critical,no
+ND-PR-2205,Piston ring set,Main engine,Nordvik Diesel,Baltic Marine Supply AS,1840.00,35,1,on order,critical,yes
+ND-OR-3301,Cylinder liner O-ring kit,Main engine,Nordvik Diesel,Baltic Marine Supply AS,96.75,14,10,in stock,standard,yes
+ND-EV-5120,Exhaust valve spindle,Main engine,Nordvik Diesel,Baltic Marine Supply AS,3275.00,42,1,out of stock,critical,yes
+ND-TC-6008,Turbocharger cartridge,Main engine,Nordvik Diesel,Baltic Marine Supply AS,14800.00,60,1,on order,critical,yes
+GN-FL-3001,Fuel oil filter element,Generator engine,Generic,Meridian Spares Trading LLC,42.30,7,20,in stock,standard,no
+GN-FL-3002,Lube oil filter element,Generator engine,Nordvik Diesel,Baltic Marine Supply AS,61.80,10,20,in stock,standard,yes
+GN-GK-3050,Cylinder head gasket,Generator engine,Nordvik Diesel,Baltic Marine Supply AS,155.00,14,6,in stock,standard,yes
+GN-GK-3050-ALT,Cylinder head gasket (alternative),Generator engine,Generic,Meridian Spares Trading LLC,88.00,7,6,in stock,standard,no
+AP-MS-1102,Mechanical seal,Cooling water pump,Aurora Pumps,Coral Coast Engineering Pte Ltd,388.00,18,2,in stock,critical,yes
+AP-IM-1150,Pump impeller,Cooling water pump,Aurora Pumps,Coral Coast Engineering Pte Ltd,1215.00,28,1,in stock,standard,yes
+AP-BR-1175,Pump bearing set,Ballast pump,Aurora Pumps,Coral Coast Engineering Pte Ltd,265.40,12,2,in stock,standard,yes
+VV-GV-0802,Gate valve DN150,Seawater system,Vectra Valves,Coral Coast Engineering Pte Ltd,940.00,25,1,in stock,standard,yes
+VV-BV-0815,Butterfly valve DN200 (alternative),Ballast system,Generic,Coral Coast Engineering Pte Ltd,610.00,15,1,in stock,standard,no
+HS-GS-7701,Separator bowl gasket set,Fuel oil purifier,Halcyon Separators,Kestrel Marine Parts Ltd,178.20,9,5,in stock,critical,yes
+HS-DS-7720,Disc stack,Fuel oil purifier,Halcyon Separators,Kestrel Marine Parts Ltd,2650.00,30,1,on order,critical,yes
+HS-MK-7740,Major overhaul kit,Lube oil purifier,Halcyon Separators,Kestrel Marine Parts Ltd,4120.00,21,1,in stock,critical,yes
+SC-VP-4501,Air compressor valve plate,Main air compressor,Strand Compressors,Coral Coast Engineering Pte Ltd,720.00,21,1,in stock,critical,yes
+SC-PR-4520,Air compressor piston ring set,Main air compressor,Strand Compressors,Coral Coast Engineering Pte Ltd,315.00,21,1,in stock,standard,yes
+VE-CB-9100,Circuit breaker 400A,Main switchboard,Volterra Electric,Kestrel Marine Parts Ltd,1980.00,20,1,in stock,critical,yes
+VE-RL-9145,Control relay 24V,Engine control panel,Volterra Electric,Kestrel Marine Parts Ltd,58.90,7,10,in stock,standard,yes
+SG-LJ-0101,SOLAS lifejacket,Safety equipment,Seaguard,Meridian Spares Trading LLC,64.00,5,10,in stock,standard,yes
+SG-FE-0120,CO2 fire extinguisher 5 kg,Safety equipment,Seaguard,Meridian Spares Trading LLC,145.00,7,2,in stock,critical,yes

@@ -13,7 +13,7 @@
 | 09 | Critic and targeted optimization | ✅ Complete |
 | 10 | Generic agent runtime | ✅ Complete |
 | 11 | Frontend and backend integration | ✅ Complete |
-| 12 | Demonstrations, testing and documentation | **▶ Next** |
+| 12 | Demonstrations, testing and documentation | ✅ Complete |
 
 ---
 
@@ -666,3 +666,64 @@ Also found: Windows `localhost` → IPv6 fallback added about 2 s per Ollama cal
 - **The report is regenerated only through the script;** there is no button.
 - **The dashboard and run page poll** rather than stream.
 - **Certification describes the generated suite only;** the report says so.
+
+---
+
+## Milestone 12 — Demonstrations, testing and documentation
+
+**Implemented**
+- **`demos/`** holds two demonstration corpora with committed source text:
+  - `generation_prompt.md`, the prompts used to write the synthetic documents
+  - `build_documents.py`, which builds DOCX/PDF/TXT/CSV from the source text
+  - `run_demo.py`, which drives a demo through the public API and exports the complete run directory plus API snapshots
+  - per-demo `demo.json` with the brief and scripted interview answers (keyword, then category)
+- **Both demos are committed with complete artifacts** (`demos/*/run/`) and audited in `demos/*/README.md`.
+- **`test_demos.py`** validates the committed runs without re-running anything:
+  - SHA-256 provenance of the uploaded documents
+  - schema validity of every artifact
+  - ≥ 20 cases, with facts and sources
+  - every scorecard recomputed from its per-case rows
+  - ≤ 3 iterations, all logged and classified
+  - the report matches the shipped evaluation
+- **`docs/ACCEPTANCE.md`** maps every §13 criterion to its evidence.
+- **README:** status, user journey, project layout, PDF sections, the table rule, API section and demos.
+
+**Fixed: defects found by running and auditing the demos** (each with a test built from the real output)
+- **Ingestion:**
+  - PDF ligatures (`staﬀ`) are expanded.
+  - **PDF sections are detected from typography.** A page mixing policy sections had made "Payment terms" score 0.29 and be marked unsupported; it now scores 0.65.
+- **Groundability table rule:** a topic naming a CSV column (or part of one: "Price" → `unit_price_usd`) is grounded by it. "Lead times in days" had been unsupported at 0.19.
+- **Tools:**
+  - `csv_lookup` falls back to all columns when a column filter matches nothing, and says so.
+  - The planner's schema restricts `column`/`filename` to the agent's real CSV columns and files.
+- **Output contract** (all deterministic):
+  - removes a not-covered sentence appended to a cited answer
+  - removes prompt filler ("None identified.", a leading "None.")
+  - removes location echoes after markers and `·` between markers
+  - tidies punctuation left by removed markers
+- **Classifier:** a plain decline judged "unsupported" is no longer given a hallucination secondary (which caused an unnecessary repair).
+- **Canned messages:** recognised even when the model drops small words or uses curly apostrophes ("…can't answer reliably"), so a near-verbatim "not covered" that still cites a passage is flagged and regenerated.
+- **Demo tests:** handle runs with zero optimization iterations.
+
+**Demonstration results** (real runs, `qwen2.5:3b`, CPU)
+- **Ship-spares procurement:** 4 documents, 42 chunks; tools `csv_lookup` + `calculator`.
+  - Groundability 12/12 supported (6 by the table rule).
+  - Baseline 17/20, mean 0.868 → iteration 1: 17/20, 0.901 (TC-005 fixed, TC-006 regressed) → iteration 2: 17/20, 0.910; stopped, no improvement.
+  - **Uncertified**: pass rate met, but a wrong refusal remains. 202 LLM calls, 72 min.
+  - **Audit:** TC-012 is a genuine error ("10,000 USD" instead of above 5,000); TC-006 is a false regression from identifier digits treated as required numbers; TC-007 is a flawed generated case. The calculator was never called in evaluation (reported as untested).
+- **HR policy:** 3 documents, 19 chunks; no tools.
+  - Groundability: 3 supported, 5 partial.
+  - Baseline 19/20, mean 0.941 → iteration 1 (v2): 18/20, 0.899; TC-001 still failing, TC-011 regressed. v1 kept.
+  - **Uncertified**: a wrong refusal remains. 103 LLM calls, 37 min.
+  - **Audit:** TC-001 is a genuine wrong refusal. TC-011 *passed* at baseline although it inverts a rule ("may" carry over instead of "may not"); neither the checks nor the judge caught the negation, so the baseline overstates the agent by one case.
+
+**Tests:** `pytest` **382 passed** (+23: unit tests for each fix above, plus `test_demos.py` (10), which validates both committed runs). `npm run build` passes.
+
+**Known limitations** (project level)
+- **Generated suites** come from the same documents and are judged by the same 3B model; scores describe the suite, not production accuracy.
+- **Fact matching treats every digit as required**, including identifier digits ("ND-EV-5120"), so correct answers that omit a part number can fail (TC-006).
+- **Validation gaps in generated cases:** a case whose expected fact does not answer its question can pass validation (TC-007). Logical inversions ("above 5,000" → "maximum 5,000") can pass both the checks and the judge.
+- **The 3B model still makes wrong refusals** that the repair library does not always fix.
+- **Negation inversions** ("may" vs "may not") pass the deterministic checks and can pass the judge (HR TC-011).
+- **Post-run fixes:** several fixes were made after the recorded demo runs (planner column enum, decline classification, leading filler, tolerant canned-message matching, unmarked location echoes). Both demos were recorded on the same build, without those fixes; each demo README lists them.
+- **Not implemented:** regression mode (§10 E), report regeneration from the UI, and streaming (polling is used).

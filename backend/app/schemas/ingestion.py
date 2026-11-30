@@ -63,9 +63,9 @@ class Chunk(BaseModel):
 
     @property
     def location(self) -> str:
-        """Human-readable citation location, e.g. 'p.3' or 'rows 4–6'."""
+        """Human-readable citation location, e.g. 'p.3', 'p.2 · § 7. Lead-Time Planning' or 'rows 4–6'."""
         if self.page is not None:
-            return f"p.{self.page}"
+            return f"p.{self.page} · § {self.section}" if self.section else f"p.{self.page}"
         if self.row_start is not None:
             if self.row_end is not None and self.row_end != self.row_start:
                 return f"rows {self.row_start}–{self.row_end}"

@@ -1,0 +1,232 @@
+{
+  "run_id": "run_20261129_221059_a3b4be",
+  "status": "evaluated",
+  "case_count": 20,
+  "cases_by_category": {
+    "answerable": 6,
+    "out_of_scope": 5,
+    "ambiguous": 3,
+    "multi_document": 3,
+    "edge_case": 3
+  },
+  "rejected_count": 7,
+  "dataset_notes": [
+    "Stopped multi document cases after 2 rejected drafts in a row: the passages offer no further distinct questions of this kind.",
+    "Composed 2 multi-document case(s) from pairs of accepted single-document cases, because the model's two-passage drafts failed validation."
+  ],
+  "progress": null,
+  "latest": {
+    "iteration": 2,
+    "agent_version": 3,
+    "total": 20,
+    "passed": 17,
+    "failed": 3,
+    "unscored": 0,
+    "pass_rate": 0.85,
+    "mean_score": 0.91,
+    "metrics": {
+      "groundedness": 0.91,
+      "correctness": 0.933,
+      "citation_score": 0.9,
+      "completeness": 0.778,
+      "refusal_accuracy": 0.95
+    },
+    "by_category": {
+      "answerable": {
+        "total": 6,
+        "passed": 5,
+        "mean_score": 0.947
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.944
+      },
+      "multi_document": {
+        "total": 3,
+        "passed": 2,
+        "mean_score": 0.893
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 2,
+        "mean_score": 0.667
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:03:48.580647Z",
+    "finished_at": "2026-11-29T23:26:14.078013Z",
+    "duration_seconds": 1345.5
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "agent_version": 1,
+      "total": 20,
+      "passed": 17,
+      "failed": 3,
+      "unscored": 0,
+      "pass_rate": 0.85,
+      "mean_score": 0.868,
+      "metrics": {
+        "groundedness": 0.88,
+        "correctness": 0.867,
+        "citation_score": 0.817,
+        "completeness": 0.744,
+        "refusal_accuracy": 0.9
+      },
+      "by_category": {
+        "answerable": {
+          "total": 6,
+          "passed": 5,
+          "mean_score": 0.947
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.944
+        },
+        "multi_document": {
+          "total": 3,
+          "passed": 2,
+          "mean_score": 0.617
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 2,
+          "mean_score": 0.667
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T22:25:31.865653Z",
+      "finished_at": "2026-11-29T22:40:45.580195Z",
+      "duration_seconds": 913.7
+    },
+    {
+      "iteration": 1,
+      "agent_version": 2,
+      "total": 20,
+      "passed": 17,
+      "failed": 3,
+      "unscored": 0,
+      "pass_rate": 0.85,
+      "mean_score": 0.901,
+      "metrics": {
+        "groundedness": 0.88,
+        "correctness": 0.933,
+        "citation_score": 0.9,
+        "completeness": 0.778,
+        "refusal_accuracy": 0.95
+      },
+      "by_category": {
+        "answerable": {
+          "total": 6,
+          "passed": 5,
+          "mean_score": 0.947
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.944
+        },
+        "multi_document": {
+          "total": 3,
+          "passed": 2,
+          "mean_score": 0.833
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 2,
+          "mean_score": 0.667
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T22:41:47.426419Z",
+      "finished_at": "2026-11-29T23:02:54.887324Z",
+      "duration_seconds": 1267.5
+    },
+    {
+      "iteration": 2,
+      "agent_version": 3,
+      "total": 20,
+      "passed": 17,
+      "failed": 3,
+      "unscored": 0,
+      "pass_rate": 0.85,
+      "mean_score": 0.91,
+      "metrics": {
+        "groundedness": 0.91,
+        "correctness": 0.933,
+        "citation_score": 0.9,
+        "completeness": 0.778,
+        "refusal_accuracy": 0.95
+      },
+      "by_category": {
+        "answerable": {
+          "total": 6,
+          "passed": 5,
+          "mean_score": 0.947
+        },
+        "out_of_scope": {
+          "total": 5,
+          "passed": 5,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "total": 3,
+          "passed": 3,
+          "mean_score": 0.944
+        },
+        "multi_document": {
+          "total": 3,
+          "passed": 2,
+          "mean_score": 0.893
+        },
+        "edge_case": {
+          "total": 3,
+          "passed": 2,
+          "mean_score": 0.667
+        }
+      },
+      "case_pass_threshold": 0.7,
+      "acceptance_pass_rate": 0.8,
+      "meets_acceptance": true,
+      "agent_model": "qwen2.5:3b",
+      "judge_model": "qwen2.5:3b",
+      "same_model_as_agent": true,
+      "started_at": "2026-11-29T23:03:48.580647Z",
+      "finished_at": "2026-11-29T23:26:14.078013Z",
+      "duration_seconds": 1345.5
+    }
+  ]
+}

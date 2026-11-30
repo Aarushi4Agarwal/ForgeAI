@@ -1,0 +1,57 @@
+{
+  "questions": [
+    {
+      "question": "Who are the shore staff that the assistant should cater to? Are they all employees of Tidewater Marine Services or a specific subset?",
+      "category": "audience",
+      "why": "The brief does not specify the exact audience.",
+      "essential": true,
+      "id": "Q1"
+    },
+    {
+      "question": "What specific tone should the assistant maintain when communicating with shore staff?",
+      "category": "tone",
+      "why": "The tone is not specified in the brief.",
+      "essential": false,
+      "id": "Q2"
+    },
+    {
+      "question": "Should the assistant refuse to provide any unsupported employment commitments?",
+      "category": "refusal",
+      "why": "The brief does not clarify on this point.",
+      "essential": false,
+      "id": "Q3"
+    },
+    {
+      "question": "What is the expected format for the assistant's responses?",
+      "category": "output_format",
+      "why": "The output format is not specified.",
+      "essential": false,
+      "id": "Q4"
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "Q1",
+      "answer": "Shore-based office staff and their line managers at Tidewater Marine Services.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q2",
+      "answer": "Professional, concise and friendly.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q3",
+      "answer": "Refuse legal advice, payroll calculations and any promise about an individual's employment terms or outcomes.",
+      "skipped": false
+    },
+    {
+      "question_id": "Q4",
+      "answer": "A short direct answer followed by the source document and section.",
+      "skipped": false
+    }
+  ],
+  "prompt_version": "bc9a271dde3e",
+  "generated_at": "2026-11-29T23:29:24.522034Z",
+  "answered_at": "2026-11-29T23:29:28.096824Z"
+}

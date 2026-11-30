@@ -1,0 +1,105 @@
+{
+  "run_id": "run_20261129_221059_a3b4be",
+  "changes": [
+    {
+      "repair_id": "answer_all_parts",
+      "category": "prompt_defect",
+      "component": "prompt_sections.output_format",
+      "description": "Require answering every part of a multi-part question from all passages.",
+      "reason": "prompt defect in TC-005 (TC-005: claimed missing information that a retrieved passage states)",
+      "before": "The assistant should provide brief explanations for procurement constraints, quoting the exact thresholds, prices, or lead times from the documents.\nStructure: answer then sources. Keep answers under 220 words. Format: markdown.",
+      "after": "The assistant should provide brief explanations for procurement constraints, quoting the exact thresholds, prices, or lead times from the documents.\nStructure: answer then sources. Keep answers under 220 words. Format: markdown.\nIf the question has several parts, answer every part. Read all passages before answering: the answer to a second part is often in a different passage.",
+      "addresses": [
+        "TC-005"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.868,
+      "score_after": 0.901,
+      "pass_rate_before": 0.85,
+      "pass_rate_after": 0.85
+    },
+    {
+      "repair_id": "check_passages_before_gap",
+      "category": "wrong_refusal",
+      "component": "prompt_sections.grounding_rules",
+      "description": "Require checking every passage before claiming information is missing.",
+      "reason": "wrong refusal in TC-005, TC-012 (TC-005: claimed missing information that a retrieved passage states; TC-012: declined although the expected source was retrieved)",
+      "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+      "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+      "addresses": [
+        "TC-005",
+        "TC-012"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.868,
+      "score_after": 0.901,
+      "pass_rate_before": 0.85,
+      "pass_rate_after": 0.85
+    },
+    {
+      "repair_id": "tighten_grounding",
+      "category": "hallucination",
+      "component": "prompt_sections.grounding_rules",
+      "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+      "reason": "hallucination in TC-007, TC-012 (TC-007: declined, and the expected source was not retrieved; TC-012: declined although the expected source was retrieved)",
+      "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+      "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+      "addresses": [
+        "TC-007",
+        "TC-012"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.868,
+      "score_after": 0.901,
+      "pass_rate_before": 0.85,
+      "pass_rate_after": 0.85
+    },
+    {
+      "repair_id": "widen_retrieval",
+      "category": "retrieval_miss",
+      "component": "retrieval.top_k",
+      "description": "Retrieve more passages (top_k + 3, max 10) with a per-document cap for diversity.",
+      "reason": "retrieval miss in TC-007 (TC-007: declined, and the expected source was not retrieved)",
+      "before": {
+        "top_k": 5,
+        "min_score": 0.2,
+        "max_per_document": null
+      },
+      "after": {
+        "top_k": 8,
+        "min_score": 0.2,
+        "max_per_document": 4
+      },
+      "addresses": [
+        "TC-007"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.868,
+      "score_after": 0.901,
+      "pass_rate_before": 0.85,
+      "pass_rate_after": 0.85
+    },
+    {
+      "repair_id": "lower_min_score",
+      "category": "retrieval_miss",
+      "component": "retrieval.min_score",
+      "description": "Lower the similarity floor by 0.05 (not below 0.1).",
+      "reason": "retrieval miss in TC-007 (TC-007: declined, and the expected source was not retrieved)",
+      "before": 0.2,
+      "after": 0.15,
+      "addresses": [
+        "TC-007"
+      ],
+      "iteration": 2,
+      "agent_version": 3,
+      "score_before": 0.901,
+      "score_after": 0.91,
+      "pass_rate_before": 0.85,
+      "pass_rate_after": 0.85
+    }
+  ]
+}

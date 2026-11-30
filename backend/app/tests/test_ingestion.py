@@ -42,7 +42,8 @@ def test_pdf_pages_keep_page_numbers():
     extracted = extract(DocumentType.PDF, make_pdf(["Leave policy overview.", "", "Escalation goes to HR."]))
     assert [s.page for s in extracted.segments] == [1, 3]  # blank page 2 skipped
     assert "Escalation goes to HR." in extracted.segments[1].text
-    assert extracted.metadata == {"page_count": 3, "pages_without_text": 1}
+    assert extracted.metadata == {"page_count": 3, "pages_without_text": 1, "headings_detected": 0}
+    assert all(s.section is None for s in extracted.segments)  # no headings: one segment per page, as before
 
 
 def test_password_protected_pdf_fails_clearly():
@@ -163,3 +164,35 @@ def test_csv_rows_are_grouped_per_config():
 def test_chunking_config_rejects_excessive_overlap():
     with pytest.raises(ValidationError):
         ChunkingConfig(chunk_size=400, chunk_overlap=300)
+
+
+def test_pdf_ligatures_are_expanded_so_words_match():
+    """PDF text layers keep typographic ligatures ("staﬀ"); they must read as plain letters."""
+    from app.services.ingestion.text_utils import normalize_text
+
+    assert normalize_text("staﬀ ﬁctional ﬂight oﬃce baﬄe") == "staff fictional flight office baffle"
+
+
+def test_pdf_headings_split_pages_into_sections_that_span_page_breaks(tmp_path):
+    """Typographic headings become sections; a heading alone at a page bottom moves to the next page."""
+    import pymupdf
+
+    path = tmp_path / "policy.pdf"
+    story = pymupdf.Story(html="<h1>Procurement Policy</h1><h2>1. Scope</h2><p>Applies to spare parts.</p>"
+                               "<h2>2. Payment Terms</h2><p>Standard payment terms are 30 days.</p>")
+    writer = pymupdf.DocumentWriter(str(path))
+    more = 1
+    while more:
+        device = writer.begin_page(pymupdf.paper_rect("a5"))
+        more, _ = story.place(pymupdf.paper_rect("a5") + (40, 40, -40, -40))
+        story.draw(device)
+        writer.end_page()
+    writer.close()
+    extracted = extract(DocumentType.PDF, path.read_bytes())
+    assert [s.section for s in extracted.segments] == ["Procurement Policy", "1. Scope", "2. Payment Terms"]
+    assert extracted.segments[2].text.startswith("2. Payment Terms") and "30 days" in extracted.segments[2].text
+    assert extracted.metadata["headings_detected"] == 3
+
+    from app.schemas.ingestion import ChunkingConfig as Config
+    chunk = chunk_document("doc_0123456789ab", "policy.pdf", extracted, Config())[-1]
+    assert chunk.location == "p.1 · § 2. Payment Terms" and chunk.section == "2. Payment Terms"

@@ -1,0 +1,55 @@
+{
+  "knowledge_base": "kb_id='kb_9d291e6311c7776d' embedding_model='sentence-transformers/all-MiniLM-L6-v2' dimension=384 chunking=ChunkingConfig(chunk_size=800, chunk_overlap=120, csv_rows_per_chunk=1) documents=[KnowledgeBaseDocument(document_id='doc_1932abb817a1', filename='travel_policy.txt', sha256='9349b1b44db37fc9a92c82302d72d379e17732bb726ad8c46ec287a0b53aa097', chunk_count=1), KnowledgeBaseDocument(document_id='doc_90c177790380', filename='hr_handbook.docx', sha256='48456a97bed424f55993c2a09ce3014be5b546e20963b99c724f5a5ea5df7056', chunk_count=8), KnowledgeBaseDocument(document_id='doc_af46df7cc366', filename='attendance_and_conduct.pdf', sha256='cf4e7dc83d77e541727794a29dbc6a749fc5b468b959336d3d80f806bed00ba7', chunk_count=10)] chunk_count=19 created_at=datetime.datetime(2026, 11, 29, 23, 27, 43, 881552, tzinfo=datetime.timezone.utc) build_seconds=5.123",
+  "documents": [
+    {
+      "document_id": "doc_90c177790380",
+      "filename": "hr_handbook.docx",
+      "stored_as": "hr_handbook.docx",
+      "file_type": "docx",
+      "sha256": "48456a97bed424f55993c2a09ce3014be5b546e20963b99c724f5a5ea5df7056",
+      "size_bytes": 37665,
+      "chunk_count": 8,
+      "extraction_meta": {
+        "sections": [
+          "Shore Staff HR Handbook",
+          "1. Annual Leave",
+          "2. Requesting Leave",
+          "3. Carry Over",
+          "4. Sick Leave",
+          "5. Parental Leave",
+          "6. Attendance",
+          "7. Benefits",
+          "8. Escalation Procedure"
+        ],
+        "table_count": 0
+      }
+    },
+    {
+      "document_id": "doc_af46df7cc366",
+      "filename": "attendance_and_conduct.pdf",
+      "stored_as": "attendance_and_conduct.pdf",
+      "file_type": "pdf",
+      "sha256": "cf4e7dc83d77e541727794a29dbc6a749fc5b468b959336d3d80f806bed00ba7",
+      "size_bytes": 101348,
+      "chunk_count": 10,
+      "extraction_meta": {
+        "page_count": 2,
+        "pages_without_text": 0,
+        "headings_detected": 10
+      }
+    },
+    {
+      "document_id": "doc_1932abb817a1",
+      "filename": "travel_policy.txt",
+      "stored_as": "travel_policy.txt",
+      "file_type": "txt",
+      "sha256": "9349b1b44db37fc9a92c82302d72d379e17732bb726ad8c46ec287a0b53aa097",
+      "size_bytes": 700,
+      "chunk_count": 1,
+      "extraction_meta": {
+        "encoding": "utf-8-sig",
+        "sections": []
+      }
+    }
+  ]
+}

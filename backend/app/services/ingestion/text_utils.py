@@ -22,9 +22,16 @@ def decode_text(data: bytes) -> tuple[str, str]:
     raise UnicodeDecodeError("unknown", data, 0, len(data), "not UTF-8 or Windows-1252 text")
 
 
+# Typographic ligatures (U+FB00-FB06). PDF text layers often keep them, so "staff"
+# would be extracted as "staﬀ": invisible to readers but a different word to the
+# embedding model and to exact fact matching. Found with a PyMuPDF-generated demo PDF.
+_LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl",
+                            "ﬅ": "st", "ﬆ": "st"})
+
+
 def normalize_text(text: str) -> str:
-    """Unify newlines, collapse runs of spaces and blank lines, strip edges."""
-    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
+    """Unify newlines, expand ligatures, collapse runs of spaces and blank lines, strip edges."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "").translate(_LIGATURES)
     text = _INLINE_WHITESPACE.sub(" ", text)
     text = _TRAILING_SPACE.sub("\n", text)
     text = _MULTI_BLANK_LINES.sub("\n\n", text)

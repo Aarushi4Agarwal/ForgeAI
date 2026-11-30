@@ -1,0 +1,16 @@
+Equipment Maintenance Notes (Harbourline Ship Management, fictional)
+
+Main Engine (Nordvik Diesel)
+Fuel injectors are overhauled every 8,000 running hours; each overhaul uses one fuel injector nozzle ND-FI-4410 per cylinder. The minimum onboard stock is 2 complete sets of fuel injector nozzles. Exhaust valve spindles ND-EV-5120 are inspected every 16,000 running hours and 1 spare spindle must be kept on board. The turbocharger cartridge ND-TC-6008 is exchanged every 24,000 running hours.
+
+Generator Engines (Nordvik Diesel)
+Fuel oil filter elements GN-FL-3001 and lube oil filter elements GN-FL-3002 are replaced every 1,500 running hours. The minimum onboard stock is 20 elements of each type. Cylinder head gaskets GN-GK-3050 are replaced at every cylinder head overhaul, every 12,000 running hours.
+
+Fuel and Lube Oil Purifiers (Halcyon Separators)
+The bowl gasket set HS-GS-7701 is replaced every 2,000 running hours. A major overhaul with kit HS-MK-7740 is carried out every 8,000 running hours. The minimum onboard stock is 3 bowl gasket sets per purifier.
+
+Cooling Water and Ballast Pumps (Aurora Pumps)
+Mechanical seals AP-MS-1102 are replaced every 12,000 running hours or when leakage is found. 1 spare mechanical seal must be kept on board for each cooling water pump.
+
+Main Air Compressor (Strand Compressors)
+Valve plates SC-VP-4501 are replaced every 3,000 running hours and piston ring sets SC-PR-4520 every 6,000 running hours. The minimum onboard stock is 2 valve plates.

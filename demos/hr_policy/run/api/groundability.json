@@ -1,0 +1,597 @@
+{
+  "status": "ready",
+  "report": {
+    "knowledge_base_id": "kb_9d291e6311c7776d",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "thresholds": {
+      "strong_score": 0.45,
+      "weak_score": 0.3,
+      "top_k": 5,
+      "evidence_for_verifier": 3
+    },
+    "topics": [
+      {
+        "topic": "Annual Leave",
+        "status": "partially_supported",
+        "best_score": 0.5207,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0002",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 3. Carry Over",
+            "score": 0.5207,
+            "snippet": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_90c177790380:0000",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 1. Annual Leave",
+            "score": 0.4516,
+            "snippet": "Shore staff of Tidewater Marine Services (a fictional company) receive 24 days of paid annual leave per calendar year. Staff with more than five years of continuous service receive 27 days. Leave accrues monthly at 2 days per month. Part-time staff receive leave pro rata to their contracted hours.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_90c177790380:0001",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 2. Requesting Leave",
+            "score": 0.4491,
+            "snippet": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Requests of more than 10 consecutive working days need approval from both the line manager and the department head. Managers must respond to a request within 5 working days.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_90c177790380:0004",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 5. Parental Leave",
+            "score": 0.4155,
+            "snippet": "Primary caregivers receive 16 weeks of paid parental leave. Secondary caregivers receive 4 weeks of paid parental leave. Parental leave must be requested at least 8 weeks before the expected start date.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0006",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 6. Public Holidays",
+            "score": 0.4151,
+            "snippet": "6. Public Holidays\nShore staff receive 11 paid public holidays per year, following the local calendar of their office.\nStaff required to work on a public holiday receive one day of time off in lieu for each public holiday\nworked.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "partial",
+        "missing_aspects": [
+          "eligibility for annual leave",
+          "notice period for leave requests"
+        ],
+        "rationale": "Only §1 and §3 of the HR handbook are relevant to annual leave, missing §2 and §3 for complete coverage.",
+        "decided_by": "verifier: passages cover only part of the topic",
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (eligibility for annual leave, notice period for leave requests)."
+      },
+      {
+        "topic": "Requesting Leave",
+        "status": "partially_supported",
+        "best_score": 0.603,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0001",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 2. Requesting Leave",
+            "score": 0.603,
+            "snippet": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Requests of more than 10 consecutive working days need approval from both the line manager and the department head. Managers must respond to a request within 5 working days.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_90c177790380:0002",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 3. Carry Over",
+            "score": 0.3913,
+            "snippet": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_90c177790380:0004",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 5. Parental Leave",
+            "score": 0.3399,
+            "snippet": "Primary caregivers receive 16 weeks of paid parental leave. Secondary caregivers receive 4 weeks of paid parental leave. Parental leave must be requested at least 8 weeks before the expected start date.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_af46df7cc366:0002",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 2. Reporting an Unplanned Absence",
+            "score": 0.3349,
+            "snippet": "2. Reporting an Unplanned Absence\nAny unplanned absence must be reported by telephone to the line manager before 10:00 on the\nfirst day; a message in the team chat alone is not sufficient. If the line manager cannot be\nreached, the absence must be reported to the department administrator. Staff who are absent for\nmore ",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_90c177790380:0003",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 4. Sick Leave",
+            "score": 0.3149,
+            "snippet": "Staff receive up to 10 days of paid sick leave per calendar year. A medical certificate is required for any absence longer than 3 consecutive days. Sick leave must be reported to the line manager before 10:00 on the first day of absence.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "partial",
+        "missing_aspects": [
+          "eligibility for leave types (probation, parental leave)"
+        ],
+        "rationale": "Only § 2. Requesting Leave is covered, while § 3 and § 5 cover different aspects of leave.",
+        "decided_by": "verifier: passages cover only part of the topic",
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (eligibility for leave types (probation, parental leave))."
+      },
+      {
+        "topic": "Carry Over",
+        "status": "partially_supported",
+        "best_score": 0.4744,
+        "documents": [
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0002",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 3. Carry Over",
+            "score": 0.4744,
+            "snippet": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_af46df7cc366:0007",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 7. Bereavement and Compassionate Leave",
+            "score": 0.1427,
+            "snippet": "7. Bereavement and Compassionate Leave\nStaff receive 5 days of paid bereavement leave on the death of an immediate family member\n(partner, child, parent or sibling) and 2 days for other relatives. Up to 3 further days of unpaid\ncompassionate leave may be granted by the department head.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_af46df7cc366:0004",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 4. Overtime and Time Off in Lieu",
+            "score": 0.1375,
+            "snippet": "4. Overtime and Time Off in Lieu\nOvertime must be approved in advance by the line manager. Shore staff are not paid for\novertime; instead, each hour of approved overtime earns one hour of time off in lieu. No more\nthan 40 hours of time off in lieu may be banked at any time, and banked hours must be used\nwithin 3 months",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_af46df7cc366:0008",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.2 · § 8. Mandatory Training",
+            "score": 0.1222,
+            "snippet": "8. Mandatory Training\nAll new shore staff must complete the safety induction within their first 2 weeks of employment.\nThe information-security course must be completed every 12 months. Time spent on mandatory\ntraining counts as working time.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0009",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.2 · § 9. Conduct and Disciplinary Steps",
+            "score": 0.1206,
+            "snippet": "9. Conduct and Disciplinary Steps\nMisconduct is handled in three steps: a recorded verbal warning, then a written warning valid for\n12 months, then a final written warning valid for 24 months. Gross misconduct, such as theft or\nworking under the influence of alcohol, may lead to dismissal without prior warnings. Employ",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "partial",
+        "missing_aspects": [
+          "Carry Over eligibility, Carry Over notice period"
+        ],
+        "rationale": "Only mentions carry over for unused annual leave, does not cover eligibility or notice period.",
+        "decided_by": "verifier: passages cover only part of the topic",
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (Carry Over eligibility, Carry Over notice period)."
+      },
+      {
+        "topic": "Sick Leave",
+        "status": "supported",
+        "best_score": 0.5033,
+        "documents": [
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0003",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 4. Sick Leave",
+            "score": 0.5033,
+            "snippet": "Staff receive up to 10 days of paid sick leave per calendar year. A medical certificate is required for any absence longer than 3 consecutive days. Sick leave must be reported to the line manager before 10:00 on the first day of absence.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_90c177790380:0001",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 2. Requesting Leave",
+            "score": 0.3435,
+            "snippet": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Requests of more than 10 consecutive working days need approval from both the line manager and the department head. Managers must respond to a request within 5 working days.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_90c177790380:0002",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 3. Carry Over",
+            "score": 0.2992,
+            "snippet": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_af46df7cc366:0002",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 2. Reporting an Unplanned Absence",
+            "score": 0.2863,
+            "snippet": "2. Reporting an Unplanned Absence\nAny unplanned absence must be reported by telephone to the line manager before 10:00 on the\nfirst day; a message in the team chat alone is not sufficient. If the line manager cannot be\nreached, the absence must be reported to the department administrator. Staff who are absent for\nmore ",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0007",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 7. Bereavement and Compassionate Leave",
+            "score": 0.265,
+            "snippet": "7. Bereavement and Compassionate Leave\nStaff receive 5 days of paid bereavement leave on the death of an immediate family member\n(partner, child, parent or sibling) and 2 days for other relatives. Up to 3 further days of unpaid\ncompassionate leave may be granted by the department head.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All requested aspects of sick leave are covered by the passages.",
+        "decided_by": "verifier: covered, best score 0.50 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Parental Leave",
+        "status": "partially_supported",
+        "best_score": 0.588,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0004",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 5. Parental Leave",
+            "score": 0.588,
+            "snippet": "Primary caregivers receive 16 weeks of paid parental leave. Secondary caregivers receive 4 weeks of paid parental leave. Parental leave must be requested at least 8 weeks before the expected start date.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_af46df7cc366:0007",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 7. Bereavement and Compassionate Leave",
+            "score": 0.4032,
+            "snippet": "7. Bereavement and Compassionate Leave\nStaff receive 5 days of paid bereavement leave on the death of an immediate family member\n(partner, child, parent or sibling) and 2 days for other relatives. Up to 3 further days of unpaid\ncompassionate leave may be granted by the department head.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_90c177790380:0002",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 3. Carry Over",
+            "score": 0.3829,
+            "snippet": "Up to 5 unused annual leave days may be carried over into the next calendar year. Carried-over days must be used by 31 March, after which they expire. Staff on probation may not carry over leave.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_90c177790380:0001",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 2. Requesting Leave",
+            "score": 0.3547,
+            "snippet": "Leave requests must be submitted through the HR portal at least 14 days before the first day of leave. Requests of more than 10 consecutive working days need approval from both the line manager and the department head. Managers must respond to a request within 5 working days.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0004",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 4. Overtime and Time Off in Lieu",
+            "score": 0.3276,
+            "snippet": "4. Overtime and Time Off in Lieu\nOvertime must be approved in advance by the line manager. Shore staff are not paid for\novertime; instead, each hour of approved overtime earns one hour of time off in lieu. No more\nthan 40 hours of time off in lieu may be banked at any time, and banked hours must be used\nwithin 3 months",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "partial",
+        "missing_aspects": [
+          "eligibility for parental leave",
+          "eligibility for bereavement leave"
+        ],
+        "rationale": "Only mentions parental leave, not other types of leave.",
+        "decided_by": "verifier: passages cover only part of the topic",
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered (eligibility for parental leave, eligibility for bereavement leave)."
+      },
+      {
+        "topic": "Attendance Policy",
+        "status": "supported",
+        "best_score": 0.5231,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_af46df7cc366:0000",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § Attendance and Conduct Policy",
+            "score": 0.5231,
+            "snippet": "Attendance and Conduct Policy\nTidewater Marine Services (a fictional company). This policy applies to all shore staff and adds\ndetail to section 6 of the Shore Staff HR Handbook.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_af46df7cc366:0003",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 3. Lateness",
+            "score": 0.4765,
+            "snippet": "3. Lateness\nArriving after 10:00 without prior agreement counts as late. Staff who are late more than 3 times\nin a calendar month are invited to an attendance review with their line manager. A second\nattendance review within 6 months is recorded in the personnel file.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_90c177790380:0005",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 6. Attendance",
+            "score": 0.4734,
+            "snippet": "Core working hours are 10:00 to 16:00, Monday to Friday. Staff who are late more than 3 times in a calendar month will be invited to an attendance review with their line manager. Hybrid staff must work from the office at least 2 days per week.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_af46df7cc366:0002",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 2. Reporting an Unplanned Absence",
+            "score": 0.4648,
+            "snippet": "2. Reporting an Unplanned Absence\nAny unplanned absence must be reported by telephone to the line manager before 10:00 on the\nfirst day; a message in the team chat alone is not sufficient. If the line manager cannot be\nreached, the absence must be reported to the department administrator. Staff who are absent for\nmore ",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0006",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 6. Public Holidays",
+            "score": 0.4171,
+            "snippet": "6. Public Holidays\nShore staff receive 11 paid public holidays per year, following the local calendar of their office.\nStaff required to work on a public holiday receive one day of time off in lieu for each public holiday\nworked.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All passages provide information relevant to the Attendance Policy.",
+        "decided_by": "verifier: covered, best score 0.52 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Benefits",
+        "status": "partially_supported",
+        "best_score": 0.3588,
+        "documents": [
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0006",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 7. Benefits",
+            "score": 0.3588,
+            "snippet": "All permanent shore staff are enrolled in the company health plan from their first day. The company matches pension contributions up to 6 percent of base salary. An annual learning allowance of 800 USD is available for approved courses.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_1932abb817a1:0000",
+            "document_id": "doc_1932abb817a1",
+            "filename": "travel_policy.txt",
+            "location": "chunk 0",
+            "score": 0.1206,
+            "snippet": "Travel and Expenses Policy (Tidewater Marine Services, fictional)\nBusiness Travel\nBusiness travel must be approved by the line manager before booking. Flights longer than 6 hours may be booked in premium economy. Staff travelling to join a vessel are entitled to one paid rest day after arrival.\nTravel Days and Leave\nTr",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_af46df7cc366:0006",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 6. Public Holidays",
+            "score": 0.1157,
+            "snippet": "6. Public Holidays\nShore staff receive 11 paid public holidays per year, following the local calendar of their office.\nStaff required to work on a public holiday receive one day of time off in lieu for each public holiday\nworked.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_90c177790380:0000",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 1. Annual Leave",
+            "score": 0.0875,
+            "snippet": "Shore staff of Tidewater Marine Services (a fictional company) receive 24 days of paid annual leave per calendar year. Staff with more than five years of continuous service receive 27 days. Leave accrues monthly at 2 days per month. Part-time staff receive leave pro rata to their contracted hours.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0007",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 7. Bereavement and Compassionate Leave",
+            "score": 0.075,
+            "snippet": "7. Bereavement and Compassionate Leave\nStaff receive 5 days of paid bereavement leave on the death of an immediate family member\n(partner, child, parent or sibling) and 2 days for other relatives. Up to 3 further days of unpaid\ncompassionate leave may be granted by the department head.",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "All relevant aspects of the benefits topic are covered in the provided passages.",
+        "decided_by": "verifier: covered, but best score 0.36 < strong threshold 0.45",
+        "recommendation": "Keep in scope with a caveat: answer only the documented aspects and say what is not covered."
+      },
+      {
+        "topic": "Escalation Procedure",
+        "status": "supported",
+        "best_score": 0.5739,
+        "documents": [
+          "attendance_and_conduct.pdf",
+          "hr_handbook.docx"
+        ],
+        "evidence": [
+          {
+            "label": "E1",
+            "chunk_id": "doc_90c177790380:0007",
+            "document_id": "doc_90c177790380",
+            "filename": "hr_handbook.docx",
+            "location": "§ 8. Escalation Procedure",
+            "score": 0.5739,
+            "snippet": "Disputes that cannot be resolved with the line manager must be escalated in writing to the HR Business Partner within 10 working days. The HR Business Partner will respond within 15 working days. If the matter remains unresolved, the employee may appeal to the HR Director, whose decision is final.",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E2",
+            "chunk_id": "doc_af46df7cc366:0009",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.2 · § 9. Conduct and Disciplinary Steps",
+            "score": 0.3407,
+            "snippet": "9. Conduct and Disciplinary Steps\nMisconduct is handled in three steps: a recorded verbal warning, then a written warning valid for\n12 months, then a final written warning valid for 24 months. Gross misconduct, such as theft or\nworking under the influence of alcohol, may lead to dismissal without prior warnings. Employ",
+            "cited_by_verifier": true
+          },
+          {
+            "label": "E3",
+            "chunk_id": "doc_af46df7cc366:0008",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.2 · § 8. Mandatory Training",
+            "score": 0.2302,
+            "snippet": "8. Mandatory Training\nAll new shore staff must complete the safety induction within their first 2 weeks of employment.\nThe information-security course must be completed every 12 months. Time spent on mandatory\ntraining counts as working time.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E4",
+            "chunk_id": "doc_af46df7cc366:0003",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 3. Lateness",
+            "score": 0.2296,
+            "snippet": "3. Lateness\nArriving after 10:00 without prior agreement counts as late. Staff who are late more than 3 times\nin a calendar month are invited to an attendance review with their line manager. A second\nattendance review within 6 months is recorded in the personnel file.",
+            "cited_by_verifier": false
+          },
+          {
+            "label": "E5",
+            "chunk_id": "doc_af46df7cc366:0002",
+            "document_id": "doc_af46df7cc366",
+            "filename": "attendance_and_conduct.pdf",
+            "location": "p.1 · § 2. Reporting an Unplanned Absence",
+            "score": 0.2209,
+            "snippet": "2. Reporting an Unplanned Absence\nAny unplanned absence must be reported by telephone to the line manager before 10:00 on the\nfirst day; a message in the team chat alone is not sufficient. If the line manager cannot be\nreached, the absence must be reported to the department administrator. Staff who are absent for\nmore ",
+            "cited_by_verifier": false
+          }
+        ],
+        "verifier_verdict": "covered",
+        "missing_aspects": [],
+        "rationale": "The passages provide details on the escalation procedure and related aspects of conduct and mandatory training.",
+        "decided_by": "verifier: covered, best score 0.57 ≥ strong threshold 0.45",
+        "recommendation": "Keep in scope; answer with citations."
+      }
+    ],
+    "summary": {
+      "supported": 3,
+      "partially_supported": 5,
+      "unsupported": 0,
+      "coverage_ratio": 0.688
+    },
+    "prompt_version": "1e895c4753fb",
+    "generated_at": "2026-11-29T23:33:20.141062Z"
+  },
+  "scope": {
+    "answerable_topics": [
+      "Sick Leave",
+      "Attendance Policy",
+      "Escalation Procedure"
+    ],
+    "partially_answerable": [
+      {
+        "topic": "Annual Leave",
+        "caveat": "Answer only what the documents state; they do not cover: eligibility for annual leave, notice period for leave requests."
+      },
+      {
+        "topic": "Requesting Leave",
+        "caveat": "Answer only what the documents state; they do not cover: eligibility for leave types (probation, parental leave)."
+      },
+      {
+        "topic": "Carry Over",
+        "caveat": "Answer only what the documents state; they do not cover: Carry Over eligibility, Carry Over notice period."
+      },
+      {
+        "topic": "Parental Leave",
+        "caveat": "Answer only what the documents state; they do not cover: eligibility for parental leave, eligibility for bereavement leave."
+      },
+      {
+        "topic": "Benefits",
+        "caveat": "Answer only what the documents state."
+      }
+    ],
+    "unsupported_topics": [],
+    "restrictions": [
+      "Answer only from the provided documents",
+      "Say clearly when the documents do not cover a question",
+      "For 'Annual Leave': Answer only what the documents state; they do not cover: eligibility for annual leave, notice period for leave requests.",
+      "For 'Requesting Leave': Answer only what the documents state; they do not cover: eligibility for leave types (probation, parental leave).",
+      "For 'Carry Over': Answer only what the documents state; they do not cover: Carry Over eligibility, Carry Over notice period.",
+      "For 'Parental Leave': Answer only what the documents state; they do not cover: eligibility for parental leave, eligibility for bereavement leave.",
+      "For 'Benefits': Answer only what the documents state."
+    ]
+  }
+}

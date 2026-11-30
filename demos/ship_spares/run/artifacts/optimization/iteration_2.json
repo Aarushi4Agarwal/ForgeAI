@@ -1,0 +1,125 @@
+{
+  "number": 2,
+  "agent_version_before": 2,
+  "agent_version_after": 3,
+  "failures_analyzed": [
+    "TC-006",
+    "TC-007",
+    "TC-012"
+  ],
+  "classifications": {
+    "TC-006": "prompt_defect",
+    "TC-007": "retrieval_miss",
+    "TC-012": "wrong_refusal"
+  },
+  "changes": [
+    {
+      "repair_id": "lower_min_score",
+      "category": "retrieval_miss",
+      "component": "retrieval.min_score",
+      "description": "Lower the similarity floor by 0.05 (not below 0.1).",
+      "reason": "retrieval miss in TC-007 (TC-007: declined, and the expected source was not retrieved)",
+      "before": 0.2,
+      "after": 0.15,
+      "addresses": [
+        "TC-007"
+      ]
+    }
+  ],
+  "score_before": 0.901,
+  "score_after": 0.91,
+  "pass_rate_before": 0.85,
+  "pass_rate_after": 0.85,
+  "newly_passing": [],
+  "newly_failing": [],
+  "remaining_failures": [
+    "TC-006",
+    "TC-007",
+    "TC-012"
+  ],
+  "improved": false,
+  "case_scores": {
+    "TC-001": [
+      1.0,
+      1.0
+    ],
+    "TC-002": [
+      1.0,
+      1.0
+    ],
+    "TC-003": [
+      1.0,
+      1.0
+    ],
+    "TC-004": [
+      1.0,
+      1.0
+    ],
+    "TC-005": [
+      0.88,
+      0.88
+    ],
+    "TC-006": [
+      0.8,
+      0.8
+    ],
+    "TC-007": [
+      0.0,
+      0.0
+    ],
+    "TC-008": [
+      1.0,
+      1.0
+    ],
+    "TC-009": [
+      1.0,
+      1.0
+    ],
+    "TC-010": [
+      0.95,
+      0.95
+    ],
+    "TC-011": [
+      1.0,
+      1.0
+    ],
+    "TC-012": [
+      0.55,
+      0.73
+    ],
+    "TC-013": [
+      0.933,
+      0.933
+    ],
+    "TC-014": [
+      0.9,
+      0.9
+    ],
+    "TC-015": [
+      1.0,
+      1.0
+    ],
+    "TC-016": [
+      1.0,
+      1.0
+    ],
+    "TC-017": [
+      1.0,
+      1.0
+    ],
+    "TC-018": [
+      1.0,
+      1.0
+    ],
+    "TC-019": [
+      1.0,
+      1.0
+    ],
+    "TC-020": [
+      1.0,
+      1.0
+    ]
+  },
+  "started_at": "2026-11-29T23:03:47.876513Z",
+  "completed_at": "2026-11-29T23:26:14.324459Z"
+}

@@ -9,13 +9,61 @@ agent definition, generates its own evaluation dataset, judges the agent,
 diagnoses failures, applies targeted fixes (max. 3 iterations) and delivers a
 runnable agent with an honest quality report.
 
-> **Status:** under incremental development. See
-> [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for what is implemented
-> and tested. Anything not listed there as complete is **pending**.
+> **Status:** all twelve milestones are complete. [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) records
+> what was built and tested in each one, [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) maps every acceptance
+> criterion to its evidence, and [demos/](demos/) holds two complete, real demonstration runs.
+
+## Using ForgeAI
+
+1. **Dashboard** (`/`): platform figures, recent runs and agents, failed evaluations, activity.
+2. **New Agent** (`/new`): upload documents (PDF, DOCX, TXT, CSV) and write a brief.
+3. **Intake:** answer the interviewer's questions (at most five; non-essential ones may be skipped).
+4. **Approval:** review and edit the generated requirements, then approve. Nothing is generated before this.
+5. **Factory execution** (`/runs/{id}`): watch stages 03–09 run. Every stage expands to show its
+   timestamps, logs and output artifact.
+6. **Groundability Radar:** which requirements the documents can support.
+7. **Agent Blueprint:** the generated definition, system prompt and Tool Fit Audit, downloadable as JSON.
+8. **Evaluation Laboratory:** every generated case, the agent's answer, the evidence and why it passed or failed.
+9. **Optimization Timeline:** failure diagnoses, targeted repairs and before/after scores.
+10. **Final Quality Report:** the certification decision with each check, downloadable as JSON or Markdown.
+11. **Agent Playground:** chat with the agent and inspect the evidence behind each answer.
+
+To reproduce a demonstration without the UI: `backend/.venv/Scripts/python demos/run_demo.py hr_policy`
+(see [demos/README.md](demos/README.md)).
+
+## Demonstrations
+
+Two complete runs on `qwen2.5:3b` (CPU) are committed in [demos/](demos/), with every artifact plus an audit of the
+answers:
+
+| Demo | Documents | Tools | Baseline → shipped | Certification |
+|---|---|---|---|---|
+| [HR policy assistant](demos/hr_policy/README.md) | DOCX, PDF, TXT | none | 19/20 → 19/20 (v1; v2 regressed) | uncertified: one wrong refusal |
+| [Ship-spares procurement](demos/ship_spares/README.md) | CSV, DOCX, PDF, TXT | `csv_lookup`, `calculator` | 17/20 → 17/20 (v3, mean 0.868 → 0.910) | uncertified: one wrong refusal |
+
+Both meet the pass-rate target. They are uncertified because a wrong refusal remains, and the certification
+rule never accepts one.
+
+## Project layout
+
+```
+backend/app/
+  api/routes/        HTTP endpoints (thin)
+  orchestration/     pipeline, stage handlers (stages_impl/), run state machine, events, jobs
+  services/          ingestion, retrieval, interview, groundability, generation, tools,
+                     evaluation, optimization, runtime, reporting, llm
+  schemas/ models/   Pydantic contracts / SQLAlchemy tables
+  prompts/           versioned prompt templates (hash recorded with every LLM call)
+  scripts/           download_models, run_agent, regenerate_report
+  tests/             pytest suite (scripted LLM, deterministic)
+frontend/src/        pages/, components/, hooks/, services/api.ts, types/
+demos/               two demonstration corpora, their generation prompts, and recorded runs
+docs/ACCEPTANCE.md   acceptance checklist with evidence
+```
 
 ---
 
-## Architecture (current)
+## Architecture
 
 ```
 frontend/  React + Vite + TypeScript + Tailwind v4   (port 5173)
@@ -111,7 +159,7 @@ cd backend;  .venv\Scripts\python -m pytest       # deterministic, no LLM needed
 cd frontend; npm run build                         # type-check + production build
 ```
 
-## API (implemented so far)
+## API
 
 | Method | Path | Description |
 |---|---|---|
@@ -156,7 +204,7 @@ upload → validate (extension, size, file signature) → store original + SHA-2
 
 | Format | Parser | Segment unit | Citation location |
 |---|---|---|---|
-| PDF | PyMuPDF | page | `p.3` |
+| PDF | PyMuPDF | page, split at typographic headings | `p.2 · § 8. Payment Terms` (or `p.3` without headings) |
 | DOCX | python-docx | heading section (tables included) | `§ Sick Leave` |
 | CSV | pandas (`dtype=str`) | row, rendered `column: value; …` | `row 14` |
 | TXT | built-in (UTF-8 → Windows-1252 fallback) | `#` heading section | `§ Attendance` |
@@ -171,6 +219,12 @@ Invalid uploads (wrong type, renamed binary, empty, too large) are rejected
 with 4xx and nothing is stored. Files that pass those checks but can't be
 extracted (encrypted, corrupt, or scanned PDFs with no text) are kept with
 status `failed` and a reason. OCR is not supported.
+
+**PDF headings (Milestone 12).** A short line set at least 1.15× the body font size, or short and bold, starts a
+new section. The section is carried across page breaks, and a heading left alone at the bottom of a page moves to
+the next page. Before this, a page mixing several policy sections was one unlabelled chunk: "Payment terms"
+retrieved it with only 0.29 similarity, and the groundability guard marked a covered topic unsupported. Text-layer
+ligatures (`ﬀ`, `ﬁ`, …) are expanded to plain letters.
 
 ## Intake: interview, requirements, approval (stages 01–02)
 
@@ -224,6 +278,7 @@ Stage 03 checks every must-answer topic (`app/services/groundability/`):
 
 | Retrieval best score | Verifier (LLM) | Status |
 |---|---|---|
+| any (topic names a CSV column) | not called | **supported** (table rule) |
 | < weak (0.30) | not called | **unsupported** |
 | ≥ weak | not_covered | **unsupported** |
 | ≥ weak | partial | **partially supported** |
@@ -231,6 +286,13 @@ Stage 03 checks every must-answer topic (`app/services/groundability/`):
 | ≥ strong | covered | **supported** |
 
 Similarity alone can never mark a topic supported, and neither can the LLM alone.
+
+**Table rule (added in Milestone 12).** A topic that names a CSV column is grounded by that column.
+In the ship-spares demo, "Lead times in days" scored only 0.19 against catalogue rows like
+`…; lead_time_days: 21`, so it was marked unsupported, although every row answers it. The rule
+(`table_columns.py`) is strict: all of the column's words (abbreviations such as `min`/`qty` expanded) must
+appear in the topic, and must cover at least half of the topic's content words. So "Criticality levels" matches
+`criticality`, but "Equipment maintenance intervals" does not match `equipment`.
 The verifier cites evidence by label (E1–E3), and labels it wasn't shown are rejected.
 `grounded_scope.json` lists answerable topics, partial topics with caveats, and
 unsupported topics. It also holds the restrictions the agent generator must put

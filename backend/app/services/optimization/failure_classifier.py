@@ -78,8 +78,12 @@ def classify(case: FailedCase) -> Diagnosis:
     literal_support = checks["claim_sentences"] > 0 and checks["supported_sentences"] == checks["claim_sentences"]
     refused = checks["refusal_detected"] or bool(judge.get("declined"))
     unsupported_claims = judge.get("unsupported_claims") or []
+    # A plain decline asserts nothing, so the judge's "unsupported" groundedness label is not a
+    # hallucination there (seen in the ship-spares demo: two declines got a hallucination secondary and an
+    # unnecessary tighten_grounding repair). Invented numbers or contradicted facts still count.
     hallucination_signal = bool(checks["unsupported_numbers"] or (contradicted and not literal_support)
-                                or (judge.get("groundedness") == "unsupported" and not literal_support))
+                                or (judge.get("groundedness") == "unsupported" and not literal_support
+                                    and not refused))
     source_retrieved = checks["expected_source_retrieved"]
     retrieval_signal = source_retrieved is False and any(not f.in_retrieved for f in missing)
     citation_missing = not checks["citation_present"] and not refused  # a decline needs no citation

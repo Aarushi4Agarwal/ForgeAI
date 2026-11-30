@@ -145,3 +145,29 @@ def test_every_tool_publishes_a_complete_spec():
     for spec in specs:
         assert spec["description"] and spec["usage_restrictions"]
         assert spec["input_schema"]["type"] == "object" and spec["output_schema"]["type"] == "object"
+
+
+def test_csv_lookup_drops_a_column_filter_that_matches_nothing_and_says_so(csv_context):
+    # Real planner call from the ship-spares demo: the part number searched in the column to be *read*.
+    result = ToolRegistry().execute("csv_lookup", {"query": "MX-220", "column": "supplier"}, csv_context, allowed=ALL)
+    assert result.ok and result.output["total_matches"] >= 1
+    assert "searched all columns" in result.output["note"]
+    exact = ToolRegistry().execute("csv_lookup", {"query": "MX-220", "column": "part_number"}, csv_context, allowed=ALL)
+    assert exact.output["note"] is None
+
+
+def test_the_tool_planner_can_only_name_real_csv_columns_and_files(csv_context):
+    """Ship-spares demo: the planner invented 'unit_price_usd, criticality' and 'max_order_amount'."""
+    import pydantic
+
+    from app.services.runtime.tool_executor import plan_schema
+
+    schema = plan_schema(ToolRegistry(), ["csv_lookup"], 3, csv_context)
+    ok = schema.model_validate({"reason": "lookup", "calls": [
+        {"tool_id": "csv_lookup", "arguments": {"query": "MX-220", "column": "part_number", "filename": "catalogue.csv"}}]})
+    assert ok.calls[0].arguments.column == "part_number"
+    for bad in ({"column": "max_order_amount"}, {"column": "part_number, supplier"}, {"filename": "other.csv"}):
+        with pytest.raises(pydantic.ValidationError):
+            schema.model_validate({"reason": "x", "calls": [{"tool_id": "csv_lookup", "arguments": {"query": "x", **bad}}]})
+    import json
+    assert '"part_number"' in json.dumps(schema.model_json_schema())  # the enum is in the schema sent to the model

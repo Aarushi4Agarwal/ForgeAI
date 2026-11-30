@@ -1,0 +1,59 @@
+{
+  "run_id": "run_20261129_232736_0b7b6e",
+  "changes": [
+    {
+      "repair_id": "citation_format",
+      "category": "prompt_defect",
+      "component": "prompt_sections.citations",
+      "description": "Rewrite the citation instructions with a concrete numbered example and one sources list.",
+      "reason": "prompt defect in TC-001 (TC-001: declined although the expected source was retrieved)",
+      "before": "Every factual statement must be supported by at least one cited source passage.\nCite sources inline as [n] and list them at the end as '[n] filename · location'. Only cite passages you were given.",
+      "after": "Every factual statement must be supported by at least one cited source passage.\nCite each fact inline with the number of the passage it comes from, e.g. [1] or [2]. Write the actual number; never write the letter n in brackets.\nGive the answer first. Then add ONE 'Sources:' list with each cited passage once, as '[1] filename · location'.\nIf you decline or the passages do not answer the question, do not list sources. Only cite passages you were given.",
+      "addresses": [
+        "TC-001"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.941,
+      "score_after": 0.899,
+      "pass_rate_before": 0.95,
+      "pass_rate_after": 0.9
+    },
+    {
+      "repair_id": "check_passages_before_gap",
+      "category": "wrong_refusal",
+      "component": "prompt_sections.grounding_rules",
+      "description": "Require checking every passage before claiming information is missing.",
+      "reason": "wrong refusal in TC-001 (TC-001: declined although the expected source was retrieved)",
+      "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+      "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+      "addresses": [
+        "TC-001"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.941,
+      "score_after": 0.899,
+      "pass_rate_before": 0.95,
+      "pass_rate_after": 0.9
+    },
+    {
+      "repair_id": "tighten_grounding",
+      "category": "hallucination",
+      "component": "prompt_sections.grounding_rules",
+      "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+      "reason": "hallucination in TC-001 (TC-001: declined although the expected source was retrieved)",
+      "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+      "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+      "addresses": [
+        "TC-001"
+      ],
+      "iteration": 1,
+      "agent_version": 2,
+      "score_before": 0.941,
+      "score_after": 0.899,
+      "pass_rate_before": 0.95,
+      "pass_rate_after": 0.9
+    }
+  ]
+}

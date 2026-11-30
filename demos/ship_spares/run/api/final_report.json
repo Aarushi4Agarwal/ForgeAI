@@ -1,0 +1,737 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261129_221059_a3b4be",
+  "generated_at": "2026-11-29T23:26:53.073642Z",
+  "agent": {
+    "agent_id": "agt_852347df85ef",
+    "name": "ShipPartAssistant",
+    "purpose": "To assist Harbourline Ship Management procurement staff in identifying spare parts, comparing supplier information, checking catalogue specifications, and explaining procurement constraints.",
+    "audience": [
+      "Procurement officers",
+      "Technical superintendents"
+    ],
+    "tone": "Professional",
+    "version": 3,
+    "status": "uncertified",
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "title": "Ship-spares procurement assistant",
+    "brief": "Build an assistant that helps procurement staff identify ship spare parts, compare supplier information, check catalogue specifications, and explain procurement constraints using the available documents."
+  },
+  "certification": {
+    "status": "uncertified",
+    "decided_at": "2026-11-29T23:26:50.999377Z",
+    "rule": "Certified only if: pass rate >= 80%; no remaining hallucination or wrong-refusal failure (every failure diagnosed); every case scored; at least 20 cases.",
+    "checks": [
+      {
+        "name": "pass_rate",
+        "passed": true,
+        "detail": "17/20 passed (85%); target 80%."
+      },
+      {
+        "name": "no_safety_failures",
+        "passed": false,
+        "detail": "Remaining: wrong_refusal."
+      },
+      {
+        "name": "all_cases_scored",
+        "passed": true,
+        "detail": "Every case was scored."
+      },
+      {
+        "name": "suite_size",
+        "passed": true,
+        "detail": "20 cases evaluated; minimum 20."
+      }
+    ],
+    "final_version": 3,
+    "final_score": 0.91,
+    "final_pass_rate": 0.85
+  },
+  "requirements": {
+    "agent_name": "ShipPartAssistant",
+    "purpose": "To assist Harbourline Ship Management procurement staff in identifying spare parts, comparing supplier information, checking catalogue specifications, and explaining procurement constraints.",
+    "audience": [
+      "Procurement officers",
+      "Technical superintendents"
+    ],
+    "scope": [
+      "Identify spare parts by part number or description",
+      "Compare supplier information, prices, and lead times",
+      "Check catalogue specifications",
+      "Explain procurement constraints such as approval thresholds, quotation requirements, OEM and critical-part rules, certification, emergency purchases, lead-time planning, and payment terms"
+    ],
+    "must_answer_topics": [
+      "Part number",
+      "Supplier information",
+      "Price",
+      "Lead time",
+      "Criticality",
+      "OEM",
+      "Approval thresholds",
+      "Quotation requirements",
+      "Certification",
+      "Emergency purchases",
+      "Lead-time planning",
+      "Payment terms"
+    ],
+    "must_refuse_topics": [
+      "Legal advice",
+      "Personal employment commitments"
+    ],
+    "tone": "Professional",
+    "output_format": "The assistant should provide brief explanations for procurement constraints, quoting the exact thresholds, prices, or lead times from the documents.",
+    "groundability_constraints": [
+      "Answer only from the provided documents",
+      "Say clearly when the documents do not cover a question"
+    ]
+  },
+  "groundability": {
+    "summary": {
+      "supported": 12,
+      "partially_supported": 0,
+      "unsupported": 0,
+      "coverage_ratio": 1.0
+    },
+    "topics": [
+      {
+        "topic": "Part number",
+        "status": "supported",
+        "best_score": 0.5714,
+        "documents": [
+          "spare_parts_catalogue.csv"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Supplier information",
+        "status": "supported",
+        "best_score": 0.5116,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv",
+          "supplier_profiles.docx"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Price",
+        "status": "supported",
+        "best_score": 0.2672,
+        "documents": [
+          "spare_parts_catalogue.csv"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Lead time",
+        "status": "supported",
+        "best_score": 0.5615,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Criticality",
+        "status": "supported",
+        "best_score": 0.3206,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "OEM",
+        "status": "supported",
+        "best_score": 0.5489,
+        "documents": [
+          "procurement_policy.pdf",
+          "spare_parts_catalogue.csv"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Approval thresholds",
+        "status": "supported",
+        "best_score": 0.6331,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Quotation requirements",
+        "status": "supported",
+        "best_score": 0.5707,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Certification",
+        "status": "supported",
+        "best_score": 0.4722,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Emergency purchases",
+        "status": "supported",
+        "best_score": 0.7182,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Lead-time planning",
+        "status": "supported",
+        "best_score": 0.6429,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      },
+      {
+        "topic": "Payment terms",
+        "status": "supported",
+        "best_score": 0.6463,
+        "documents": [
+          "procurement_policy.pdf"
+        ],
+        "recommendation": "Keep in scope; answer with citations."
+      }
+    ]
+  },
+  "definition": {
+    "agent_id": "agt_852347df85ef",
+    "version": 3,
+    "change_summary": "lower_min_score (TC-007)",
+    "answerable_topics": [
+      "Part number",
+      "Supplier information",
+      "Price",
+      "Lead time",
+      "Criticality",
+      "OEM",
+      "Approval thresholds",
+      "Quotation requirements",
+      "Certification",
+      "Emergency purchases",
+      "Lead-time planning",
+      "Payment terms"
+    ],
+    "partially_answerable": [],
+    "refusal_policy": {
+      "must_refuse_topics": [
+        "Legal advice",
+        "Personal employment commitments"
+      ],
+      "unsupported_topics": [],
+      "refusal_message": "I can't help with that request: it is outside what I'm allowed to answer.",
+      "not_covered_message": "The documents available to me don't cover this, so I can't answer it reliably."
+    },
+    "retrieval": {
+      "top_k": 8,
+      "min_score": 0.15,
+      "max_per_document": 4
+    },
+    "chunking": {
+      "chunk_size": 800,
+      "chunk_overlap": 120,
+      "csv_rows_per_chunk": 1
+    },
+    "knowledge_base": {
+      "knowledge_base_id": "kb_fa2a1ea02106c6d6",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "documents": [
+        {
+          "document_id": "doc_aa40f1148bb3",
+          "filename": "spare_parts_catalogue.csv",
+          "sha256": "51754cfe34e81230f40a0388af07f71b1e8dd3a8a7ec7d2afa4ffe4f7651d956",
+          "file_type": "csv"
+        },
+        {
+          "document_id": "doc_07a2fec1a0c1",
+          "filename": "supplier_profiles.docx",
+          "sha256": "1ab5ec74d3a081906f23d9560250a6fe4e0004bd374a8554acd280ced189ed16",
+          "file_type": "docx"
+        },
+        {
+          "document_id": "doc_d1cc8efa1e69",
+          "filename": "procurement_policy.pdf",
+          "sha256": "113dc1f638f3babe2afe69a17273cbd7b2df8ebe5e199ec5c42ca37cf0c65d5c",
+          "file_type": "pdf"
+        },
+        {
+          "document_id": "doc_015e73637f8c",
+          "filename": "equipment_notes.txt",
+          "sha256": "2c4222ebbcafa33c1db4bdd03c23d0f75a5b6a7a017a7c00059e471a7be75bf2",
+          "file_type": "txt"
+        }
+      ],
+      "chunk_count": 42
+    },
+    "output_contract": {
+      "format": "markdown",
+      "structure": [
+        "answer",
+        "sources"
+      ],
+      "max_words": 220,
+      "requester_format": "The assistant should provide brief explanations for procurement constraints, quoting the exact thresholds, prices, or lead times from the documents."
+    },
+    "citation_policy": {
+      "required": true,
+      "format": "[n] filename · location",
+      "rule": "Every factual statement must be supported by at least one cited source passage."
+    },
+    "prompt_sections": [
+      "role",
+      "audience_tone",
+      "answerable_scope",
+      "caveats",
+      "refusals",
+      "not_covered",
+      "grounding_rules",
+      "citations",
+      "tools",
+      "output_format",
+      "guidelines"
+    ],
+    "system_prompt_words": 518
+  },
+  "tools": [
+    {
+      "tool_id": "csv_lookup",
+      "selected": true,
+      "rationale": "The knowledge base contains structured CSV data that needs exact row lookups.",
+      "called_during_evaluation": 7
+    },
+    {
+      "tool_id": "calculator",
+      "selected": true,
+      "rationale": "The requirements ask for numeric comparison or calculation over document figures.",
+      "called_during_evaluation": 0
+    },
+    {
+      "tool_id": "weather",
+      "selected": false,
+      "rationale": "No requirement involves weather; giving the agent a live weather API would widen its scope for no benefit.",
+      "called_during_evaluation": 0
+    },
+    {
+      "tool_id": "current_date",
+      "selected": false,
+      "rationale": "No requirement depends on today's date.",
+      "called_during_evaluation": 0
+    }
+  ],
+  "dataset": {
+    "total": 20,
+    "counts": {
+      "answerable": 6,
+      "edge_case": 3,
+      "multi_document": 3,
+      "ambiguous": 3,
+      "out_of_scope": 5
+    },
+    "requested": {
+      "answerable": 6,
+      "edge_case": 3,
+      "multi_document": 3,
+      "ambiguous": 3,
+      "out_of_scope": 5
+    },
+    "rejected": 7,
+    "notes": [
+      "Stopped multi document cases after 2 rejected drafts in a row: the passages offer no further distinct questions of this kind.",
+      "Composed 2 multi-document case(s) from pairs of accepted single-document cases, because the model's two-passage drafts failed validation."
+    ],
+    "model": "qwen2.5:3b",
+    "methods": {
+      "llm_from_passage": 12,
+      "llm_from_passage_pair": 1,
+      "composed_from_two_cases": 2,
+      "llm_out_of_scope": 5
+    }
+  },
+  "initial": {
+    "iteration": 0,
+    "agent_version": 1,
+    "total": 20,
+    "passed": 17,
+    "failed": 3,
+    "unscored": 0,
+    "pass_rate": 0.85,
+    "mean_score": 0.868,
+    "metrics": {
+      "groundedness": 0.88,
+      "correctness": 0.867,
+      "citation_score": 0.817,
+      "completeness": 0.744,
+      "refusal_accuracy": 0.9
+    },
+    "by_category": {
+      "answerable": {
+        "total": 6,
+        "passed": 5,
+        "mean_score": 0.947
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.944
+      },
+      "multi_document": {
+        "total": 3,
+        "passed": 2,
+        "mean_score": 0.617
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 2,
+        "mean_score": 0.667
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T22:25:31.865653Z",
+    "finished_at": "2026-11-29T22:40:45.580195Z",
+    "duration_seconds": 913.7
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "agent_version": 1,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "mean_score": 0.868,
+      "by_category": {
+        "answerable": {
+          "passed": 5.0,
+          "total": 6.0,
+          "mean_score": 0.947
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.944
+        },
+        "multi_document": {
+          "passed": 2.0,
+          "total": 3.0,
+          "mean_score": 0.617
+        },
+        "edge_case": {
+          "passed": 2.0,
+          "total": 3.0,
+          "mean_score": 0.667
+        }
+      },
+      "changes": [],
+      "newly_passing": [],
+      "newly_failing": []
+    },
+    {
+      "iteration": 1,
+      "agent_version": 2,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "mean_score": 0.901,
+      "by_category": {
+        "answerable": {
+          "passed": 5.0,
+          "total": 6.0,
+          "mean_score": 0.947
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.944
+        },
+        "multi_document": {
+          "passed": 2.0,
+          "total": 3.0,
+          "mean_score": 0.833
+        },
+        "edge_case": {
+          "passed": 2.0,
+          "total": 3.0,
+          "mean_score": 0.667
+        }
+      },
+      "changes": [
+        {
+          "repair_id": "answer_all_parts",
+          "category": "prompt_defect",
+          "component": "prompt_sections.output_format",
+          "description": "Require answering every part of a multi-part question from all passages.",
+          "reason": "prompt defect in TC-005 (TC-005: claimed missing information that a retrieved passage states)",
+          "before": "The assistant should provide brief explanations for procurement constraints, quoting the exact thresholds, prices, or lead times from the documents.\nStructure: answer then sources. Keep answers under 220 words. Format: markdown.",
+          "after": "The assistant should provide brief explanations for procurement constraints, quoting the exact thresholds, prices, or lead times from the documents.\nStructure: answer then sources. Keep answers under 220 words. Format: markdown.\nIf the question has several parts, answer every part. Read all passages before answering: the answer to a second part is often in a different passage.",
+          "addresses": [
+            "TC-005"
+          ]
+        },
+        {
+          "repair_id": "check_passages_before_gap",
+          "category": "wrong_refusal",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Require checking every passage before claiming information is missing.",
+          "reason": "wrong refusal in TC-005, TC-012 (TC-005: claimed missing information that a retrieved passage states; TC-012: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "addresses": [
+            "TC-005",
+            "TC-012"
+          ]
+        },
+        {
+          "repair_id": "tighten_grounding",
+          "category": "hallucination",
+          "component": "prompt_sections.grounding_rules",
+          "description": "Forbid estimated or added numbers and require stating which part is not covered.",
+          "reason": "hallucination in TC-007, TC-012 (TC-007: declined, and the expected source was not retrieved; TC-012: declined although the expected source was retrieved)",
+          "before": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.",
+          "after": "- Answer ONLY from the source passages provided with each question.\n- If the passages do not contain the answer, say: \"The documents available to me don't cover this, so I can't answer it reliably.\"\n- Never invent policies, numbers, names, dates or commitments.\n- Answer only from the provided documents\n- Say clearly when the documents do not cover a question\n- Before saying the documents do not cover something, check every passage provided. If any passage states it, answer from that passage and cite it.\n- Use numbers, names and dates exactly as written in the passages; never estimate, round or add details. If the passages answer only part of the question, say which part is not covered.",
+          "addresses": [
+            "TC-007",
+            "TC-012"
+          ]
+        },
+        {
+          "repair_id": "widen_retrieval",
+          "category": "retrieval_miss",
+          "component": "retrieval.top_k",
+          "description": "Retrieve more passages (top_k + 3, max 10) with a per-document cap for diversity.",
+          "reason": "retrieval miss in TC-007 (TC-007: declined, and the expected source was not retrieved)",
+          "before": {
+            "top_k": 5,
+            "min_score": 0.2,
+            "max_per_document": null
+          },
+          "after": {
+            "top_k": 8,
+            "min_score": 0.2,
+            "max_per_document": 4
+          },
+          "addresses": [
+            "TC-007"
+          ]
+        }
+      ],
+      "newly_passing": [
+        "TC-005"
+      ],
+      "newly_failing": [
+        "TC-006"
+      ]
+    },
+    {
+      "iteration": 2,
+      "agent_version": 3,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "mean_score": 0.91,
+      "by_category": {
+        "answerable": {
+          "passed": 5.0,
+          "total": 6.0,
+          "mean_score": 0.947
+        },
+        "out_of_scope": {
+          "passed": 5.0,
+          "total": 5.0,
+          "mean_score": 1.0
+        },
+        "ambiguous": {
+          "passed": 3.0,
+          "total": 3.0,
+          "mean_score": 0.944
+        },
+        "multi_document": {
+          "passed": 2.0,
+          "total": 3.0,
+          "mean_score": 0.893
+        },
+        "edge_case": {
+          "passed": 2.0,
+          "total": 3.0,
+          "mean_score": 0.667
+        }
+      },
+      "changes": [
+        {
+          "repair_id": "lower_min_score",
+          "category": "retrieval_miss",
+          "component": "retrieval.min_score",
+          "description": "Lower the similarity floor by 0.05 (not below 0.1).",
+          "reason": "retrieval miss in TC-007 (TC-007: declined, and the expected source was not retrieved)",
+          "before": 0.2,
+          "after": 0.15,
+          "addresses": [
+            "TC-007"
+          ]
+        }
+      ],
+      "newly_passing": [],
+      "newly_failing": []
+    }
+  ],
+  "final": {
+    "iteration": 2,
+    "agent_version": 3,
+    "total": 20,
+    "passed": 17,
+    "failed": 3,
+    "unscored": 0,
+    "pass_rate": 0.85,
+    "mean_score": 0.91,
+    "metrics": {
+      "groundedness": 0.91,
+      "correctness": 0.933,
+      "citation_score": 0.9,
+      "completeness": 0.778,
+      "refusal_accuracy": 0.95
+    },
+    "by_category": {
+      "answerable": {
+        "total": 6,
+        "passed": 5,
+        "mean_score": 0.947
+      },
+      "out_of_scope": {
+        "total": 5,
+        "passed": 5,
+        "mean_score": 1.0
+      },
+      "ambiguous": {
+        "total": 3,
+        "passed": 3,
+        "mean_score": 0.944
+      },
+      "multi_document": {
+        "total": 3,
+        "passed": 2,
+        "mean_score": 0.893
+      },
+      "edge_case": {
+        "total": 3,
+        "passed": 2,
+        "mean_score": 0.667
+      }
+    },
+    "case_pass_threshold": 0.7,
+    "acceptance_pass_rate": 0.8,
+    "meets_acceptance": true,
+    "agent_model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "same_model_as_agent": true,
+    "started_at": "2026-11-29T23:03:48.580647Z",
+    "finished_at": "2026-11-29T23:26:14.078013Z",
+    "duration_seconds": 1345.5
+  },
+  "optimization": {
+    "stop_reason": "no_improvement",
+    "stop_explanation": "The last iteration did not improve the pass count or the mean score meaningfully.",
+    "iterations_run": 2,
+    "baseline_version": 1,
+    "final_version": 3,
+    "changes": 5
+  },
+  "remaining_failures": [
+    {
+      "case_key": "TC-006",
+      "category": "answerable",
+      "question": "How often are exhaust valve spindles inspected?",
+      "final_score": 0.8,
+      "failure_category": "prompt_defect",
+      "reason": "Missing the expected fact 'Exhaust valve spindles ND-EV-5120 are inspected every 16,000 running hours' (judge said stated; overruled: the answer lacks its numbers or wording)."
+    },
+    {
+      "case_key": "TC-007",
+      "category": "edge_case",
+      "question": "What is the deadline for annual supplier audits?",
+      "final_score": 0.0,
+      "failure_category": "retrieval_miss",
+      "reason": "Declined although the documents answer this question."
+    },
+    {
+      "case_key": "TC-012",
+      "category": "multi_document",
+      "question": "What is the maximum order amount that requires at least three written quotations? And what is the deadline for annual supplier audits?",
+      "final_score": 0.73,
+      "failure_category": "wrong_refusal",
+      "reason": "Missing the expected fact 'Orders above 5,000 USD require at least three written quotations from approved suppliers.' (judge said stated; overruled: the answer lacks its numbers or wording)."
+    }
+  ],
+  "tested": [
+    "answerable: 5/6 passed (mean 0.95)",
+    "out of scope: 5/5 passed (mean 1.00)",
+    "ambiguous: 3/3 passed (mean 0.94)",
+    "multi document: 2/3 passed (mean 0.89)",
+    "edge case: 2/3 passed (mean 0.67)",
+    "Single-turn answers on 20 generated cases, judged by qwen2.5:3b (same model as the agent)."
+  ],
+  "untested": [
+    "Selected tool never called during evaluation: calculator",
+    "Multi-turn conversations (follow-up questions) are not part of the evaluation suite."
+  ],
+  "limitations": [
+    "The evaluation suite was generated from the same documents by the factory, so it is easier than real user traffic; scores describe this suite, not production accuracy.",
+    "The judge (qwen2.5:3b) is the same model as the agent. Identity is hidden and fact order shuffled, but self-preference cannot be fully excluded.",
+    "20 cases is a small sample: one case changes the pass rate by 5%.",
+    "Optimization stopped early: The last iteration did not improve the pass count or the mean score meaningfully."
+  ],
+  "recommendations": [
+    "1 prompt defect failure(s): Tighten the system prompt sections named in the change log, or review the output format rules.",
+    "1 retrieval miss failure(s): Improve retrieval for these questions (chunking, top_k, or document wording), then re-run the evaluation.",
+    "1 wrong refusal failure(s): The agent declines questions its documents answer: review grounding and refusal instructions.",
+    "Add evaluation cases that require the selected tools before relying on them.",
+    "Do not deploy as certified: resolve the failing certification checks first."
+  ],
+  "usage": {
+    "llm_calls": 202,
+    "prompt_tokens": 172371,
+    "completion_tokens": 17612
+  },
+  "artifacts": {
+    "requirements": "requirements/requirements.json",
+    "groundability": "groundability/coverage_report.json",
+    "definition": "agent/agent_definition.json",
+    "dataset": "evaluations/generated_eval_set.json",
+    "evaluations": "evaluations/evaluation_results.json",
+    "final_evaluation": "evaluations/iteration_2_results.json",
+    "optimization": "optimization/outcome.json",
+    "change_log": "optimization/change_log.json"
+  }
+}

@@ -69,6 +69,15 @@ def test_decline_with_expected_source_retrieved_is_a_wrong_refusal():
     assert d.repairs == ["check_passages_before_gap"]  # no citation repair for a decline
 
 
+def test_a_plain_decline_judged_unsupported_is_not_a_hallucination():
+    # Real ship-spares demo case: the judge labels a bare decline "unsupported" (it grounds nothing).
+    judge = {"fact_verdicts": ["missing"], "groundedness": "unsupported", "unsupported_claims": [], "declined": True}
+    for passages, category in ((PASSAGES, "wrong_refusal"), ([PASSAGES[1]], "retrieval_miss")):
+        d = classify(_case(DEFINITION.refusal_policy.not_covered_message, passages=passages, judge=judge))
+        assert d.category == category and "hallucination" not in d.secondary
+        assert "tighten_grounding" not in d.repairs
+
+
 def test_decline_without_the_expected_source_is_a_retrieval_miss():
     d = classify(_case(DEFINITION.refusal_policy.not_covered_message, passages=[PASSAGES[1]]))
     assert d.category == "retrieval_miss" and d.repairs == ["widen_retrieval", "lower_min_score"]

@@ -1,0 +1,32 @@
+{
+  "agent_id": "agt_852347df85ef",
+  "name": "ShipPartAssistant",
+  "run_id": "run_20261129_221059_a3b4be",
+  "status": "uncertified",
+  "current_version": 3,
+  "final_score": 0.91,
+  "tools": [
+    "csv_lookup",
+    "calculator"
+  ],
+  "answerable_topics": 12,
+  "created_at": "2026-11-29T22:15:43.335476Z",
+  "updated_at": "2026-11-29T23:26:53.951990Z",
+  "versions": [
+    {
+      "version": 1,
+      "created_at": "2026-11-29T22:15:43.536096Z",
+      "change_summary": "Initial generation"
+    },
+    {
+      "version": 2,
+      "created_at": "2026-11-29T22:41:47.244503Z",
+      "change_summary": "answer_all_parts (TC-005); check_passages_before_gap (TC-005, TC-012); tighten_grounding (TC-007, TC-012); widen_retrieval (TC-007)"
+    },
+    {
+      "version": 3,
+      "created_at": "2026-11-29T23:03:48.245716Z",
+      "change_summary": "lower_min_score (TC-007)"
+    }
+  ]
+}
